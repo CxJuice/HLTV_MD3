@@ -7,7 +7,18 @@ import { bundle, licenseFooter, pkg, root } from './build.mjs';
 import { materialSource } from './generate-material-vendor.mjs';
 
 const directory = path.join(root, 'output', 'release');
-const base = 'https://github.com/CxJuice/HLTV_MD3/releases/download/v' + pkg.version + '/';
+// Pin library revisions independently of the userscript version. On changes,
+// upload the generated dependency as a new library version before updating its pin.
+const published = {
+  'material.js': {
+    url: 'https://update.greasyfork.org/scripts/611847/2040175/HLTV%20Material%203%20Components.js',
+    sha256: '9220507f8eb128c7fa182569ae1a3553b0c7dab2d603c9417d0752164efa71e7',
+  },
+  'styles.json': {
+    url: 'https://update.greasyfork.org/scripts/611848/2040176/HLTV%20Material%203%20Styles.js',
+    sha256: '4af91fcb97384cb4569478df110c2b37ad44a82d719a608d479ad8062bbd521f',
+  },
+};
 const colorExports = 'Hct, SchemeTonalSpot, argbFromHex, hexFromArgb, xyzFromArgb';
 
 // Only third-party components and color utilities go in @require. Keep the same
@@ -49,11 +60,21 @@ const resources = {
 };
 const { code } = await bundle({ plugins: [resources], buildCommand: 'build:greasyfork' });
 const assets = {
-  'material.js': library.outputFiles[0].text,
+  // Greasy Fork serves library files with LF line endings.
+  'material.js': library.outputFiles[0].text.replaceAll('\r\n', '\n'),
   'styles.json': JSON.stringify(Object.fromEntries([...sheets.keys()].sort().map(key => [key, sheets.get(key)])), null, 2) + '\n',
 };
+await mkdir(directory, { recursive: true });
+for (const [name, contents] of Object.entries(assets)) {
+  await writeFile(path.join(directory, name), contents);
+}
 function pinned(name) {
-  return base + name + '#sha256=' + createHash('sha256').update(assets[name]).digest('hex');
+  const { url, sha256 } = published[name];
+  const digest = createHash('sha256').update(assets[name]).digest('hex');
+  if (digest !== sha256) {
+    throw new Error(name + ' differs from Greasy Fork. Publish the new library and update its pin: ' + digest);
+  }
+  return url + '#sha256=' + sha256;
 }
 const script = code.replace('// ==/UserScript==', [
   '// @require      ' + pinned('material.js'),
@@ -72,8 +93,5 @@ if (Buffer.byteLength(script) > 2 ** 21 || script.split('\n').some(line => line.
   throw new Error('Review the Greasy Fork build for oversized or minified code.');
 }
 const filename = 'HLTV-Material-3-GreasyFork-' + pkg.version + '.user.js';
-await mkdir(directory, { recursive: true });
-for (const [name, contents] of Object.entries({ ...assets, [filename]: script })) {
-  await writeFile(path.join(directory, name), contents);
-  console.log(name, Buffer.byteLength(contents), 'bytes');
-}
+await writeFile(path.join(directory, filename), script);
+console.log(filename, Buffer.byteLength(script), 'bytes');

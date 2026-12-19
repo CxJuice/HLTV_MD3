@@ -1,6 +1,7 @@
 import { build } from 'esbuild';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import postcss from 'postcss';
 import { fileURLToPath } from 'node:url';
 
 // Lit 3.3.3 normally reuses one TreeWalker for every template. A synchronous
@@ -24,12 +25,48 @@ const reentrantLit = {
   },
 };
 
+// For distribution as readable library source use Lit's named development
+// modules. Apply the same per-traversal fix as in the standalone build.
+const readableMaterial = {
+  name: 'readable-material',
+  setup(context) {
+    context.onLoad({ filter: /[\\/]lit-html[\\/]development[\\/]lit-html\.js$/ }, async ({ path }) => {
+      const source = await readFile(path, 'utf8');
+      const walker = source.match(/^const walker = d\.createTreeWalker\(.*$/m)?.[0];
+      if (!walker || source.match(/walker\.currentNode = (?:this\.el\.content|fragment);/g)?.length !== 2) {
+        throw new Error('Review the Lit development TreeWalker patch.');
+      }
+      return { contents: source.replace(walker, '').replace(/walker\.currentNode = (?:this\.el\.content|fragment);/g, walker + '\n        $&') };
+    });
+    // Material Web publishes its static CSS templates on a single line.
+    context.onLoad({ filter: /\.cssresult\.js$/ }, async ({ path }) => {
+      const source = await readFile(path, 'utf8');
+      const contents = source.replace(/css `([^`]*)`/g, (_, css) => {
+        const sheet = postcss.parse(css);
+        sheet.walk(node => {
+          const indent = '  '.repeat(node.root() === node.parent ? 1 : node.parent.parent === node.root() ? 2 : 3);
+          node.raws.before = '\n' + indent;
+          if (node.nodes) {
+            node.raws.after = '\n' + indent;
+            node.raws.between = ' ';
+          }
+          if (node.type === 'decl') node.raws.between = ': ';
+        });
+        return 'css `' + sheet.toString() + '`';
+      });
+      return { contents };
+    });
+  },
+};
+
 // Keep registration lazy and idempotent when the userscript is injected twice.
 export async function materialSource({ minify }) {
   const result = await build({
     entryPoints: ['scripts/material-entry.js'], bundle: true, write: false,
     format: 'iife', platform: 'browser', target: ['chrome110', 'firefox115'],
-    legalComments: 'inline', charset: 'utf8', minify, plugins: [reentrantLit],
+    legalComments: 'inline', charset: 'utf8', minify,
+    conditions: minify ? [] : ['development'],
+    plugins: [minify ? reentrantLit : readableMaterial],
   });
   const names = ['md-checkbox', 'md-filled-button', 'md-filled-tonal-button',
     'md-text-button', 'md-icon-button', 'md-outlined-text-field', 'md-tabs',
