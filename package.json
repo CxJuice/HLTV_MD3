@@ -1,12 +1,13 @@
 {
   "name": "hltv-material-3",
-  "version": "2.16.141",
+  "version": "2.16.142",
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
   "description": "Modular HLTV Material 3 userscript and extension",
   "scripts": {
     "build": "node scripts/generate-material-vendor.mjs && node scripts/build.mjs",
+    "build:greasyfork": "node scripts/build-greasyfork.mjs",
     "check": "node scripts/check.mjs",
     "test": "node --test tests/unit/*.test.mjs",
     "test:ui": "python tests/run_ui_audit.py",

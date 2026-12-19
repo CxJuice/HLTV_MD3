@@ -1,6 +1,7 @@
 import { build } from 'esbuild';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Lit 3.3.3 normally reuses one TreeWalker for every template. A synchronous
 // nested custom-element update can move that shared walker while its caller is
@@ -24,16 +25,22 @@ const reentrantLit = {
 };
 
 // Keep registration lazy and idempotent when the userscript is injected twice.
-const result = await build({
-  entryPoints: ['scripts/material-entry.js'], bundle: true, write: false,
-  format: 'iife', platform: 'browser', target: ['chrome110', 'firefox115'],
-  legalComments: 'inline', charset: 'utf8', minify: true, plugins: [reentrantLit],
-});
-const names = ['md-checkbox', 'md-filled-button', 'md-filled-tonal-button',
-  'md-text-button', 'md-icon-button', 'md-outlined-text-field', 'md-tabs',
-  'md-primary-tab', 'md-secondary-tab', 'md-chip-set', 'md-filter-chip',
-  'md-switch', 'md-outlined-select', 'md-select-option', 'md-linear-progress', 'md-fab',
-  'md-list', 'md-list-item', 'md-menu', 'md-menu-item', 'md-sub-menu',
-  'md-outlined-segmented-button', 'md-outlined-segmented-button-set'];
-const source = `// Generated from scripts/material-entry.js; do not edit.\nexport function installBundledMaterialComponents() {\n  const names = ${JSON.stringify(names)};\n  if (names.every(name => customElements.get(name))) return;\n  if (names.some(name => customElements.get(name))) throw new Error('A partial Material Web installation is already registered.');\n${result.outputFiles[0].text}\n}\n`;
-await writeFile('src/vendor/material-web.js', source, 'utf8');
+export async function materialSource({ minify }) {
+  const result = await build({
+    entryPoints: ['scripts/material-entry.js'], bundle: true, write: false,
+    format: 'iife', platform: 'browser', target: ['chrome110', 'firefox115'],
+    legalComments: 'inline', charset: 'utf8', minify, plugins: [reentrantLit],
+  });
+  const names = ['md-checkbox', 'md-filled-button', 'md-filled-tonal-button',
+    'md-text-button', 'md-icon-button', 'md-outlined-text-field', 'md-tabs',
+    'md-primary-tab', 'md-secondary-tab', 'md-chip-set', 'md-filter-chip',
+    'md-switch', 'md-outlined-select', 'md-select-option', 'md-linear-progress', 'md-fab',
+    'md-list', 'md-list-item', 'md-menu', 'md-menu-item', 'md-sub-menu',
+    'md-outlined-segmented-button', 'md-outlined-segmented-button-set'];
+  const source = `// Generated from scripts/material-entry.js; do not edit.\nexport function installBundledMaterialComponents() {\n  const names = ${JSON.stringify(names)};\n  if (names.every(name => customElements.get(name))) return;\n  if (names.some(name => customElements.get(name))) throw new Error('A partial Material Web installation is already registered.');\n${result.outputFiles[0].text}\n}\n`;
+  return source;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await writeFile('src/vendor/material-web.js', await materialSource({ minify: true }), 'utf8');
+}

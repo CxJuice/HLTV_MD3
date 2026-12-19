@@ -9,6 +9,7 @@
 !/scripts/
 /scripts/*
 !/scripts/build.mjs
+!/scripts/build-greasyfork.mjs
 !/scripts/check.mjs
 !/scripts/generate-material-vendor.mjs
 !/scripts/material-entry.js
