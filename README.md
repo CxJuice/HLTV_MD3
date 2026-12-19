@@ -65,5 +65,3 @@ python tests/test_modular_runtime.py
 | `src/vendor/` | 保留原版 Material Web 2.5.0 与许可证 |
 | `src/extension/` | 预绘制启动脚本 |
 | `scripts/` | 构建及结构检查 |
-
-维护入口：[MD3 组件目录与规则](docs/md3-components.md)、[模块架构](docs/modular-architecture.md)、[2.16.0 组件审计](docs/md3-component-audit-2.16.0.md)、[2.16.1 队伍资料页修复](docs/team-info-audit-2.16.1.md)。
