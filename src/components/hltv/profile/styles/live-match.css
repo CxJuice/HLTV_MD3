@@ -1,0 +1,33 @@
+#hltv-md3-profile-root .md3p-live-match-card{gap:16px;border-color:var(--md-sys-color-outline-variant)}
+#hltv-md3-profile-root .md3p-live-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+#hltv-md3-profile-root .md3p-live-header .md3p-data-heading{flex:1 1 240px;min-width:0;margin:0;font-size:18px;line-height:1.4;overflow-wrap:anywhere}
+#hltv-md3-profile-root .md3p-live-badge{display:inline-flex;flex:none;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container);font-size:11px;font-weight:700;letter-spacing:.06em}
+#hltv-md3-profile-root .md3p-live-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+#hltv-md3-profile-root .md3p-live-match-link{display:grid;gap:16px;min-width:0;padding:18px;border:1px solid var(--md-sys-color-outline-variant);border-radius:16px;background:var(--md-sys-color-surface-container-low);color:var(--md-sys-color-on-surface);text-decoration:none}
+#hltv-md3-profile-root .md3p-live-match-link:hover{border-color:var(--md-sys-color-primary)}
+#hltv-md3-profile-root .md3p-live-match-link:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:3px}
+#hltv-md3-profile-root .md3p-live-scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;min-width:0}
+#hltv-md3-profile-root .md3p-live-team{display:flex;align-items:center;justify-content:center;gap:12px;min-width:0}
+#hltv-md3-profile-root .md3p-live-team-art{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px}
+#hltv-md3-profile-root .md3p-live-team-logo{display:block;width:48px;height:48px;object-fit:contain}
+#hltv-md3-profile-root .md3p-live-team-name{min-width:0;font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+#hltv-md3-profile-root .md3p-live-scores{display:grid;justify-items:center;gap:6px;min-width:0}
+#hltv-md3-profile-root .md3p-live-score-label{font-size:11px;color:var(--md-sys-color-on-surface-variant)}
+#hltv-md3-profile-root .md3p-live-rounds{display:flex;align-items:center;gap:12px;font-size:36px;line-height:1.1;font-weight:650;font-variant-numeric:tabular-nums}
+#hltv-md3-profile-root .md3p-live-round-score.is-leading{color:var(--md-sys-color-primary)}
+#hltv-md3-profile-root .md3p-live-score-separator{font-size:24px;color:var(--md-sys-color-on-surface-variant)}
+#hltv-md3-profile-root .md3p-live-series{font-size:12px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums}
+#hltv-md3-profile-root .md3p-live-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--md-sys-color-outline-variant)}
+#hltv-md3-profile-root .md3p-live-caption{font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+#hltv-md3-profile-root .md3p-live-action{font-size:13px;font-weight:650;color:var(--md-sys-color-primary)}
+#hltv-md3-profile-root .md3p-live-match-card[hidden],#hltv-md3-profile-root .md3p-live-series[hidden]{display:none!important}
+@media(max-width:600px){
+  #hltv-md3-profile-root .md3p-live-match-link{padding:14px 10px}
+  #hltv-md3-profile-root .md3p-live-scoreboard{gap:10px}
+  #hltv-md3-profile-root .md3p-live-team{flex-direction:column;gap:8px;text-align:center}
+  #hltv-md3-profile-root .md3p-live-team-art{flex-basis:40px;width:40px;height:40px}
+  #hltv-md3-profile-root .md3p-live-team-logo{width:36px;height:36px}
+  #hltv-md3-profile-root .md3p-live-team-name{font-size:13px}
+  #hltv-md3-profile-root .md3p-live-rounds{gap:8px;font-size:30px}
+  #hltv-md3-profile-root .md3p-live-header .md3p-data-heading{font-size:16px}
+}

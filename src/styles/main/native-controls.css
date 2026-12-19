@@ -1,0 +1,60 @@
+/* Native controls keep HLTV's callbacks and follow its own day/night switch. */
+html[data-hltv-md3-native].night-theme {
+  --md3-native-copy:#e1e9f4;
+  --md3-native-muted:#bfccda;
+  --md3-native-link:#abd3ff;
+  --md3-native-negative:#ffaaa7;
+  --md3-native-positive:#87eaa2;
+  --md3-native-cut:#ffbd72;
+}
+html[data-hltv-md3-native].day-theme {
+  --md3-native-copy:#263444;
+  --md3-native-muted:#45586a;
+  --md3-native-link:#204d7d;
+  --md3-native-negative:#a22023;
+  --md3-native-positive:#126132;
+  --md3-native-cut:#854000;
+}
+/* Keep the native case loader and inventory carousels interactive. */
+html[data-hltv-md3-native] .skins :is(.breadcrumbs span,.currency-dropdown-toggle span,.currency-dropdown-option span,.skins-filter-navigation-title .tab-title,.drops-date,.drops-affiliate-price,.skins-nav-link,.drops-sidebar-item .text-ellipsis,.skin-player-card-team .text-ellipsis) {color:var(--md3-native-muted)!important}
+html[data-hltv-md3-native] .skins :is(.skins-cases-nav-label,.carousel-slider-header-wrapper h2,.skin-site-price) {color:var(--md3-native-copy)!important}
+html[data-hltv-md3-native] .skins :is(.drops-label,.skinbox).rarity-mil-spec-grade,
+html[data-hltv-md3-native] .skins .skins-wrapper.rarity-mil-spec-grade .skin-title {background-color:#405ad5!important;color:white!important}
+html[data-hltv-md3-native] .skins :is(.drops-label,.skinbox).rarity-restricted,
+html[data-hltv-md3-native] .skins .skins-wrapper.rarity-restricted .skin-title {background-color:#7338d6!important;color:white!important}
+html[data-hltv-md3-native] .skins .tags-container .tag-st {color:white!important;background-color:#a64514!important}
+html[data-hltv-md3-native].night-theme .skins .skin-phase.p4 {color:#b3c2ff!important}
+html[data-hltv-md3-native].night-theme .skins .skin-phase.r {color:#ffa5ad!important}
+html[data-hltv-md3-native] .skins .item-name .item-skin-name {color:var(--md3-native-muted)!important}
+html[data-hltv-md3-native].day-theme .skins .skin-player-header a[href^="/player/"] {color:var(--md3-native-link)!important}
+html[data-hltv-md3-native] .skin-drops .skins-grid .popular-item-name {height:auto;max-height:none}
+html[data-hltv-md3-native] .skin-drops .skins-grid .item-name {flex-wrap:wrap;row-gap:0}
+html[data-hltv-md3-native] .skin-drops .skins-grid .item-skin-name {white-space:normal;overflow-wrap:anywhere}
+html[data-hltv-md3-native] .skins :is(.currency-dropdown-toggle,.drops-expand-button,.carousel-slider-controller button,.skins-cases-nav-link):focus-visible {outline:2px solid var(--md3-native-link);outline-offset:2px}
+html[data-hltv-md3-native] .sticker-page .sticker-header-link {color:#c0d1eb}
+html[data-hltv-md3-native] .sticker-page :is(.tab-title,.sticker-price-left,.owned-by-pros,.popular-item-event,.popular-item-price,.partner-price-from,.currency-dropdown-toggle span,.chart-range-btn,.chart-range-change.neutral) {color:var(--md3-native-muted)}
+html[data-hltv-md3-native] .sticker-page :is(h2,.partner-price,.sticker-price-right,.sticker-steam-name,.chart-range-btn.active) {color:var(--md3-native-copy)}
+html[data-hltv-md3-native] .sticker-page .chart-range-btn {min-width:36px;min-height:32px}
+html[data-hltv-md3-native] .sticker-page .chart-range-btn.active {font-weight:700;border-bottom-color:var(--md3-native-link)}
+html[data-hltv-md3-native] .sticker-page .chart-range-change.negative {color:var(--md3-native-negative)}
+html[data-hltv-md3-native] .sticker-page .chart-range-change.positive {color:var(--md3-native-positive)}
+html[data-hltv-md3-native] .sticker-page .sticker-rarity-tag.rarity-mil-spec-grade {background:#4260e4;color:white}
+html[data-hltv-md3-native] .sticker-page .sticker-rarity-tag.rarity-restricted {background:#7639e5;color:white}
+html[data-hltv-md3-native] .ranking .vrs-simulation-toggle {color:var(--md3-native-link);text-decoration:underline;text-underline-offset:3px}
+html[data-hltv-md3-native] .ranking :is(.vrs-story-faded,.vrs-clinched-note p,.vrs-story-title,.vrs-story-hint,.vrs-stake-without,.projected-range,.vrs-simulation-updated span) {color:var(--md3-native-muted)}
+html[data-hltv-md3-native] .ranking .vrs-cut-line {color:var(--md3-native-cut)!important}
+html[data-hltv-md3-native] .ranking .projected .projected-range,
+html[data-hltv-md3-native] .sticker-page :is(.empty-sticker-chart,.sticker-steam-tokens) {color:var(--md3-native-muted)!important}
+html[data-hltv-md3-native] .ranking :is(.vrs-mover-projected.falling,.vrs-change-result.lost) {color:var(--md3-native-negative)!important}
+html[data-hltv-md3-native] .ranking :is(.qualify-verdict.qualify-clinched,.vrs-story-team .vrs-stake-with) {color:var(--md3-native-positive)!important}
+html[data-hltv-md3-native] .ranking :is(.vrs-stake-head .vrs-stake-with,.vrs-stake-head .vrs-stake-without,.likely-stage,.not-qualified .valve-ranking-region-spot-header) {color:var(--md3-native-muted)!important}
+html[data-hltv-md3-native] .ranking .vrs-mover-text .vrs-story-name {color:var(--md3-native-copy)!important}
+html[data-hltv-md3-native] .ranking .teamLine .region.region-asia {background-color:#955700!important;color:white!important}
+html[data-hltv-md3-native] .sticker-page .currency-dropdown-option span,
+html[data-hltv-md3-native] .ranking :is(.vrs-position-label,.vrs-details-title) {color:var(--md3-native-muted)!important}
+html[data-hltv-md3-native] .ranking :is(.vrs-details-headline,.vrs-details-more .moreLink,.vrs-standing-value:not(.margin-above,.margin-below),.vrs-what-if-title) {color:var(--md3-native-copy)!important}
+html[data-hltv-md3-native] .ranking .vrs-standing-value.margin-above {color:var(--md3-native-positive)!important}
+html[data-hltv-md3-native] .ranking .vrs-standing-value.margin-below {color:var(--md3-native-negative)!important}
+html[data-hltv-md3-native] .ranking .vrs-what-if-actions .vrs-what-if-apply {background-color:#955700;color:white}
+html[data-hltv-md3-native].night-theme .ranking :is(.navItem,.updated-at,.updated-ago,.vrs-what-if-open,.stats-table-row th,.header-with-tooltip,.vrs-power-ranking-title,.vrs-track-record-title,.vrs-clinched-note-title,.vrs-story-name,.vrs-key-event-name,.vrs-mover-projected:not(.falling),.vrs-simulation-row .position,.vrs-simulation-row .team-name,.projected-rank,.qualify-text,.vrs-simulation-row .own,.vrs-simulation-row .stage) {color:var(--md3-native-copy)}
+html[data-hltv-md3-native] :is(.sticker-page,.ranking) :is(.chart-range-btn,.currency-dropdown-toggle,.vrs-simulation-toggle,.vrs-what-if-open):focus-visible {outline:2px solid var(--md3-native-link);outline-offset:2px}

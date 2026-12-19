@@ -1,0 +1,77 @@
+/* The shared bgPadding shell owns page gutters; inner containers only fill it. */
+html[data-hltv-md3] body .bgPadding:has(.colCon.md3-ranking-mounted) .widthControl{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+html[data-hltv-md3] body .colCon.md3-ranking-mounted:has(#hltv-md3-ranking-root){display:block!important;width:100%!important;max-width:none!important;margin:24px 0 48px!important}
+      html[data-hltv-md3] .colCon.md3-ranking-mounted>:not(#hltv-md3-ranking-root){display:none!important}
+#hltv-md3-ranking-root{box-sizing:border-box;width:100%;color:var(--md-sys-color-on-surface)}
+#hltv-md3-ranking-root .md3r-layout {
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:16px;
+}
+#hltv-md3-ranking-root .md3r-main{display:grid;align-content:start;gap:8px;min-width:0;container-type:inline-size}
+#hltv-md3-ranking-root .md3r-intro{min-width:0}
+#hltv-md3-ranking-root .md3r-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+#hltv-md3-ranking-root .md3r-title-block{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;min-width:0}
+#hltv-md3-ranking-root .md3r-title{margin:0;font-size:clamp(17px,2.8cqi,21px)!important;font-weight:700!important;line-height:1.32!important}
+#hltv-md3-ranking-root .md3r-date-nav{display:flex;flex:none}
+#hltv-md3-ranking-root .md3r-date-link{
+  display:grid;place-items:center;width:40px;height:40px;padding:0;margin:0;box-sizing:border-box;border:0;
+  border-radius:50%;background:transparent;color:var(--md-sys-color-primary)!important;cursor:pointer;
+}
+#hltv-md3-ranking-root .md3r-date-link::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#hltv-md3-ranking-root .md3r-date-link[data-direction=prev]::before{transform:rotate(-135deg)}
+#hltv-md3-ranking-root .md3r-date-link:disabled{color:var(--md-sys-color-on-surface)!important;opacity:.35;cursor:default}
+#hltv-md3-ranking-root a.md3r-date-link:hover{background:var(--md-sys-color-surface-container-high)}
+#hltv-md3-ranking-root :is(.md3r-list-card,.md3r-methodology,.md3r-filter-card){
+  box-sizing:border-box;min-width:0;border:1px solid var(--md-sys-color-outline-variant);
+  border-radius:16px;background:var(--md-sys-color-surface-container-lowest);box-shadow:none!important
+}
+#hltv-md3-ranking-root .md3r-list-card{overflow:hidden;padding:0!important}
+#hltv-md3-ranking-root .md3r-team-card{min-width:0;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important}
+#hltv-md3-ranking-root .md3r-team-card+.md3r-team-card{border-top:1px solid var(--md-sys-color-outline-variant)!important}
+#hltv-md3-ranking-root .md3r-team-card.is-target{background:var(--md-sys-color-surface-container-low)!important;box-shadow:inset 4px 0 var(--md-sys-color-primary)!important}
+#hltv-md3-ranking-root .md3r-roster{margin:0;padding:0!important;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important}
+#hltv-md3-ranking-root .md3r-team-identity{
+  display:grid;grid-template-columns:38px 34px minmax(0,1fr) auto;gap:10px;align-items:center;
+  box-sizing:border-box;min-height:52px;padding:6px 14px 6px 8px;cursor:pointer;list-style:none;
+}
+#hltv-md3-ranking-root .md3r-team-identity::-webkit-details-marker{display:none}
+#hltv-md3-ranking-root .md3r-team-identity::after{content:none!important}
+#hltv-md3-ranking-root .md3r-roster[open]>.md3r-team-identity{background:var(--md-sys-color-surface-container-low)}
+#hltv-md3-ranking-root .md3r-roster>.md3r-team-identity:hover{background:var(--md-sys-color-surface-container-high)}
+#hltv-md3-ranking-root .md3r-rank{font-size:14px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+#hltv-md3-ranking-root .md3r-team-logo{width:100%;height:32px;object-fit:contain}
+#hltv-md3-ranking-root .md3r-team-copy{grid-column:3;min-width:0}
+#hltv-md3-ranking-root .md3r-team-line{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px}
+#hltv-md3-ranking-root .md3r-team-name{font-size:16px;line-height:21px;overflow-wrap:anywhere}
+#hltv-md3-ranking-root :is(.md3r-team-points,.md3r-preview){font-weight:400;color:var(--md-sys-color-on-surface-variant);font-size:12px;line-height:17px}
+#hltv-md3-ranking-root .md3r-preview{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#hltv-md3-ranking-root .md3r-roster[open] .md3r-preview{display:none}
+#hltv-md3-ranking-root .md3r-movement{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+#hltv-md3-ranking-root .md3r-movement.is-up{color:light-dark(#187434,#83db99)}
+#hltv-md3-ranking-root .md3r-movement.is-down{color:var(--md-sys-color-error)}
+#hltv-md3-ranking-root .md3r-team-links{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);justify-items:center;gap:6px;padding:6px;border-top:1px solid var(--md-sys-color-outline-variant)}
+#hltv-md3-ranking-root .md3r-team-links .md3-pill-action{max-width:100%;--md-filled-tonal-button-container-color:transparent;--md-filled-tonal-button-label-text-color:var(--md-sys-color-primary)}
+#hltv-md3-ranking-root :is(.md3r-tab,.md3r-date-link,.md3r-team-identity,.md3r-player-link,.md3r-filter-option):focus-visible{outline:2px solid var(--md-sys-color-primary);outline-offset:-2px}
+@media(min-width:721px){
+  #hltv-md3-ranking-root .md3r-layout:has(>.md3r-filter-card){grid-template-columns:clamp(172px,16vw,240px) minmax(0,1fr)}
+}
+@media(max-width:720px){
+  html[data-hltv-md3] body:has(#hltv-md3-ranking-root){min-width:0!important}
+  html[data-hltv-md3] body .bgPadding:has(#hltv-md3-ranking-root){max-width:calc(100% - 20px)!important}
+  html[data-hltv-md3] body .colCon.md3-ranking-mounted{margin-block:14px 32px!important}
+}
+@container (max-width:550px){
+  #hltv-md3-ranking-root .md3r-team-identity{grid-template-columns:30px 28px minmax(0,1fr) auto;gap:6px;padding-inline:5px 10px}
+  #hltv-md3-ranking-root .md3r-team-name{font-size:14px}
+  #hltv-md3-ranking-root .md3r-rank{font-size:12px}
+}
+#hltv-md3-ranking-root .md3r-beta-tag{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+#hltv-md3-ranking-root .md3r-more{justify-self:center;min-height:42px;padding:0 18px;border:0;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;font-weight:650;cursor:pointer}
+#hltv-md3-ranking-root .md3r-more:hover{background:var(--md-sys-color-primary-container)}
+#hltv-md3-ranking-root .md3r-more:disabled{display:none}
+#hltv-md3-ranking-root .md3r-filter-card{position:static;max-height:none;overflow:visible;padding:12px}
+#hltv-md3-ranking-root .md3r-methodology{padding:14px 16px}
+#hltv-md3-ranking-root .md3r-methodology>summary{font-weight:650;cursor:pointer}
+#hltv-md3-ranking-root .md3r-methodology-copy{padding-top:10px;color:var(--md-sys-color-on-surface-variant);font-size:14px;line-height:1.6}
+#hltv-md3-ranking-root .md3r-more:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
+      @media(prefers-reduced-motion:reduce){#hltv-md3-ranking-root *,#hltv-md3-ranking-root *::before,#hltv-md3-ranking-root *::after{transition:none!important;animation:none!important}}
+

@@ -1,0 +1,24 @@
+html[data-hltv-md3] .md3p-career-history { display:grid; gap:16px; min-width:0; max-width:100%; }
+html[data-hltv-md3] .md3p-career-tabs { width:100%; border-radius:16px; background:var(--md-sys-color-surface-container-low); --md-secondary-tab-container-color:transparent; --md-secondary-tab-active-indicator-color:var(--md-sys-color-primary); }
+html[data-hltv-md3] .md3p-career-view { min-width:0; display:grid; gap:16px; }
+html[data-hltv-md3] .md3p-career-view[hidden] { display:none!important; }
+html[data-hltv-md3] .md3p-career-team { display:flex; align-items:center; gap:8px; min-width:0; }
+html[data-hltv-md3] .md3p-career-team > span { min-width:0; overflow-wrap:anywhere; }
+html[data-hltv-md3] .md3p-career-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; }
+html[data-hltv-md3] .md3p-career-metric { display:grid; gap:6px; padding:14px; border-radius:16px; background:var(--md-sys-color-surface-container-low); color:var(--md-sys-color-on-surface-variant); font-size:12px; }
+html[data-hltv-md3] .md3p-career-metric strong { color:var(--md-sys-color-on-surface); font-size:22px; }
+html[data-hltv-md3] .md3p-career-history .md3p-ranking-chart { min-width:0; display:grid; gap:12px; }
+html[data-hltv-md3] .md3p-career-history .md3p-ranking-legend { display:flex; flex-wrap:wrap; gap:8px 16px; }
+html[data-hltv-md3] .md3p-career-history .md3p-ranking-legend-item { display:inline-flex; align-items:center; gap:6px; color:var(--md-sys-color-on-surface-variant); font-size:12px; }
+html[data-hltv-md3] .md3p-career-history .md3p-ranking-legend-swatch { width:10px; height:10px; border-radius:3px; }
+html[data-hltv-md3] .md3p-career-history .md3p-ranking-plot { min-width:0; max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:thin; }
+html[data-hltv-md3] .md3p-career-history .md3p-ranking-chart-svg { display:block; width:100%; min-width:760px; height:auto; }
+html[data-hltv-md3] .md3p-career-history .md3p-ranking-chart-axis { fill:var(--md-sys-color-on-surface-variant); font:12px Roboto,Arial,sans-serif; }
+html[data-hltv-md3] .md3p-career-history .md3p-ranking-chart-grid { stroke:var(--md-sys-color-outline-variant); }
+html[data-hltv-md3] .md3p-career-history .md3p-ranking-line { fill:none; stroke-width:2.5; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+html[data-hltv-md3] .md3p-ranking-data { min-width:0; border:1px solid var(--md-sys-color-outline-variant); border-radius:12px; }
+html[data-hltv-md3] .md3p-ranking-data summary { padding:12px; cursor:pointer; color:var(--md-sys-color-primary); font-size:14px; }
+html[data-hltv-md3] .md3p-ranking-data-scroll { overflow:auto; max-height:360px; min-width:0; }
+html[data-hltv-md3] .md3p-ranking-data table { width:100%; border-collapse:collapse; font-size:12px; }
+html[data-hltv-md3] .md3p-ranking-data :is(th,td) { padding:10px 12px; border-bottom:1px solid var(--md-sys-color-outline-variant); text-align:start; }
+html[data-hltv-md3] .md3p-ranking-data :is(summary,[tabindex]):focus-visible { outline:2px solid var(--md-sys-color-primary)!important; outline-offset:-2px!important; }

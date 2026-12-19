@@ -1,0 +1,110 @@
+/* Darken only the silhouette, leaving transparent edges and the team glow intact. */
+html[data-hltv-md3] img.md3-player-silhouette { opacity: 1; }
+html[data-hltv-md3] img.md3-player-silhouette:not(.md3-portrait-backdrop) { filter: brightness(0); }
+/* The photograph stays dark in both themes. Keep monochrome crests light. */
+:is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root,#hltv-md3-profile-root,.md3p-player-week-art) .md3-portrait-crest[data-md3-logo-tone="black"] {filter:invert(1)!important}
+:is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root,#hltv-md3-profile-root,.md3p-player-week-art) .md3-portrait-crest[data-md3-logo-tone="white"] {filter:none!important}
+/* Keep the light behind the subject. Resolve the team colour locally for each portrait. */
+html[data-hltv-md3] .md3-portrait-backdrop {
+  --portrait-glow: var(--md3-portrait-color, #7397b4);
+  background: radial-gradient(ellipse 81% 74% at 74% 82%,
+    color-mix(in srgb, var(--portrait-glow) 52%, transparent),
+    color-mix(in srgb, var(--portrait-glow) 26%, transparent) 47%,
+    transparent 100%) #141f29;
+}
+:root {
+      color-scheme: light;
+      --md-sys-color-primary: #4056a1;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #dfe3ff;
+      --md-sys-color-on-primary-container: #101b4b;
+      --md-sys-color-secondary: #596078;
+      --md-sys-color-on-secondary: #ffffff;
+      --md-sys-color-secondary-container: #e0e3fa;
+      --md-sys-color-on-secondary-container: #171c32;
+      --md-sys-color-tertiary: #765a00;
+      --md-sys-color-on-tertiary: #ffffff;
+      --md-sys-color-tertiary-container: #ffe08a;
+      --md-sys-color-on-tertiary-container: #241a00;
+      --md-sys-color-error: #ba1a1a;
+      --md-sys-color-on-error: #ffffff;
+      --md-sys-color-error-container: #ffdad6;
+      --md-sys-color-on-error-container: #410002;
+      --md-sys-color-surface: #f8f8ff;
+      --md-sys-color-on-surface: #191b23;
+      --md-sys-color-on-surface-variant: #454752;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #eceef5;
+      --md-sys-color-surface-container-high: #e6e8ef;
+      --md-sys-color-surface-container-highest: #e0e2e9;
+      --md-sys-color-outline: #767783;
+      --md-sys-color-outline-variant: #c6c6d2;
+      --md-sys-color-inverse-surface: #2e3039;
+      --md-sys-color-inverse-on-surface: #f0f0f8;
+      --md-sys-color-inverse-primary: #b9c4ff;
+      --md-sys-color-scrim: #000000;
+      --md-sys-color-shadow: #000000;
+      --md-sys-shape-corner-none: 0;
+      --md-sys-shape-corner-extra-small: 4px;
+      --md-sys-shape-corner-small: 8px;
+      --md-sys-shape-corner-medium: 12px;
+      --md-sys-shape-corner-large: 16px;
+      --md-sys-shape-corner-extra-large: 28px;
+      --md-sys-shape-corner-full: 999px;
+      --md-sys-motion-duration-short: 180ms;
+      --md-sys-motion-duration-medium: 260ms;
+      --md-sys-motion-easing-standard: cubic-bezier(.2, 0, 0, 1);
+      --md-sys-motion-easing-emphasized: cubic-bezier(.2, 0, 0, 1);
+      --hltv-md3-page-width: 1680px;
+      --md-sys-typescale-font-family: Roboto, 'Google Sans', 'Segoe UI', Arial, sans-serif;
+      --md-sys-typescale-display-large-size: 57px; --md-sys-typescale-display-large-line-height: 64px; --md-sys-typescale-display-large-weight: 400; --md-sys-typescale-display-large-tracking: -0.25px;
+      --md-sys-typescale-display-medium-size: 45px; --md-sys-typescale-display-medium-line-height: 52px; --md-sys-typescale-display-medium-weight: 400; --md-sys-typescale-display-medium-tracking: 0;
+      --md-sys-typescale-display-small-size: 36px; --md-sys-typescale-display-small-line-height: 44px; --md-sys-typescale-display-small-weight: 400; --md-sys-typescale-display-small-tracking: 0;
+      --md-sys-typescale-headline-large-size: 32px; --md-sys-typescale-headline-large-line-height: 40px; --md-sys-typescale-headline-large-weight: 400; --md-sys-typescale-headline-large-tracking: 0;
+      --md-sys-typescale-headline-medium-size: 28px; --md-sys-typescale-headline-medium-line-height: 36px; --md-sys-typescale-headline-medium-weight: 400; --md-sys-typescale-headline-medium-tracking: 0;
+      --md-sys-typescale-headline-small-size: 24px; --md-sys-typescale-headline-small-line-height: 32px; --md-sys-typescale-headline-small-weight: 400; --md-sys-typescale-headline-small-tracking: 0;
+      --md-sys-typescale-title-large-size: 22px; --md-sys-typescale-title-large-line-height: 28px; --md-sys-typescale-title-large-weight: 400; --md-sys-typescale-title-large-tracking: 0;
+      --md-sys-typescale-title-medium-size: 16px; --md-sys-typescale-title-medium-line-height: 24px; --md-sys-typescale-title-medium-weight: 500; --md-sys-typescale-title-medium-tracking: 0.15px;
+      --md-sys-typescale-title-small-size: 14px; --md-sys-typescale-title-small-line-height: 20px; --md-sys-typescale-title-small-weight: 500; --md-sys-typescale-title-small-tracking: 0.1px;
+      --md-sys-typescale-body-large-size: 16px; --md-sys-typescale-body-large-line-height: 24px; --md-sys-typescale-body-large-weight: 400; --md-sys-typescale-body-large-tracking: 0.5px;
+      --md-sys-typescale-body-medium-size: 14px; --md-sys-typescale-body-medium-line-height: 20px; --md-sys-typescale-body-medium-weight: 400; --md-sys-typescale-body-medium-tracking: 0.25px;
+      --md-sys-typescale-body-small-size: 12px; --md-sys-typescale-body-small-line-height: 16px; --md-sys-typescale-body-small-weight: 400; --md-sys-typescale-body-small-tracking: 0.4px;
+      --md-sys-typescale-label-large-size: 14px; --md-sys-typescale-label-large-line-height: 20px; --md-sys-typescale-label-large-weight: 500; --md-sys-typescale-label-large-tracking: 0.1px;
+      --md-sys-typescale-label-medium-size: 12px; --md-sys-typescale-label-medium-line-height: 16px; --md-sys-typescale-label-medium-weight: 500; --md-sys-typescale-label-medium-tracking: 0.5px;
+      --md-sys-typescale-label-small-size: 11px; --md-sys-typescale-label-small-line-height: 16px; --md-sys-typescale-label-small-weight: 500; --md-sys-typescale-label-small-tracking: 0.5px;
+      font-family: var(--md-sys-typescale-font-family);
+    }
+    html[data-hltv-md3-theme='dark'] {
+      color-scheme: dark;
+      --md-sys-color-primary: #b9c4ff;
+      --md-sys-color-on-primary: #1f2e70;
+      --md-sys-color-primary-container: #35498e;
+      --md-sys-color-on-primary-container: #dfe3ff;
+      --md-sys-color-secondary: #c2c6df;
+      --md-sys-color-on-secondary: #2b3046;
+      --md-sys-color-secondary-container: #41465d;
+      --md-sys-color-on-secondary-container: #e0e3fa;
+      --md-sys-color-tertiary: #eac34c;
+      --md-sys-color-on-tertiary: #3d2f00;
+      --md-sys-color-tertiary-container: #594400;
+      --md-sys-color-on-tertiary-container: #ffe08a;
+      --md-sys-color-error: #ffb4ab;
+      --md-sys-color-on-error: #690005;
+      --md-sys-color-error-container: #93000a;
+      --md-sys-color-on-error-container: #ffdad6;
+      --md-sys-color-surface: #111319;
+      --md-sys-color-on-surface: #e2e2eb;
+      --md-sys-color-on-surface-variant: #c5c6d2;
+      --md-sys-color-surface-container-lowest: #0c0e14;
+      --md-sys-color-surface-container-low: #191b22;
+      --md-sys-color-surface-container: #1d1f27;
+      --md-sys-color-surface-container-high: #272a32;
+      --md-sys-color-surface-container-highest: #32353d;
+      --md-sys-color-outline: #8f909c;
+      --md-sys-color-outline-variant: #454751;
+      --md-sys-color-inverse-surface: #e2e2eb;
+      --md-sys-color-inverse-on-surface: #2e3039;
+      --md-sys-color-inverse-primary: #4056a1;
+      --md-sys-color-shadow: #000000;
+    }

@@ -1,0 +1,44 @@
+/* A profile panel is layout; each independent content module owns its frame. */
+#hltv-md3-profile-root .md3p-panel{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#hltv-md3-profile-root.is-player .md3p-player-info-card{padding:0;border:0;border-radius:0;background:transparent;gap:16px}
+#hltv-md3-profile-root.is-player .md3p-player-overview{gap:16px}
+
+/* Values and rows are content inside a module, rather than more outlined cards. */
+#hltv-md3-profile-root.is-player .md3p-player-stat-grid>.md3p-data-node{border:0;border-radius:0;background:transparent}
+#hltv-md3-profile-root.is-player .md3p-player-stat-grid>.md3p-data-node:first-child{border-radius:12px;background:var(--md-sys-color-secondary-container)}
+/* Coach statistics use paired labels and values, with a second line for map win rates. */
+#hltv-md3-profile-root.is-player .md3p-coach-stat-card{grid-template-rows:auto 1fr}
+#hltv-md3-profile-root.is-player .md3p-coach-stat-card>.md3p-data-h2{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;min-height:29px;overflow-wrap:anywhere}
+#hltv-md3-profile-root.is-player .md3p-coach-stat-card>.md3p-data-h2>.md3p-data-span{margin:0;font-size:12px;white-space:nowrap}
+#hltv-md3-profile-root.is-player .md3p-coach-stats{display:grid;grid-auto-rows:1fr;height:100%;min-width:0}
+#hltv-md3-profile-root.is-player .md3p-coach-stats.is-empty{place-items:center;min-height:72px;color:var(--md-sys-color-on-surface-variant)}
+#hltv-md3-profile-root.is-player .md3p-coach-stat{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-height:64px;padding:10px 8px;box-sizing:border-box;font-size:14px;line-height:1.35}
+#hltv-md3-profile-root.is-player .md3p-coach-stat+.md3p-coach-stat{border-top:1px solid var(--md-sys-color-outline-variant)}
+#hltv-md3-profile-root.is-player .md3p-coach-stat-value{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;text-align:end;color:var(--md-sys-color-primary)}
+#hltv-md3-profile-root.is-player .md3p-coach-stat-note{margin-top:3px;font-size:12px;font-weight:400;color:var(--md-sys-color-on-surface-variant)}
+
+#hltv-md3-profile-root.is-player .md3p-player-match-list{gap:0}
+#hltv-md3-profile-root.is-player .md3p-player-match-card{padding:12px 4px;border:0;border-radius:0;background:transparent}
+#hltv-md3-profile-root.is-player .md3p-player-match-card:not(:last-child){border-bottom:1px solid var(--md-sys-color-outline-variant)}
+#hltv-md3-profile-root.is-player .md3p-player-match-card:hover{background:var(--md-sys-color-surface-container-low)}
+#hltv-md3-profile-root.is-player .md3p-player-overview-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;min-width:0}
+#hltv-md3-profile-root.is-player .md3p-player-match-card.md3p-player-fixture{grid-template-columns:32px minmax(0,1fr) auto;gap:12px;padding:10px 8px;text-align:start}
+#hltv-md3-profile-root.is-player .md3p-fixture-crest{display:grid;place-items:center}
+#hltv-md3-profile-root.is-player .md3p-player-fixture .md3p-fixture-crest img{width:28px!important;height:28px!important;object-fit:contain!important;border-radius:0!important}
+#hltv-md3-profile-root.is-player .md3p-fixture-copy,
+#hltv-md3-profile-root.is-player .md3p-fixture-meta{display:grid;min-width:0;gap:3px;line-height:1.35}
+#hltv-md3-profile-root.is-player .md3p-fixture-copy>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hltv-md3-profile-root.is-player .md3p-fixture-team{font-size:14px;font-weight:650}
+#hltv-md3-profile-root.is-player :is(.md3p-fixture-event,.md3p-fixture-detail,.md3p-fixture-vs){font-size:12px;font-weight:400;color:var(--md-sys-color-on-surface-variant)}
+#hltv-md3-profile-root.is-player .md3p-fixture-meta{justify-items:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hltv-md3-profile-root.is-player .md3p-fixture-value{min-width:52px;padding:5px 8px;border-radius:8px;text-align:center;font-size:14px;font-weight:700;background:var(--md-sys-color-surface-container-high)}
+#hltv-md3-profile-root.is-player .md3p-player-fixture.is-upcoming .md3p-fixture-value{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+#hltv-md3-profile-root.is-player .md3p-player-fixture.is-win .md3p-fixture-value{background:color-mix(in srgb,#24975e 14%,var(--md-sys-color-surface));color:color-mix(in srgb,#24975e 60%,var(--md-sys-color-on-surface))}
+#hltv-md3-profile-root.is-player .md3p-player-fixture.is-loss .md3p-fixture-value{background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container)}
+#hltv-md3-profile-root.is-player .md3p-hero-summary>.md3p-data-node>.md3p-data-node,
+#hltv-md3-profile-root .md3p-hero .md3p-team-stat-card{border:0}
+#hltv-md3-profile-root:is(.is-player,.is-team) .md3p-data-card :is(.md3p-data-card,.md3p-form-card,.md3p-sticker-card,.md3p-player-skin-card,.md3p-player-achievement-metric,.md3p-player-trophy-metric,.md3p-player-trophy-row,.md3p-achievement-mobile-card){border:0;box-shadow:none}
+#hltv-md3-profile-root .md3p-team-roster .md3p-team-player-card{border:0}
+#hltv-md3-profile-root:is(.is-player,.is-team) .md3p-trophy-spotlight .md3p-trophy-card,
+#hltv-md3-profile-root .md3p-live-match-card .md3p-live-match-link,
+#hltv-md3-profile-root .md3p-data-card .md3p-ranking-data{border:0}

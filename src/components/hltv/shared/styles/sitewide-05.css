@@ -1,0 +1,57 @@
+
+      html[data-hltv-md3] [id^="hltv-md3-"] :is(a,button,[role="button"],[tabindex]):hover {
+        transform: none !important;
+        box-shadow: none !important;
+      }
+      /* The event hub is used both on the home page and on event detail pages. */
+      html[data-hltv-md3] .event-hub {
+        overflow: hidden;
+        border: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 24px !important;
+        box-shadow: none !important;
+      }
+      html[data-hltv-md3] .event-hub-bottom {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: center;
+        gap: 4px;
+        padding: 8px !important;
+        border-top: 1px solid var(--md-sys-color-outline-variant) !important;
+        background: var(--md-sys-color-primary-container) !important;
+      }
+      html[data-hltv-md3] .event-hub-bottom a {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0 12px !important;
+        border: 0 !important;
+        border-radius: 12px !important;
+        background: transparent !important;
+        color: var(--md-sys-color-on-primary-container) !important;
+        font-weight: 650;
+        text-decoration: none !important;
+        transition: background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard), color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+      }
+      html[data-hltv-md3] .event-hub-bottom a:hover,
+      html[data-hltv-md3] .event-hub-bottom a:focus-visible {
+        background: var(--md-sys-color-secondary-container) !important;
+        color: var(--md-sys-color-on-secondary-container) !important;
+      }
+      html[data-hltv-md3] .event-hub-bottom a[aria-current='page'],
+      html[data-hltv-md3] .event-hub-bottom a.selected,
+      html[data-hltv-md3] .event-hub-bottom a.active {
+        background: color-mix(in srgb, var(--md-sys-color-secondary-container) 78%, var(--md-sys-color-on-secondary-container) 22%) !important;
+        color: var(--md-sys-color-on-secondary-container) !important;
+      }
+      html[data-hltv-md3] .event-hub-bottom a[aria-current='page']:is(:hover,:focus-visible),
+      html[data-hltv-md3] .event-hub-bottom a.selected:is(:hover,:focus-visible),
+      html[data-hltv-md3] .event-hub-bottom a.active:is(:hover,:focus-visible) {
+        background: color-mix(in srgb, var(--md-sys-color-secondary-container) 68%, var(--md-sys-color-on-secondary-container) 32%) !important;
+      }
+      html[data-hltv-md3] .event-hub-bottom a:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary) !important;
+        outline-offset: 1px;
+      }
+      /* Compose the weekly player from the original transparent portrait and team logo. */

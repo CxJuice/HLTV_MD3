@@ -1,0 +1,26 @@
+{
+  "name": "hltv-material-3",
+  "version": "2.16.140",
+  "private": true,
+  "type": "module",
+  "description": "Modular HLTV Material 3 userscript and extension",
+  "scripts": {
+    "build": "node scripts/generate-material-vendor.mjs && node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:ui": "python tests/run_ui_audit.py",
+    "watch": "node scripts/build.mjs --watch",
+    "test:components": "python tests/test_md3_components.py"
+  },
+  "devDependencies": {
+    "@material/material-color-utilities": "0.4.0",
+    "@material/web": "2.5.0",
+    "acorn": "8.19.0",
+    "esbuild": "0.28.2",
+    "eslint-scope": "9.1.2",
+    "postcss": "8.5.32"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

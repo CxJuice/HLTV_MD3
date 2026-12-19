@@ -1,0 +1,54 @@
+#hltv-md3-profile-root .md3p-teammates {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+}
+#hltv-md3-profile-root .md3p-teammate {
+  min-width:0;overflow:hidden;border-radius:14px;text-decoration:none;
+  background:var(--md-sys-color-surface-container-low);color:var(--md-sys-color-on-surface);
+}
+#hltv-md3-profile-root a.md3p-teammate:is(:hover,:focus-visible) {
+  background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);
+}
+#hltv-md3-profile-root .md3p-teammate-art {
+  position:relative;height:clamp(136px,16vw,224px);overflow:hidden;
+}
+#hltv-md3-profile-root .md3p-teammate-photo {
+  display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;
+}
+#hltv-md3-profile-root .md3p-teammate-team-logo {
+  position:absolute;inset:12px auto auto 12px;width:28px;height:28px;object-fit:contain;pointer-events:none;
+}
+#hltv-md3-profile-root .md3p-teammate-label {
+  display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:15px;line-height:22px;
+}
+#hltv-md3-profile-root .md3p-teammate-flag {
+  flex:none;width:18px;height:12px;object-fit:contain;border-radius:2px;
+}
+#hltv-md3-profile-root .md3p-teammate-label strong {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hltv-md3-profile-root .md3p-teammate-label span {
+  margin-inline-start:auto;flex:none;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--md-sys-color-primary);
+}
+
+#hltv-md3-profile-root.is-player .md3p-panel-player-trophies .md3p-player-trophy-row {
+  position:relative;background:var(--md-sys-color-surface-container-low);
+}
+#hltv-md3-profile-root.is-player .md3p-panel-player-trophies .md3p-player-trophy-row:is(:hover,:focus-within) {
+  background:var(--md-sys-color-secondary-container);
+}
+#hltv-md3-profile-root .md3p-player-trophy-art {position:relative;display:block;width:100%;height:100%}
+#hltv-md3-profile-root .md3p-player-trophy-art .md3p-trophy-mvp-badge {
+  position:absolute;right:4px;bottom:2px;width:30px;height:30px;object-fit:contain;
+  border-radius:50%;background:var(--md-sys-color-surface);box-shadow:0 0 0 2px var(--md-sys-color-surface);
+}
+#hltv-md3-profile-root.is-player .md3p-panel-player-trophies .md3p-player-trophy-details {
+  justify-content:center;text-align:center;align-items:center;
+}
+#hltv-md3-profile-root.is-player .md3p-panel-player-trophies .md3p-player-trophy-link {
+  display:block;overflow:visible;line-height:1.4;font-size:13px;overflow-wrap:anywhere;
+}
+#hltv-md3-profile-root .md3p-player-trophy-link::after {content:"";position:absolute;inset:0}
+@media(max-width:760px) {
+  #hltv-md3-profile-root .md3p-teammates {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #hltv-md3-profile-root .md3p-teammate-label {padding:8px;gap:6px;font-size:13px}
+  #hltv-md3-profile-root .md3p-teammate-team-logo {top:8px;left:8px;width:21px;height:21px}
+  #hltv-md3-profile-root .md3p-teammate-flag {width:16px;height:11px}
+}

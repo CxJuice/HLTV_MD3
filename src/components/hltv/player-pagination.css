@@ -1,0 +1,12 @@
+html[data-hltv-md3] .md3-player-pagination {
+  display:flex;align-items:center;justify-content:center;gap:8px;flex:none;
+  color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums
+}
+html[data-hltv-md3] .md3-player-pagination .md3p-page-number{margin-inline-end:4px;white-space:nowrap}
+html[data-hltv-md3] .md3-player-pagination .md3p-page-link {
+  display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+  background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)!important
+}
+html[data-hltv-md3] .md3-player-pagination .md3p-page-link[aria-disabled]{opacity:.38}
+html[data-hltv-md3] .md3-player-pagination a:hover{background:var(--md-sys-color-surface-container-high)}
+html[data-hltv-md3] .md3-player-pagination svg{width:22px;height:22px;fill:currentColor}

@@ -1,0 +1,9 @@
+
+      html[data-hltv-md3] :is(.newsline.article, .standard-list > a, .standard-list > .newsline, .md3-list-row, .md3-match-teaser, .md3-result-row, .md3-gallery-row, .md3-player-week, .md3-module-minigame) {
+        transform: none !important;
+        box-shadow: none !important;
+      }
+      html[data-hltv-md3] :is(.newsline.article:hover, .standard-list > a:hover, .standard-list > .newsline:hover, .md3-list-row:hover, .md3-match-teaser:hover, .md3-result-row:hover, .md3-gallery-row:hover, .md3-player-week:hover, .md3-module-minigame:hover) {
+        transform: none !important;
+        box-shadow: none !important;
+      }

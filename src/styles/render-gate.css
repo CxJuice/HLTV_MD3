@@ -1,0 +1,105 @@
+/* Source DOM is a data source. Only explicitly owned UI may be painted. */
+html:not([data-hltv-md3-native="true"]) {
+  background: var(--md-sys-color-surface, #f8f8ff) !important;
+}
+html:not([data-hltv-md3-native="true"]) body,
+html:not([data-hltv-md3-native="true"]) body *:not([data-hltv-md3-ui="true"]):not([data-hltv-md3-ui="true"] *) {
+  visibility: hidden !important;
+}
+html:not([data-hltv-md3-native="true"]) body {
+  background: none !important;
+}
+html:not([data-hltv-md3-native="true"]) body [data-hltv-md3-ui="true"] {
+  visibility: visible !important;
+  font-family: var(--md-sys-typescale-font-family, Roboto, "Segoe UI", Arial, sans-serif);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--md-sys-color-on-surface, #191b23);
+}
+html:not([data-hltv-md3-native="true"]) body *:not([data-hltv-md3-ui="true"]):not([data-hltv-md3-ui="true"] *):not(:has([data-hltv-md3-ui="true"])) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html:not([data-hltv-md3-native="true"]):not([data-hltv-md3-loader-mounted="true"]):not([data-hltv-md3-surface-state="ready"])::after {
+  content: "Loading HLTV…";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-content: center;
+  background: var(--md-sys-color-surface, #f8f8ff);
+  color: var(--md-sys-color-on-surface, #191b23);
+  font: 500 14px/1.4 system-ui, sans-serif;
+}
+html[data-hltv-md3-theme="dark"]:not([data-hltv-md3-native="true"]) {
+  background: var(--md-sys-color-surface, #111319) !important;
+}
+html[data-hltv-md3-theme="dark"]:not([data-hltv-md3-native="true"])::after {
+  background: var(--md-sys-color-surface, #111319);
+  color: var(--md-sys-color-on-surface, #e2e2eb);
+}
+#hltv-md3-prepaint-error {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: var(--md-sys-color-surface, #f8f8ff);
+  color: var(--md-sys-color-on-surface, #191b23);
+  font: 14px/1.5 system-ui, sans-serif;
+}
+#hltv-md3-prepaint-error button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid #c6c6d2;
+  border-radius: 999px;
+  background: #e0e3fa;
+  color: #191b23;
+  font: inherit;
+  cursor: pointer;
+}
+html[data-hltv-md3-native="true"] > #hltv-md3-prepaint-error {
+  display: none !important;
+}
+html[data-hltv-md3-theme="dark"] #hltv-md3-prepaint-error {
+  background: #111319;
+  color: #e2e2eb;
+}
+:is(#hltv-md3-prepaint-error, #hltv-md3-startup-cover, #hltv-md3-navigation-loading) {
+  box-sizing: border-box;
+  overflow: auto;
+  text-align: center;
+  padding: 24px;
+}
+.md3-load-error {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+}
+.md3-load-hint {
+  margin: 0;
+  max-width: min(30em, 80vw);
+  line-height: 1.65;
+  color: var(--md-sys-color-on-surface-variant, inherit);
+  text-wrap: balance;
+}
+.md3-load-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  max-width: 80vw;
+  padding: 4px;
+}
+:is(#hltv-md3-prepaint-error, #hltv-md3-startup-cover, #hltv-md3-navigation-loading) .md3-load-actions button {
+  border: none;
+  color: var(--md-sys-color-on-secondary-container, #191b23);
+  background: var(--md-sys-color-secondary-container, #e0e3fa);
+}
+:is(#hltv-md3-prepaint-error, #hltv-md3-startup-cover, #hltv-md3-navigation-loading) .md3-load-actions button:first-child {
+  color: var(--md-sys-color-on-primary, white) !important;
+  background: var(--md-sys-color-primary, #465bb5) !important;
+}

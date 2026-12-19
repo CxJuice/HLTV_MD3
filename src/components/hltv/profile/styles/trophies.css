@@ -1,0 +1,92 @@
+/* Match the native trophy shelf: one compact row, overflow stays in the row.
+   This intentionally replaces the former desktop grid / mobile card carousel. */
+#hltv-md3-profile-root:is(.is-team,.is-player) > .md3p-trophy-spotlight {
+  display: grid;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+}
+#hltv-md3-profile-root > .md3p-trophy-spotlight > .md3p-data-heading {
+  margin: 0;
+  font-size: 14px !important;
+  line-height: 20px !important;
+}
+#hltv-md3-profile-root:is(.is-team,.is-player) .md3p-trophy-spotlight > .md3p-trophy-grid {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: stretch;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--md-sys-color-outline) var(--md-sys-color-surface-container-low);
+  scroll-snap-type: none;
+}
+#hltv-md3-profile-root:is(.is-team,.is-player) .md3p-trophy-spotlight .md3p-trophy-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  place-items: center;
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 0 56px;
+  width: 56px;
+  min-height: 56px;
+  height: 56px;
+  padding: 4px;
+  border-radius: 12px;
+}
+#hltv-md3-profile-root .md3p-trophy-spotlight .md3p-trophy-art {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+}
+#hltv-md3-profile-root .md3p-trophy-spotlight .md3p-trophy-image {
+  width: 36px;
+  height: 36px;
+  max-width: 36px;
+  max-height: 36px;
+}
+#hltv-md3-profile-root .md3p-trophy-spotlight .md3p-trophy-copy {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#hltv-md3-profile-root .md3p-trophy-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding-inline: 2px;
+  border-radius: 8px;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+#hltv-md3-profile-root .md3p-trophy-badge.is-major {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+#hltv-md3-profile-root .md3p-trophy-grid:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}

@@ -1,0 +1,43 @@
+:is(#hltv-md3-ranking-root,#hltv-md3-vrs-invites-root) .md3r-navigation {
+  container-type:inline-size;
+  min-width:0;
+  border:1px solid var(--md-sys-color-outline-variant);
+  border-radius:16px;
+  overflow:hidden;
+  background:var(--md-sys-color-surface-container-lowest);
+}
+.md3r-navigation .md3r-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.md3r-navigation .md3r-tabs .md3r-tab {
+  box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;
+  min-width:0;min-height:48px;padding:6px 4px;border:0;border-radius:0;margin:0;
+  background:transparent;color:var(--md-sys-color-on-surface)!important;
+  font:inherit;font-size:13px;line-height:18px;text-align:center;text-decoration:none!important;cursor:pointer;
+}
+.md3r-navigation .md3r-tab-icon{width:16px;height:16px;object-fit:contain;flex:none}
+.md3r-navigation .md3r-tabs .is-valve{background:color-mix(in srgb,#ed9122 11%,transparent);border-inline-start:1px solid var(--md-sys-color-outline-variant)}
+.md3r-navigation .md3r-tabs .md3r-tab[aria-current]{box-shadow:inset 0 -3px var(--md-sys-color-primary)!important}
+.md3r-navigation .md3r-tabs .is-valve[aria-current]{box-shadow:inset 0 -3px #de8927!important}
+.md3r-navigation .md3r-tabs .md3r-tab:hover,.md3r-navigation .md3r-region-link:hover{background:var(--md-sys-color-surface-container-high)}
+.md3r-navigation .md3r-region-panel:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-top:1px solid var(--md-sys-color-outline-variant)}
+.md3r-navigation .md3r-region-link{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:34px;padding:0 10px;font-size:13px;border-radius:10px;color:var(--md-sys-color-on-surface-variant)!important;text-decoration:none!important}
+.md3r-navigation .md3r-region-link.is-region{background:var(--md-sys-color-surface-container);font-weight:600}
+.md3r-navigation [data-regions=valve] .md3r-region-link{flex:1}
+.md3r-navigation .md3r-region-link[aria-current]{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)!important}
+.md3r-navigation .md3r-region-flag{width:18px;height:12px;object-fit:contain}
+.md3r-navigation :is(.md3r-tab,.md3r-region-link):focus-visible{outline:2px solid var(--md-sys-color-primary);outline-offset:-3px}
+@container (max-width:590px){
+  .md3r-navigation .md3r-tabs{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .md3r-navigation .md3r-tabs .md3r-tab{gap:4px;min-height:44px}
+  .md3r-navigation .md3r-tabs .md3r-tab:nth-child(3){border-inline-start:0}
+}
+
+/* Match native buttons to the anchor tabs despite global action styles. */
+@layer md3-ranking-navigation {
+  .md3r-navigation .md3r-tab[aria-current]{font-weight:700!important}
+  @container (max-width:590px){
+    .md3r-navigation .md3r-tab{font-size:12px!important}
+  }
+  .md3r-navigation .md3r-tabs button.md3r-regions{border-radius:0!important;background:transparent!important}
+  .md3r-navigation .md3r-tabs button.md3r-regions:hover{background:var(--md-sys-color-surface-container-high)!important}
+  #hltv-md3-ranking-root .md3r-date-nav button.md3r-date-link:disabled{background:transparent!important;cursor:default!important}
+}

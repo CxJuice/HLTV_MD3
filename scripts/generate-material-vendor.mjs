@@ -1,0 +1,39 @@
+import { build } from 'esbuild';
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+// Lit 3.3.3 normally reuses one TreeWalker for every template. A synchronous
+// nested custom-element update can move that shared walker while its caller is
+// still processing a template. Use a separate walker for each traversal.
+const reentrantLit = {
+  name: 'reentrant-lit-treewalker',
+  setup(buildContext) {
+    buildContext.onLoad({ filter: /[\\/]lit-html[\\/]lit-html\.js$/ }, async ({ path: filename }) => {
+      let code = await readFile(filename, 'utf8');
+      const replacements = [
+        ['class S{constructor({strings:t,_$litType$:i},e){let r;', 'class S{constructor({strings:t,_$litType$:i},e){const P=document.createTreeWalker(document,129);let r;'],
+        ['u(t){const{el:{content:i},parts:s}=this._$AD,e=(t?.creationScope??l).importNode(i,!0);P.currentNode=e;', 'u(t){const P=document.createTreeWalker(document,129);const{el:{content:i},parts:s}=this._$AD,e=(t?.creationScope??l).importNode(i,!0);P.currentNode=e;'],
+      ];
+      for (const [before, after] of replacements) {
+        if (code.split(before).length !== 2) throw new Error('Unsupported lit-html version; review the TreeWalker compatibility patch.');
+        code = code.replace(before, after);
+      }
+      return { contents: code, loader: 'js', resolveDir: path.dirname(filename) };
+    });
+  },
+};
+
+// Keep registration lazy and idempotent when the userscript is injected twice.
+const result = await build({
+  entryPoints: ['scripts/material-entry.js'], bundle: true, write: false,
+  format: 'iife', platform: 'browser', target: ['chrome110', 'firefox115'],
+  legalComments: 'inline', charset: 'utf8', minify: true, plugins: [reentrantLit],
+});
+const names = ['md-checkbox', 'md-filled-button', 'md-filled-tonal-button',
+  'md-text-button', 'md-icon-button', 'md-outlined-text-field', 'md-tabs',
+  'md-primary-tab', 'md-secondary-tab', 'md-chip-set', 'md-filter-chip',
+  'md-switch', 'md-outlined-select', 'md-select-option', 'md-linear-progress', 'md-fab',
+  'md-list', 'md-list-item', 'md-menu', 'md-menu-item', 'md-sub-menu',
+  'md-outlined-segmented-button', 'md-outlined-segmented-button-set'];
+const source = `// Generated from scripts/material-entry.js; do not edit.\nexport function installBundledMaterialComponents() {\n  const names = ${JSON.stringify(names)};\n  if (names.every(name => customElements.get(name))) return;\n  if (names.some(name => customElements.get(name))) throw new Error('A partial Material Web installation is already registered.');\n${result.outputFiles[0].text}\n}\n`;
+await writeFile('src/vendor/material-web.js', source, 'utf8');

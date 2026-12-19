@@ -1,0 +1,80 @@
+import { PageMutationObserver, pageFrame } from "../../../core/resources.js";
+import { matchDataCache, pageState } from "../../../core/page-state.js";
+import { buildMatchesSchedule } from "./schedule.js";
+import { buildMatchCard } from "./match-card.js";
+function installMatchesLiveUpdates(source) {
+  if (!source || source.dataset.hltvMd3LiveObserver === "true") return;
+  source.dataset.hltvMd3LiveObserver = "true";
+  let pending = false;
+  let fullScheduleRefreshPending = false;
+  const changedMatches = /* @__PURE__ */ new Set();
+  const observer = new PageMutationObserver((records) => {
+    let structureChanged = false;
+    let selectedFilterState = null;
+    const filterState = () => {
+      if (selectedFilterState) return selectedFilterState;
+      const controls = Array.from(document.querySelectorAll("#hltv-md3-matches-root .md3m-filter-card .md3m-checkbox")).filter((control) => control.checked);
+      return selectedFilterState = {
+        ids: new Set(controls.map((input) => input.dataset.sourceFilterId || input.id.replace(/^md3m-filter-/, ""))),
+        hasEvent: controls.some((input) => input.classList.contains("md3m-filter-event"))
+      };
+    };
+    let activeFilterChanged = false;
+    records.forEach((record) => {
+      const target = record.target instanceof Element ? record.target : record.target.parentElement;
+      const match = target?.closest(".match-wrapper");
+      if (match) {
+        // HLTV restores saved filters after mount by hiding/unhiding the original rows.
+        if (target === match && (record.attributeName === "hidden" ||
+            (record.attributeName === "class" && /(?:^|\s)hidden(?:\s|$)/.test(record.oldValue || "") !== match.classList.contains("hidden")))) structureChanged = true;
+        if (record.attributeName === "data-pinned" || target.closest("[data-match-pin-btn]") ||
+            (record.type === "childList" && [...record.addedNodes, ...record.removedNodes].some(node =>
+              node instanceof Element && (node.matches("[data-match-pin-btn]") || node.querySelector("[data-match-pin-btn]"))))) structureChanged = true;
+        if (record.type === "attributes" && record.attributeName === "class" && target !== match && !target.matches(".match-event,.match-info,.match-meta,.match-time,.match-stage,.match-rating,.fa-star,.match-team,.match-teamname,.match-team-logo,.match-event-logo,img,.match-btn-wrapper,.match-btn,.fa-thumb-tack-filled,[data-match-pin-btn],.expand-match-btn,.match-analytics-btn")) return;
+        matchDataCache.delete(match);
+        changedMatches.add(match);
+        if (record.type === "attributes" && ["data-pinned", "data-eventtype", "data-region", "data-event-id"].includes(record.attributeName)) {
+          const state = filterState();
+          const ids = state.ids;
+          activeFilterChanged ||= record.attributeName === "data-pinned" && ids.has("star-selected") || record.attributeName === "data-eventtype" && (ids.has("ranked") || ids.has("unranked")) || record.attributeName === "data-region" && ["Europe", "Asia", "Americas"].some((region) => ids.has(region)) || record.attributeName === "data-event-id" && state.hasEvent;
+        }
+        if (record.type === "attributes" && record.attributeName === "data-stars" && filterState().ids.has("star-selected")) {
+          activeFilterChanged = true;
+        }
+      } else if (record.type === "childList" && [...record.addedNodes, ...record.removedNodes].some((node) => node instanceof Element && (node.matches(".match-wrapper,.matches-list-section") || node.querySelector(".match-wrapper")))) structureChanged = true;
+    });
+    fullScheduleRefreshPending ||= structureChanged || activeFilterChanged;
+    if (pending) return;
+    pending = true;
+    pageFrame(() => {
+      pending = false;
+      if (fullScheduleRefreshPending) {
+        fullScheduleRefreshPending = false;
+        const current = document.querySelector("#hltv-md3-matches-root .md3m-schedule");
+        if (current) current.replaceWith(buildMatchesSchedule(source));
+        changedMatches.clear();
+        return;
+      }
+      changedMatches.forEach((match) => {
+        const visibleCards = (pageState.matchCardsBySource.get(match) || []).filter((card) => card.isConnected);
+        if (!visibleCards.length) return;
+        const replacements = [];
+        visibleCards.forEach((card) => {
+          const fresh = buildMatchCard(match);
+          if (!fresh) {
+            card.remove();
+            return;
+          }
+          card.replaceWith(fresh);
+          replacements.push(fresh);
+        });
+        pageState.matchCardsBySource.set(match, replacements);
+      });
+      changedMatches.clear();
+    });
+  });
+  observer.observe(source, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ["hidden", "class", "data-pinned", "data-stars", "data-eventtype", "data-event-id", "data-region", "live"] });
+}
+export {
+  installMatchesLiveUpdates
+};

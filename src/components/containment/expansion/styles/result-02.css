@@ -1,0 +1,9 @@
+
+      :is(#hltv-md3-match-detail-root,#hltv-md3-match-stats-root) .md3-result-section-header{display:flex;align-items:center;gap:12px;min-height:48px;min-width:0}
+      :is(#hltv-md3-match-detail-root,#hltv-md3-match-stats-root) .md3-result-section-header :is(h2,h3){margin-inline-end:auto}
+      :is(#hltv-md3-match-detail-root,#hltv-md3-match-stats-root) .md3-result-disclosure-toggle{flex:none;width:48px;height:48px;--md-icon-button-state-layer-height:40px;--md-icon-button-state-layer-width:40px}
+      .md3-result-disclosure-toggle svg{width:24px;height:24px;fill:currentColor;transition:transform 200ms cubic-bezier(.2,0,0,1)}
+      [data-expanded=true]>.md3-result-section-header .md3-result-disclosure-toggle svg{transform:rotate(180deg)}
+      :is(#hltv-md3-match-detail-root,#hltv-md3-match-stats-root) .md3-result-section-body{display:grid;gap:16px;min-width:0}
+      :is(#hltv-md3-match-detail-root,#hltv-md3-match-stats-root) .md3-result-disclosure{display:grid;gap:8px;padding:12px 24px 20px}
+      :is(#hltv-md3-match-detail-root,#hltv-md3-match-stats-root) .md3-result-disclosure[data-expanded=false]{padding-bottom:12px;gap:0}

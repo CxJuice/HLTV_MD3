@@ -1,0 +1,21 @@
+html[data-hltv-md3] [data-md3-page] {
+  min-width: 0;
+  box-sizing: border-box;
+}
+#hltv-md3-streams-root .md3n-streams-layout {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--md3-layout-gap);
+  min-width: 0;
+}
+#hltv-md3-streams-root .md3n-stream-player {
+  flex: 1 1 360px;
+  min-width: 0;
+  max-width: 100%;
+}
+#hltv-md3-streams-root .md3n-stream-directory {
+  flex: 2 1 var(--md3-layout-main-basis);
+  min-width: 0;
+  max-width: 100%;
+}

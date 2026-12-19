@@ -1,0 +1,505 @@
+{
+  "schemaVersion": 1,
+  "scope": "Components used by HLTV Material 3; supported implementations are explicit.",
+  "components": [
+    {
+      "name": "Button",
+      "family": "actions",
+      "module": "actions/button.js",
+      "exports": [
+        "createButton",
+        "createPillAction",
+        "createActionLink"
+      ],
+      "variants": [
+        "filled",
+        "tonal",
+        "text"
+      ],
+      "implementation": "Material Web",
+      "states": [
+        "enabled",
+        "disabled",
+        "focus",
+        "hover",
+        "pressed"
+      ],
+      "spec": "https://material-web.dev/components/button/"
+    },
+    {
+      "name": "IconButton",
+      "family": "actions",
+      "module": "actions/icon-button.js",
+      "exports": [
+        "createIconButton"
+      ],
+      "variants": [
+        "standard"
+      ],
+      "implementation": "Material Web",
+      "states": [
+        "enabled",
+        "disabled",
+        "selected",
+        "focus"
+      ],
+      "spec": "https://material-web.dev/components/icon-button/"
+    },
+    {
+      "name": "NativeAction",
+      "family": "actions",
+      "module": "actions/native-button.js",
+      "exports": [
+        "createNativeButton"
+      ],
+      "implementation": "HTML compatibility adapter",
+      "states": [
+        "enabled",
+        "disabled",
+        "focus"
+      ]
+    },
+    {
+      "name": "FAB",
+      "family": "actions",
+      "module": "actions/fab.js",
+      "exports": [
+        "createFab"
+      ],
+      "variants": [
+        "standard"
+      ],
+      "implementation": "Material Web",
+      "states": [
+        "enabled",
+        "focus"
+      ]
+    },
+    {
+      "name": "Checkbox",
+      "family": "selection",
+      "module": "selection/checkbox.js",
+      "exports": [
+        "createCheckbox"
+      ],
+      "implementation": "Material Web",
+      "states": [
+        "checked",
+        "unchecked",
+        "indeterminate",
+        "disabled"
+      ]
+    },
+    {
+      "name": "Switch",
+      "family": "selection",
+      "module": "selection/switch.js",
+      "exports": [
+        "createSwitch",
+        "createLabeledSwitch"
+      ],
+      "implementation": "Material Web",
+      "states": [
+        "selected",
+        "unselected",
+        "disabled"
+      ]
+    },
+    {
+      "name": "FilterChip",
+      "family": "selection",
+      "module": "selection/chips.js",
+      "exports": [
+        "createFilterChip",
+        "createChipSet",
+        "createFilterSet"
+      ],
+      "variants": [
+        "filter"
+      ],
+      "implementation": "Material Web",
+      "states": [
+        "selected",
+        "unselected",
+        "disabled"
+      ],
+      "spec": "https://material-web.dev/components/chip/"
+    },
+    {
+      "name": "SegmentedButton",
+      "family": "selection",
+      "module": "selection/segmented-button.js",
+      "exports": [
+        "createSegmentedButton",
+        "createMaterialSegmentedSet",
+        "createMaterialSegmentedButton"
+      ],
+      "variants": [
+        "single-select"
+      ],
+      "implementation": "Material Web segmented set where compatible; native adapter for HLTV-specific controls",
+      "states": [
+        "selected",
+        "unselected",
+        "disabled"
+      ]
+    },
+    {
+      "name": "TextField",
+      "family": "inputs",
+      "module": "inputs/text-field.js",
+      "exports": [
+        "createTextField"
+      ],
+      "variants": [
+        "outlined"
+      ],
+      "implementation": "Material Web",
+      "states": [
+        "empty",
+        "filled",
+        "required",
+        "error",
+        "disabled"
+      ],
+      "spec": "https://material-web.dev/components/text-field/"
+    },
+    {
+      "name": "Select",
+      "family": "inputs",
+      "module": "inputs/select.js",
+      "exports": [
+        "createSelect",
+        "createSelectOption"
+      ],
+      "variants": [
+        "outlined"
+      ],
+      "implementation": "Material Web",
+      "states": [
+        "open",
+        "closed",
+        "selected",
+        "disabled"
+      ],
+      "spec": "https://material-web.dev/components/select/"
+    },
+    {
+      "name": "Search",
+      "family": "inputs",
+      "module": "inputs/search.js",
+      "exports": [
+        "createSearch"
+      ],
+      "implementation": "Material Web text field in a native GET form",
+      "states": [
+        "empty",
+        "filled",
+        "focus"
+      ]
+    },
+    {
+      "name": "NativeFormControl",
+      "family": "inputs",
+      "module": "inputs/native-control.js",
+      "exports": [
+        "createNativeControl"
+      ],
+      "variants": [
+        "input",
+        "select",
+        "option",
+        "textarea"
+      ],
+      "implementation": "HTML compatibility adapter"
+    },
+    {
+      "name": "Tabs",
+      "family": "navigation",
+      "module": "navigation/tabs.js",
+      "exports": [
+        "createTabs",
+        "createTabBar"
+      ],
+      "variants": [
+        "primary",
+        "secondary"
+      ],
+      "implementation": "Material Web",
+      "states": [
+        "active",
+        "inactive",
+        "disabled"
+      ],
+      "spec": "https://material-web.dev/components/tabs/"
+    },
+    {
+      "name": "Tab",
+      "family": "navigation",
+      "module": "navigation/tab.js",
+      "exports": [
+        "createTab"
+      ],
+      "variants": [
+        "primary",
+        "secondary"
+      ],
+      "implementation": "Material Web",
+      "states": [
+        "active",
+        "inactive",
+        "disabled"
+      ]
+    },
+    {
+      "name": "NativeTabTrigger",
+      "family": "navigation",
+      "module": "navigation/tab-trigger.js",
+      "exports": [
+        "createTabTrigger"
+      ],
+      "implementation": "HTML compatibility adapter",
+      "states": [
+        "active",
+        "inactive",
+        "focus"
+      ]
+    },
+    {
+      "name": "AppBar",
+      "family": "navigation",
+      "module": "navigation/app-bar.js",
+      "exports": [
+        "createAppBar"
+      ],
+      "variants": [
+        "top"
+      ],
+      "implementation": "HTML composition"
+    },
+    {
+      "name": "NavigationBar",
+      "family": "navigation",
+      "module": "navigation/navigation-bar.js",
+      "exports": [
+        "createNavigationBar"
+      ],
+      "implementation": "HTML composition"
+    },
+    {
+      "name": "NavigationDestination",
+      "family": "navigation",
+      "module": "navigation/destination.js",
+      "exports": [
+        "createNavigationDestination"
+      ],
+      "implementation": "HTML composition",
+      "states": [
+        "current",
+        "inactive",
+        "focus"
+      ]
+    },
+    {
+      "name": "Menu",
+      "family": "navigation",
+      "module": "navigation/menu.js",
+      "exports": [
+        "createMenuSurface",
+        "createMenuItem",
+        "createSubMenu",
+        "bindMenuToggle"
+      ],
+      "implementation": "Material Web",
+      "states": [
+        "open",
+        "closed",
+        "focus",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "Link",
+      "family": "navigation",
+      "module": "navigation/link.js",
+      "exports": [
+        "dataAnchor"
+      ],
+      "implementation": "HTML"
+    },
+    {
+      "name": "Card",
+      "family": "containment",
+      "module": "containment/card.js",
+      "exports": [
+        "createCard"
+      ],
+      "variants": [
+        "filled",
+        "outlined",
+        "elevated"
+      ],
+      "implementation": "HTML composition"
+    },
+    {
+      "name": "CardHeader",
+      "family": "containment",
+      "module": "containment/card-header.js",
+      "exports": [
+        "createCardHeader"
+      ],
+      "implementation": "HLTV composition"
+    },
+    {
+      "name": "Expansion",
+      "family": "containment",
+      "module": "containment/expansion.js",
+      "exports": [
+        "attachExpansion"
+      ],
+      "implementation": "HLTV composition",
+      "states": [
+        "expanded",
+        "collapsed",
+        "keyboard"
+      ]
+    },
+    {
+      "name": "List",
+      "family": "collections",
+      "module": "collections/list.js",
+      "exports": [
+        "createList",
+        "createMaterialList"
+      ],
+      "implementation": "Material Web and semantic HTML lists"
+    },
+    {
+      "name": "DataTable",
+      "family": "collections",
+      "module": "collections/table.js",
+      "exports": [
+        "createTable",
+        "createTableCell"
+      ],
+      "implementation": "HTML composition"
+    },
+    {
+      "name": "LinearProgress",
+      "family": "communication",
+      "module": "communication/progress.js",
+      "exports": [
+        "createLinearProgress"
+      ],
+      "variants": [
+        "linear"
+      ],
+      "implementation": "Material Web",
+      "states": [
+        "determinate",
+        "indeterminate"
+      ]
+    },
+    {
+      "name": "Status",
+      "family": "communication",
+      "module": "communication/status.js",
+      "exports": [
+        "createStatus"
+      ],
+      "variants": [
+        "status",
+        "error"
+      ],
+      "implementation": "HTML composition"
+    },
+    {
+      "name": "Image",
+      "family": "media",
+      "module": "media/image.js",
+      "exports": [
+        "appendDataImage"
+      ],
+      "implementation": "HTML composition",
+      "states": [
+        "loading",
+        "loaded",
+        "theme-variant"
+      ]
+    },
+    {
+      "name": "TabPanel",
+      "family": "navigation",
+      "module": "navigation/tab-panel.js",
+      "exports": [
+        "createTabPanel"
+      ],
+      "implementation": "HTML composition",
+      "states": [
+        "active",
+        "hidden",
+        "labelled"
+      ]
+    },
+    {
+      "name": "CardContent",
+      "family": "containment",
+      "module": "containment/card-content.js",
+      "exports": [
+        "createCardContent"
+      ],
+      "implementation": "HTML composition"
+    },
+    {
+      "name": "CardActions",
+      "family": "containment",
+      "module": "containment/card-actions.js",
+      "exports": [
+        "createCardActions"
+      ],
+      "implementation": "HTML composition"
+    },
+    {
+      "name": "ListItem",
+      "family": "collections",
+      "module": "collections/list-item.js",
+      "exports": [
+        "createListItem",
+        "createMaterialListItem"
+      ],
+      "implementation": "Material Web and semantic HTML list items"
+    },
+    {
+      "name": "Filters",
+      "family": "selection",
+      "module": "selection/filters.js",
+      "exports": [
+        "createFilterPanel",
+        "createFilterGroup",
+        "createFilterOptions",
+        "createFilterOption",
+        "createFilterField",
+        "adoptFilterPanel"
+      ],
+      "implementation": "Semantic filter composition and native control adoption"
+    },
+    {
+      "name": "Timeline",
+      "family": "collections",
+      "module": "collections/timeline.js",
+      "exports": [
+        "createTimeline"
+      ],
+      "implementation": "Scrollable interval timeline with aligned axis, identities, status periods and keyboard descriptions"
+    },
+    {
+      "name": "EditorialMedia",
+      "family": "media",
+      "module": "media/editorial-media.js",
+      "exports": [
+        "createEditorialMedia"
+      ],
+      "implementation": "Uncropped editorial image frame with intrinsic sizing, load-time dimension correction and shared image loading"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+:where([data-md3-component="data-table"]) { border-collapse: collapse; max-width: 100%; }
+:where([data-md3-component="data-table"] caption) { text-align: start; }

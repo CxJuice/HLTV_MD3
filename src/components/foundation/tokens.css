@@ -1,0 +1,7 @@
+:root {
+  --md3-component-target: 48px;
+  --md3-component-icon: 24px;
+  --md3-component-card-corner: var(--md-sys-shape-corner-medium, 12px);
+  --md3-component-motion-duration: 200ms;
+  --md3-component-motion-easing: cubic-bezier(.2, 0, 0, 1);
+}

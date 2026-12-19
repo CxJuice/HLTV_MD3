@@ -1,0 +1,20 @@
+html[data-hltv-md3] .colCon.md3hof-mounted{display:block!important;box-sizing:border-box;width:min(calc(100% - 40px),1440px)!important;max-width:1440px!important;margin:22px auto 48px!important}
+      html[data-hltv-md3] .colCon.md3hof-mounted>:not(#hltv-md3-hall-of-fame-root){display:none!important}
+      #hltv-md3-hall-of-fame-root{display:grid;gap:16px;min-width:0;color:var(--md-sys-color-on-surface)}
+      #hltv-md3-hall-of-fame-root .md3hof-hero{display:grid;gap:8px;padding:clamp(20px,3vw,30px);border:1px solid var(--md-sys-color-outline-variant);border-radius:24px;background:var(--md-sys-color-secondary-container)}
+      #hltv-md3-hall-of-fame-root .md3hof-title{margin:0;font-size:clamp(28px,4vw,40px);font-weight:720;letter-spacing:-.03em}
+      #hltv-md3-hall-of-fame-root .md3hof-description{max-width:1000px;margin:0;color:var(--md-sys-color-on-surface-variant);font-size:14px;line-height:1.55}
+      #hltv-md3-hall-of-fame-root .md3hof-year-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:14px}
+      #hltv-md3-hall-of-fame-root .md3hof-year-card{display:grid;align-content:start;gap:14px;min-width:0;padding:16px;border:1px solid var(--md-sys-color-outline-variant);border-radius:22px;background:var(--md-sys-color-surface-container-lowest)}
+      #hltv-md3-hall-of-fame-root .md3hof-year-title{margin:0;font-size:22px;font-weight:710}
+      #hltv-md3-hall-of-fame-root .md3hof-people-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:start;gap:9px}
+      #hltv-md3-hall-of-fame-root .md3hof-person{display:grid;align-content:start;min-width:0;overflow:hidden;border:1px solid var(--md-sys-color-outline-variant);border-radius:16px;background:var(--md-sys-color-surface-container-low);color:var(--md-sys-color-on-surface)!important;text-decoration:none!important;transition:background-color 150ms cubic-bezier(.2,0,0,1)}
+      #hltv-md3-hall-of-fame-root .md3hof-person:hover{background:var(--md-sys-color-secondary-container)}
+      #hltv-md3-hall-of-fame-root .md3hof-person-art{display:grid;place-items:center;min-width:0;height:clamp(190px,21vw,320px);overflow:hidden;background:var(--md-sys-color-surface-container)}
+      #hltv-md3-hall-of-fame-root .md3hof-person-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center 24%}
+      #hltv-md3-hall-of-fame-root .md3hof-person-copy{display:grid;gap:3px;min-width:0;padding:11px}
+      #hltv-md3-hall-of-fame-root .md3hof-person-nickname{overflow:hidden;font-size:15px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+      #hltv-md3-hall-of-fame-root .md3hof-person-real-name{overflow:hidden;color:var(--md-sys-color-on-surface-variant);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+      #hltv-md3-hall-of-fame-root .md3hof-person:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
+      @media(max-width:720px){html[data-hltv-md3] .colCon.md3hof-mounted{width:calc(100% - 20px)!important;margin-block:12px 32px!important}#hltv-md3-hall-of-fame-root{gap:12px}#hltv-md3-hall-of-fame-root .md3hof-hero,#hltv-md3-hall-of-fame-root .md3hof-year-card{padding:14px;border-radius:18px}#hltv-md3-hall-of-fame-root .md3hof-year-grid{grid-template-columns:minmax(0,1fr)}#hltv-md3-hall-of-fame-root .md3hof-people-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}#hltv-md3-hall-of-fame-root .md3hof-person-art{height:170px}}
+      @media(prefers-reduced-motion:reduce){#hltv-md3-hall-of-fame-root *,#hltv-md3-hall-of-fame-root *::before,#hltv-md3-hall-of-fame-root *::after{transition:none!important;animation:none!important}}

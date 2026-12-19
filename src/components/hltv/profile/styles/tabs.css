@@ -1,0 +1,38 @@
+/* One profile navigation surface for teams, players and coaches. */
+#hltv-md3-profile-root .md3p-tabs{
+  display:block;box-sizing:border-box;width:100%;min-width:0;padding:6px;
+  border:1px solid var(--md-sys-color-outline-variant);border-radius:20px;
+  background:var(--md-sys-color-surface-container-low);box-shadow:none;
+  --md-tabs-container-color:transparent;
+}
+/* Filled profile tabs use the tonal surface as their selection indicator. */
+#hltv-md3-profile-root .md3p-tabs::part(divider){display:none}
+#hltv-md3-profile-root .md3p-tab{
+  flex:1 0 auto;min-width:88px;min-height:52px;box-sizing:border-box;
+  border:0!important;border-radius:14px;padding:0;white-space:nowrap;
+  --md-primary-tab-container-height:52px;
+  --md-primary-tab-container-color:transparent;
+  --md-primary-tab-container-shape:14px;
+  --md-primary-tab-label-text-font:Roboto,'Google Sans','Segoe UI',Arial,sans-serif;
+  --md-primary-tab-label-text-size:14px;
+  --md-primary-tab-label-text-weight:600;
+  --md-primary-tab-label-text-tracking:.1px;
+  --md-primary-tab-active-indicator-height:0px;
+  --md-primary-tab-active-indicator-color:transparent;
+  --md-primary-tab-active-label-text-color:var(--md-sys-color-primary);
+  --md-primary-tab-active-icon-color:var(--md-sys-color-primary);
+  --md-primary-tab-icon-size:18px;
+}
+#hltv-md3-profile-root .md3p-tab.is-active{
+  --md-primary-tab-container-color:var(--md-sys-color-secondary-container);
+  --md-primary-tab-active-label-text-color:var(--md-sys-color-on-secondary-container);
+  --md-primary-tab-active-icon-color:var(--md-sys-color-on-secondary-container);
+}
+#hltv-md3-profile-root .md3p-tab-icon{width:18px;height:18px;fill:currentColor}
+@media(max-width:720px){
+  #hltv-md3-profile-root .md3p-tabs{padding:4px;border-radius:18px}
+  #hltv-md3-profile-root .md3p-tab{min-width:96px;min-height:48px;--md-primary-tab-container-height:48px;--md-primary-tab-label-text-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  #hltv-md3-profile-root .md3p-tabs{scroll-behavior:auto}
+}

@@ -1,0 +1,258 @@
+
+      html[data-hltv-md3] .results-holder { display: grid; gap: 8px; min-width: 0; }
+      html[data-hltv-md3] .results-holder .results-sublist { display: grid; gap: 8px; min-width: 0; }
+      html[data-hltv-md3] .results-holder .standard-headline {
+        margin: 20px 0 4px !important;
+        padding: 14px 16px !important;
+        border: 0 !important;
+        border-radius: 16px !important;
+        background: var(--md-sys-color-secondary-container) !important;
+        color: var(--md-sys-color-on-secondary-container) !important;
+        font-size: 18px !important;
+        font-weight: 700 !important;
+      }
+      html[data-hltv-md3] .results-holder .result-con {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 16px !important;
+        background: var(--md-sys-color-surface-container-lowest) !important;
+        box-shadow: none !important;
+        transition: background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+      }
+      html[data-hltv-md3] .results-holder .result-con:hover { background: var(--md-sys-color-surface-container-low) !important; }
+      html[data-hltv-md3] .results-holder .result-con > a { display: block; color: inherit !important; text-decoration: none !important; }
+      html[data-hltv-md3] .results-holder .result-con .result { min-width: 0; padding: 6px 10px !important; background: transparent !important; }
+      html[data-hltv-md3] .results-holder .result-con table { width: 100%; table-layout: fixed; }
+      html[data-hltv-md3] .results-holder .result-con td { padding: 12px 8px !important; border: 0 !important; background: transparent !important; }
+      html[data-hltv-md3] .results-holder .result-con .team-cell { width: 23%; overflow: hidden; font-weight: 600; }
+      html[data-hltv-md3] .results-holder .result-con .team { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      html[data-hltv-md3] .results-holder .result-con .result-score { width: 76px; font-size: 16px; font-weight: 750; text-align: center; white-space: nowrap; }
+      html[data-hltv-md3] .results-holder .result-con .event { width: 37%; overflow: hidden; }
+      html[data-hltv-md3] .results-holder .result-con .event-name { display: inline-block; overflow: hidden; max-width: calc(100% - 28px); color: var(--md-sys-color-on-surface-variant) !important; text-overflow: ellipsis; vertical-align: middle; white-space: nowrap; }
+      html[data-hltv-md3] .results-holder .result-con .event-logo { width: 22px; height: 22px; margin-inline-end: 6px; object-fit: contain; vertical-align: middle; }
+      html[data-hltv-md3] .results-holder .result-con .star-cell { width: 64px; text-align: end; }
+      html[data-hltv-md3] .filter-column-con {
+        padding: 8px !important;
+        border: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 24px !important;
+        background: var(--md-sys-color-surface-container-lowest) !important;
+        box-shadow: none !important;
+      }
+      html[data-hltv-md3] .filter-column-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 12px !important;
+        background: var(--md-sys-color-surface-container) !important;
+        color: var(--md-sys-color-on-surface) !important;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      html[data-hltv-md3] .filter-column-header:hover { background: var(--md-sys-color-surface-container-high) !important; }
+      html[data-hltv-md3] .filter-column-content { padding: 4px !important; border: 0 !important; background: transparent !important; }
+      html[data-hltv-md3] .filter-column-header + .filter-column-content:has(a[href*='startDate']) .clearfix {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+      }
+      html[data-hltv-md3] .filter-column-header + .filter-column-content:has(a[href*='startDate']) .clearfix::before,
+      html[data-hltv-md3] .filter-column-header + .filter-column-content:has(a[href*='startDate']) .clearfix::after { display: none !important; }
+      html[data-hltv-md3] .filter-column-header + .filter-column-content:has(a[href*='startDate']) .padded-content { grid-column: 1 / -1; }
+      html[data-hltv-md3] .sidebar-single-line-item {
+        display: flex;
+        align-items: center;
+        min-height: 38px;
+        padding: 6px 10px !important;
+        border: 0 !important;
+        border-radius: 10px !important;
+        background: transparent !important;
+        color: var(--md-sys-color-on-surface-variant) !important;
+        text-decoration: none !important;
+      }
+      html[data-hltv-md3] .sidebar-single-line-item:hover { background: var(--md-sys-color-surface-container-high) !important; color: var(--md-sys-color-on-surface) !important; }
+      html[data-hltv-md3] .sidebar-single-line-item.selected { background: var(--md-sys-color-secondary-container) !important; color: var(--md-sys-color-on-secondary-container) !important; font-weight: 650; }
+      /* Bring profile, statistics, fantasy, bracket and match-detail surfaces onto the same card system. */
+      html[data-hltv-md3] :is(.playerContainer, .profileTopBox, .trophySection, .tab-content:not(.hidden), .stats-top-menu, .stats-quick-navigation-container, .season-games, .season-standing-tabs, .season-standing, .compete-text, .prize-container, .slotted-bracket-placeholder) {
+        border: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 24px !important;
+        background: var(--md-sys-color-surface-container-lowest) !important;
+        box-shadow: none !important;
+      }
+      html[data-hltv-md3] :is(.playerContainer, .profileTopBox, .tab-content:not(.hidden), .stats-top-menu, .season-games, .season-standing, .slotted-bracket-placeholder) { overflow: hidden; }
+      html[data-hltv-md3] :is(.playerContainer, .profileTopBox, .trophySection, .tab-content:not(.hidden), .stats-top-menu, .stats-quick-navigation-container, .season-games, .season-standing-tabs, .season-standing, .compete-text, .prize-container, .slotted-bracket-placeholder, .slotted-bracket-header, .stream-box, .moreButton, .socialmedia, .activity) { box-shadow: none !important; }
+      html[data-hltv-md3] .tab-wrapper {
+        min-width: 0;
+        margin: 12px 0 0 !important;
+        padding: 6px !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant) !important;
+        background: transparent !important;
+      }
+      html[data-hltv-md3] .tab-holder {
+        display: flex !important;
+        align-items: center;
+        gap: 4px;
+        width: 100% !important;
+        max-width: 100%;
+        overflow-x: auto;
+        padding: 2px;
+        background: transparent !important;
+        scrollbar-width: none;
+      }
+      html[data-hltv-md3] .tab-holder::-webkit-scrollbar { display: none; }
+      html[data-hltv-md3] .tab-holder .tab {
+        display: inline-flex !important;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        min-width: 48px;
+        min-height: 44px;
+        padding: 0 14px !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+        background: transparent !important;
+        color: var(--md-sys-color-on-surface-variant) !important;
+        font-weight: 650;
+        cursor: pointer;
+        transition: background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard), color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+      }
+      html[data-hltv-md3] .tab-holder .tab:hover,
+      html[data-hltv-md3] .tab-holder .tab:focus-visible { background: var(--md-sys-color-surface-container-high) !important; color: var(--md-sys-color-on-surface) !important; }
+      html[data-hltv-md3] .tab-holder .tab.active,
+      html[data-hltv-md3] .tab-holder .tab.selected { background: var(--md-sys-color-secondary-container) !important; color: var(--md-sys-color-on-secondary-container) !important; }
+      html[data-hltv-md3] .tab-holder .tab.active:hover,
+      html[data-hltv-md3] .tab-holder .tab.selected:hover { background: color-mix(in srgb, var(--md-sys-color-secondary-container) 78%, var(--md-sys-color-on-secondary-container) 22%) !important; }
+      html[data-hltv-md3] :is(.playerProfile, .teamProfile) .tab-content:not(.hidden) { margin-top: 12px; padding: 12px !important; }
+      html[data-hltv-md3] .playerProfile .playerContainer { min-width: 0; }
+      html[data-hltv-md3] .playerProfile .player-summary-stat-box-left,
+      html[data-hltv-md3] .playerProfile .playerInfoWrapper { min-width: 0; }
+      html[data-hltv-md3] .playerProfile .stats-matches { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; margin: 0 !important; }
+      html[data-hltv-md3] .playerProfile .stats-matches > * { width: auto !important; min-width: 0; }
+      html[data-hltv-md3] .playerProfile :is(.playerpage-container, .skin-section, .major-stickers, .player-pronunciation) {
+        box-sizing: border-box;
+        min-width: 0;
+        border: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 20px !important;
+        background: var(--md-sys-color-surface-container-low) !important;
+        box-shadow: none !important;
+      }
+      html[data-hltv-md3] .playerProfile .playerpage-container { padding: 16px !important; }
+      html[data-hltv-md3] .playerProfile .playerpage-matchbox { border: 1px solid var(--md-sys-color-outline-variant) !important; border-inline-start: 4px solid var(--md-sys-color-outline-variant) !important; border-radius: 12px !important; background: var(--md-sys-color-surface-container-lowest) !important; box-shadow: none !important; }
+      html[data-hltv-md3] .playerProfile .playerpage-matchbox.won-matchbox { border-inline-start-color: var(--md-sys-color-tertiary) !important; }
+      html[data-hltv-md3] .playerProfile .playerpage-matchbox.lost-matchbox { border-inline-start-color: var(--md-sys-color-error) !important; }
+      html[data-hltv-md3] .teamProfile .profileTopBox { border-radius: 24px !important; }
+      html[data-hltv-md3] .teamProfile .tab-content:not(.hidden) { padding: 16px !important; }
+      html[data-hltv-md3] .teamProfile .trophySection { padding: 4px 12px; }
+      html[data-hltv-md3] .stats-top-menu { padding: 16px !important; }
+      html[data-hltv-md3] .stats-quick-navigation-container { display: flex !important; flex-wrap: wrap; gap: 8px; padding: 12px !important; }
+      html[data-hltv-md3] .stats-quick-navigation {
+        display: inline-flex !important;
+        flex: 0 1 auto !important;
+        align-items: center;
+        justify-content: center;
+        width: auto !important;
+        max-width: 100%;
+        min-height: 40px;
+        padding: 0 14px !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+        background: transparent !important;
+        color: var(--md-sys-color-on-surface-variant) !important;
+        box-shadow: none !important;
+      }
+      html[data-hltv-md3] .stats-quick-navigation:hover,
+      html[data-hltv-md3] .stats-quick-navigation:focus-visible { background: var(--md-sys-color-surface-container-high) !important; color: var(--md-sys-color-on-surface) !important; }
+      html[data-hltv-md3] .stats-quick-navigation:is(.active, .selected, [aria-current='page']) { background: var(--md-sys-color-secondary-container) !important; color: var(--md-sys-color-on-secondary-container) !important; }
+      html[data-hltv-md3] .season-standing-tabs { padding: 8px !important; }
+      html[data-hltv-md3] .fantasy .season-games,
+      html[data-hltv-md3] .fantasy .season-standing,
+      html[data-hltv-md3] .fantasy .compete-text,
+      html[data-hltv-md3] .fantasy .prize-container { padding: 16px !important; }
+      html[data-hltv-md3] .event-page .slotted-bracket-placeholder { padding: 12px !important; }
+      html[data-hltv-md3] .event-page .slotted-bracket-header {
+        min-height: 48px;
+        padding: 12px 16px !important;
+        border: 0 !important;
+        border-radius: 16px !important;
+        background: var(--md-sys-color-secondary-container) !important;
+        color: var(--md-sys-color-on-secondary-container) !important;
+        box-shadow: none !important;
+      }
+      html[data-hltv-md3] .event-page .match {
+        border: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 16px !important;
+        background: var(--md-sys-color-surface-container-lowest) !important;
+        box-shadow: none !important;
+      }
+      html[data-hltv-md3] .match-page .stream-box {
+        border: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 16px !important;
+        background: var(--md-sys-color-surface-container-lowest) !important;
+        color: var(--md-sys-color-on-surface) !important;
+      }
+      html[data-hltv-md3] .contentCol .moreButton {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 0 16px !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+        background: var(--md-sys-color-secondary-container) !important;
+        color: var(--md-sys-color-on-secondary-container) !important;
+        text-decoration: none !important;
+      }
+      html[data-hltv-md3] .activity { box-shadow: none !important; }
+      html[data-hltv-md3] .activity.newsCat { border-inline-start: 3px solid #55a528 !important; }
+      html[data-hltv-md3] .activity.csCat { border-inline-start: 3px solid #ffae00 !important; }
+      html[data-hltv-md3] .activity.matchCat { border-inline-start: 3px solid #e63865 !important; }
+      html[data-hltv-md3] :is(.tab-holder, .tab-content-holder, .placement, .button-more, .box-footerline, .matchpage-analytics-center-container, .pick-a-winner-container, .lineups-compare-player-link, .map-stats-infobox, .past-matches-box, .thread-message) { box-shadow: none !important; }
+      html[data-hltv-md3] .results-holder .tab-content-holder {
+        overflow: hidden;
+        border: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 24px !important;
+        background: var(--md-sys-color-surface-container-lowest) !important;
+      }
+      html[data-hltv-md3] .event-page .placement {
+        box-sizing: border-box;
+        padding: 12px !important;
+        border: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 16px !important;
+        background: var(--md-sys-color-surface-container-lowest) !important;
+      }
+      html[data-hltv-md3] .event-page .news {
+        overflow: hidden;
+        border: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 24px !important;
+        background: var(--md-sys-color-surface-container-lowest) !important;
+        box-shadow: none !important;
+      }
+      html[data-hltv-md3] .event-page .button-more {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        border-radius: 999px !important;
+        background: var(--md-sys-color-secondary-container) !important;
+        color: var(--md-sys-color-on-secondary-container) !important;
+      }
+      html[data-hltv-md3] .match-page :is(.box-footerline, .matchpage-analytics-center-container, .pick-a-winner-container, .map-stats-infobox, .past-matches-box, .thread-message) {
+        border: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 20px !important;
+        background: var(--md-sys-color-surface-container-lowest) !important;
+      }
+      html[data-hltv-md3] .match-page .lineups-compare-player-link {
+        border: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 999px !important;
+        background: var(--md-sys-color-surface-container) !important;
+        color: var(--md-sys-color-on-surface) !important;
+      }
+      /* Preserve image ratios in gallery grids, roster tiles and profile cards. */
+      html[data-hltv-md3] :is(.preview-img, .gallery-image, .gallery-thumb) { max-width: 100%; border-radius: 16px !important; object-fit: cover; }
+      html[data-hltv-md3] .preview-img { aspect-ratio: 3 / 2; }

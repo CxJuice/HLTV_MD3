@@ -1,0 +1,262 @@
+import { createIcon } from '../foundation/svg.js';
+import { navigationState, pageHistory, cancelSameDocumentNavigation } from '../../core/navigation.js';
+import { createElement } from '../foundation/element.js';
+import { createNativeButton } from '../actions/native-button.js';
+import { createButton } from '../actions/button.js';
+import { createTextField } from '../inputs/text-field.js';
+import { createSelect } from '../inputs/select.js';
+import { installUserscriptStyle } from '../../core/styles.js';
+import { resourcesState } from '../../core/resources.js';
+import { currentTheme, currentThemeColor, currentThemeColors, previewTheme, clearThemePreview, saveThemePreferences } from '../../core/theme.js';
+import { DEFAULT_THEME_COLOR, DEFAULT_COLORS, normalizeThemeColor } from '../../core/theme-palette.js';
+import { readStreamVisibility, saveStreamVisibility } from '../../core/stream-settings.js';
+import { readFooterVisibility, saveFooterVisibility } from '../../core/footer-settings.js';
+import { readBettingVisibility, saveBettingVisibility } from '../../core/betting-settings.js';
+import { readFlagSettings, saveFlagSettings } from '../../core/flag-settings.js';
+import { createSwitch, setSwitchSelected } from '../selection/switch.js';
+import css from './theme-settings.css';
+
+const settingsHash = '#hltv-md3-settings';
+let activeSettings = null;
+
+function syncSettingsRoute() {
+  if (window.location.hash === settingsHash) {
+    openThemeSettings(document.getElementById('hltv-md3-plugin-settings'));
+    return true;
+  }
+  if (!activeSettings) return false;
+  activeSettings.finish();
+  return true;
+}
+
+function openThemeSettings(opener = document.activeElement) {
+  if (activeSettings) return activeSettings.page;
+  if (navigationState.spaNavigation) cancelSameDocumentNavigation();
+  const origin = { title: document.title, scroll: [window.scrollX, window.scrollY] };
+  const push = window.location.hash !== settingsHash;
+  const style = createElement('style');
+  style.id = 'hltv-md3-theme-settings-styles';
+  style.textContent = css;
+  installUserscriptStyle(style);
+  const page = createElement('main', 'md3-theme-settings');
+  page.id = 'hltv-md3-theme-settings';
+  page.lang = 'zh-CN';
+  page.dataset.hltvMd3Ui = 'true';
+  page.setAttribute('aria-labelledby', 'hltv-md3-theme-settings-title');
+  const top = createElement('div', 'md3-settings-top');
+  const back = createNativeButton({ className: 'md3-settings-back', label: '返回 HLTV' });
+  back.prepend(createIcon('M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20v-2Z'));
+  const version = document.documentElement.dataset.hltvMd3Version;
+  top.append(back, createElement('span', 'md3-settings-version', 'HLTV Material 3' + (version ? '  ·  v' + version : '')));
+  const form = createElement('form', 'md3-settings-form');
+  form.noValidate = true;
+  const title = createElement('h1', 'md3-spa-route-focus', '插件设置');
+  title.id = 'hltv-md3-theme-settings-title';
+  title.tabIndex = -1;
+  form.append(title);
+  page.append(top, form);
+  const section = (name, label, path) => {
+    const panel = createElement('section', 'md3-settings-section ' + name);
+    const heading = createElement('h2', '', label);
+    heading.prepend(createIcon(path));
+    panel.append(heading);
+    return panel;
+  };
+  const appearance = section('md3-settings-appearance', '外观', 'M12 2a10 10 0 1 0 0 20h1a3 3 0 0 0 2.12-5.12 1 1 0 0 1 .71-1.71H18A4 4 0 0 0 22 11C22 5.9 17.52 2 12 2Zm0 2c4.4 0 8 3.13 8 7a2 2 0 0 1-2 2.17h-2.17a3 3 0 0 0-2.12 5.12A1 1 0 0 1 13 20h-1a8 8 0 1 1 0-16ZM7 10a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Zm3-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Z');
+  form.append(appearance);
+  const colors = currentThemeColors();
+  const controls = [];
+  function colorField(key, label, value, auto = false) {
+    const row = createElement('div', 'md3-theme-fields');
+    row.dataset.color = key;
+    const picker = createElement('input');
+    picker.type = 'color';
+    picker.setAttribute('aria-label', '选择' + label);
+    const hex = createTextField({
+      label: label + ' HEX', ariaLabel: label + ' HEX', required: !auto, className: 'md3-theme-hex'
+    });
+    hex.spellcheck = false;
+    hex.autocomplete = 'off';
+    hex.placeholder = auto ? '自动' : (DEFAULT_COLORS[key] || DEFAULT_THEME_COLOR).toUpperCase();
+    hex.value = value || '';
+    hex.addEventListener('input', update);
+    picker.addEventListener('input', () => { hex.value = picker.value; update(); });
+    controls.push({ key, picker, hex, auto });
+    row.append(picker, hex);
+    return row;
+  }
+  const primary = colorField('primary', '主题色', currentThemeColor());
+  const secondary = colorField('secondary', '辅助色', colors.secondary, true);
+  const tertiary = colorField('tertiary', '点缀色', colors.tertiary, true);
+  const light = colorField('lightBackground', '浅色背景', colors.lightBackground);
+  const dark = colorField('darkBackground', '深色背景', colors.darkBackground);
+  const [seedField] = controls;
+  const mode = createSelect({ label: '显示模式', ariaLabel: '显示模式', className: 'md3-theme-mode', value: currentTheme(), items: [
+    { value: 'system', label: '跟随系统' }, { value: 'light', label: '浅色' }, { value: 'dark', label: '深色' }
+  ] });
+  appearance.append(mode, createElement('h3', '', '主题配色'));
+  const presets = createElement('div', 'md3-theme-presets'); presets.setAttribute('aria-label', '预设主题色');
+  for (const [label, color] of [['蓝色', DEFAULT_THEME_COLOR], ['紫色', '#6750a4'], ['绿色', '#008b63'], ['橙色', '#b85b00'], ['玫红', '#bd3868'], ['青色', '#006f84']]) {
+    const swatch = createNativeButton({ className: 'md3-theme-swatch', ariaLabel: label });
+    swatch.title = label;
+    swatch.append(createIcon('M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z'));
+    swatch.style.setProperty('--md3-seed-swatch', color); swatch.dataset.seed = color;
+    swatch.addEventListener('click', () => { seedField.hex.value = color; update(); }); presets.append(swatch);
+  }
+  const accents = createElement('div', 'md3-theme-pair');
+  accents.append(secondary, tertiary);
+  const backgroundTitle = createElement('div', 'md3-theme-background-title');
+  const monochrome = createButton({ label: '恢复黑白背景', className: 'md3-theme-monochrome' });
+  backgroundTitle.append(createElement('h3', '', '背景色'), monochrome);
+  const backgrounds = createElement('div', 'md3-theme-pair');
+  backgrounds.append(light, dark);
+  appearance.append(presets, primary, accents,
+    createElement('p', 'md3-theme-note', '辅助色和点缀色留空时跟随主题色。文字对比度不足时会自动调整明暗。'),
+    backgroundTitle, backgrounds);
+  const preview = createElement('section', 'md3-theme-preview'); preview.setAttribute('aria-label', '配色预览');
+  preview.append(createElement('h3', '', '配色预览'));
+  const samples = createElement('div', 'md3-theme-samples');
+  for (const [role, label] of [['primary', '主色'], ['secondary', '辅助色'], ['tertiary', '点缀色']]) {
+    const sample = createElement('span', '', label);
+    const value = createElement('small');
+    value.dataset.role = role;
+    sample.append(value);
+    sample.style.backgroundColor = `var(--md-sys-color-${role})`; sample.style.color = `var(--md-sys-color-on-${role})`; samples.append(sample);
+  }
+  preview.append(samples); appearance.append(preview);
+  const modules = section('md3-settings-modules', '直播模块', 'M3 4h18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v12h18V6H3Zm7 2 6 4-6 4V8Z');
+  modules.append(createElement('p', 'md3-settings-hint', '选择在首页显示的直播内容。'));
+  const visible = readStreamVisibility();
+  const addModuleSwitch = (panel, label, description, selected) => {
+    const row = createElement('label', 'md3-settings-row');
+    const text = createElement('div', 'md3-settings-row-copy');
+    text.append(createElement('strong', '', label), createElement('span', '', description));
+    const control = createSwitch({ selected, ariaLabel: label });
+    row.append(text, control); panel.append(row); return control;
+  };
+  const flags = readFlagSettings();
+  const hideFlags = addModuleSwitch(appearance, '隐藏国旗', '隐藏全站国旗和地区旗帜，包括国家队的国旗。', flags.hidden);
+  const teamLogos = addModuleSwitch(appearance, '使用队标替换国旗', '在赛程和赛果中使用俱乐部队标，不会替换国家队的国旗。', flags.logos);
+  const bettingSwitch = addModuleSwitch(appearance, '显示菠菜内容', '在全站显示菠菜标签、赔率、菠菜分析和相关论坛入口', readBettingVisibility());
+  const playerSwitch = addModuleSwitch(modules, 'Now playing', '显示选中直播的播放区域', visible.player);
+  const directorySwitch = addModuleSwitch(modules, 'Top streams', '显示直播列表和筛选选项', visible.directory);
+  const footer = section('md3-settings-footer', '页脚模块', 'M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v9h16V5H4Zm0 11v3h16v-3H4Z');
+  const footerVisible = readFooterVisibility();
+  const shopSwitch = addModuleSwitch(footer, 'HLTV 周边商品', '商品介绍和购买按钮', footerVisible.shop);
+  const appSwitch = addModuleSwitch(footer, 'HLTV App 下载', '应用介绍和应用商店链接', footerVisible.app);
+  const linksSwitch = addModuleSwitch(footer, '页脚导航与社交链接', '站点信息、政策、RSS 和社交平台入口', footerVisible.links);
+  const panels = createElement('div', 'md3-settings-panels');
+  panels.append(modules, footer);
+  form.append(panels);
+  const actions = createElement('div', 'md3-theme-actions');
+  const reset = createButton({ className: 'md3-theme-reset', label: '恢复默认' });
+  const cancel = createButton({ className: 'md3-theme-cancel', label: '取消' });
+  const save = createButton({ className: 'md3-theme-save', label: '保存', variant: 'filled' });
+  actions.append(reset, cancel, save); form.append(actions);
+  mode.value = currentTheme();
+  function update() {
+    let valid = true;
+    for (const { key, hex, auto, picker } of controls) {
+      const value = normalizeThemeColor(hex.value);
+      const error = !value && !(auto && !hex.value.trim());
+      const message = error ? '请输入 3 或 6 位 HEX' : '';
+      hex.setAttribute('aria-invalid', String(error));
+      hex.error = error;
+      hex.errorText = message;
+      hex.setCustomValidity(message);
+      if (error) valid = false;
+      if (value) picker.value = value;
+      if (key !== 'primary') colors[key] = value;
+    }
+    save.disabled = !valid;
+    if (!valid) return;
+    const seed = normalizeThemeColor(seedField.hex.value);
+    presets.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.seed === seed)));
+    previewTheme(seed, mode.value, { ...colors });
+    const roleValue = role => document.documentElement.style.getPropertyValue('--md-sys-color-' + role);
+    for (const { key, picker, auto } of controls) {
+      if (auto && !colors[key]) picker.value = roleValue(key);
+    }
+    for (const value of samples.querySelectorAll('small')) {
+      value.textContent = roleValue(value.dataset.role).toUpperCase();
+    }
+  }
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const syncMode = () => { if (mode.value === 'system') update(); };
+  media.addEventListener('change', syncMode);
+  const scope = resourcesState.activePageScope;
+  const finish = () => {
+    if (activeSettings?.page !== page) return;
+    activeSettings = null;
+    media.removeEventListener('change', syncMode);
+    scope.cleanups.delete(finish);
+    page.remove();
+    delete document.documentElement.dataset.hltvMd3Settings;
+    clearThemePreview();
+    if (document.title === '插件设置 · HLTV Material 3') document.title = origin.title;
+    if (scope.disposed) return;
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    window.scrollTo({ left: origin.scroll[0], top: origin.scroll[1], behavior: 'instant' });
+  };
+  let leaving = false;
+  const leave = () => {
+    if (leaving) return;
+    leaving = true;
+    if (window.history.state?.hltvMd3SettingsEntry && window.location.hash === settingsHash) {
+      window.history.back();
+    } else {
+      const url = new URL(window.location.href);
+      url.hash = '';
+      pageHistory.replaceState(window.history.state, '', url.href);
+      finish();
+    }
+  };
+  const saveSettings = () => {
+    if (leaving || save.disabled || !saveThemePreferences(seedField.hex.value, mode.value, colors)) return;
+    saveFlagSettings({ hidden: hideFlags.selected, logos: teamLogos.selected });
+    saveBettingVisibility(bettingSwitch.selected);
+    saveStreamVisibility({ player: playerSwitch.selected, directory: directorySwitch.selected });
+    saveFooterVisibility({ shop: shopSwitch.selected, app: appSwitch.selected, links: linksSwitch.selected });
+    leave();
+  };
+  mode.addEventListener('change', update);
+  monochrome.addEventListener('click', () => {
+    for (const { key, hex } of controls) {
+      if (key === 'lightBackground' || key === 'darkBackground') hex.value = DEFAULT_COLORS[key];
+    }
+    update();
+  });
+  reset.addEventListener('click', () => {
+    for (const { key, hex } of controls) {
+      hex.value = key === 'primary' ? DEFAULT_THEME_COLOR : DEFAULT_COLORS[key] || '';
+    }
+    mode.value = 'system';
+    for (const control of [hideFlags, teamLogos]) setSwitchSelected(control, false);
+    for (const control of [bettingSwitch, playerSwitch, directorySwitch, shopSwitch, appSwitch, linksSwitch]) {
+      setSwitchSelected(control, true);
+    }
+    update();
+  });
+  back.addEventListener('click', leave);
+  cancel.addEventListener('click', leave);
+  save.addEventListener('click', saveSettings);
+  form.addEventListener('submit', event => { event.preventDefault(); saveSettings(); });
+  page.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.defaultPrevented && !mode.open) leave();
+  });
+  if (push) {
+    pageHistory.pushState({ ...window.history.state, hltvMd3SettingsEntry: true, hltvMd3ReturnScroll: origin.scroll }, '', settingsHash);
+  } else if (Array.isArray(window.history.state?.hltvMd3ReturnScroll)) {
+    origin.scroll = window.history.state.hltvMd3ReturnScroll;
+  }
+  activeSettings = { page, finish };
+  scope.cleanups.add(finish);
+  document.title = '插件设置 · HLTV Material 3';
+  document.documentElement.dataset.hltvMd3Settings = 'true';
+  document.body.append(page);
+  update();
+  window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+  title.focus({ preventScroll: true });
+  return page;
+}
+export { openThemeSettings, syncSettingsRoute };

@@ -1,0 +1,46 @@
+/* A layered important rule also wins against the site's unlayered display overrides. */
+@layer hltv-md3-flag-visibility {
+  html:not([data-hltv-md3-team-logos]) .md3-team-badge,
+  html[data-hltv-md3-team-logos] .md3-team-badge ~ :is(.md3n-flag, .md3md-flag),
+  html[data-hltv-md3-hide-flags] :is(
+    img[data-md3-national-team], img.flag, img.newsflag, img[class$="-flag"], img[class*="-flag "],
+    img[src*="/flags/"], img[src^="https://flagcdn.com/"],
+    span.flag, svg.hh-flag:not(.hh-globe), .majorMatchesFlagContainer,
+    .md3n-row-news > .md3n-row-image
+  ) { display:none!important; }
+}
+
+html[data-hltv-md3-hide-flags] #hltv-md3-matches-root .md3m-team-row:has(> img[data-md3-national-team]) {
+  grid-template-columns:minmax(0,1fr) auto;
+}
+.md3-team-badge {
+  display:inline-grid; place-items:center; flex:none;
+  width:20px; height:20px; vertical-align:middle;
+}
+.md3-team-badge > img.md3n-match-team-logo {
+  width:100%; height:100%; object-fit:contain;
+}
+.md3-team-badge:empty {
+  border-radius:6px; font-size:11px; font-weight:700;
+  background:var(--md-sys-color-surface-container-highest);
+}
+.md3-team-badge:empty::before { content:attr(data-initial); }
+
+/* Remove the dedicated flag tracks so the headline or name takes their place. */
+html[data-hltv-md3-hide-flags] #hltv-md3-home-root .md3n-news-grid .md3n-row-news:not(.has-photo) {
+  grid-template-columns:minmax(0,1fr);
+}
+html[data-hltv-md3-hide-flags] #hltv-md3-home-root .md3n-news-grid .md3n-row-news:not(.has-photo) :is(.md3n-row-copy,.md3n-row-meta) {
+  grid-column:1;
+}
+html[data-hltv-md3-hide-flags] #hltv-md3-article-root .md3a-entity-row {
+  grid-template-columns:minmax(0,1fr) auto;
+}
+html[data-hltv-md3-hide-flags] #hltv-md3-news-archive-root .md3na-row {
+  grid-template-columns:minmax(0,1fr) minmax(100px,auto);
+}
+html[data-hltv-md3-hide-flags] #hltv-md3-news-archive-root .md3na-copy { grid-column:1; }
+@media(max-width:720px) {
+  html[data-hltv-md3-hide-flags] #hltv-md3-news-archive-root .md3na-row { grid-template-columns:minmax(0,1fr); }
+  html[data-hltv-md3-hide-flags] #hltv-md3-news-archive-root .md3na-meta { grid-column:1; }
+}

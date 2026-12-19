@@ -1,0 +1,14 @@
+
+      @media (max-width: 760px) {
+        html[data-hltv-md3] .results-holder .result-con .team-cell { width: 27%; }
+        html[data-hltv-md3] .results-holder .result-con .result-score { width: 56px; }
+        html[data-hltv-md3] .results-holder .result-con .event { width: 31%; }
+        html[data-hltv-md3] .results-holder .result-con .star-cell { width: 46px; }
+        html[data-hltv-md3] .results-holder .result-con td { padding: 10px 4px !important; }
+        html[data-hltv-md3] .playerProfile .stats-matches { grid-template-columns: minmax(0, 1fr); }
+        html[data-hltv-md3] .event-hub-bottom { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 6px !important; }
+        html[data-hltv-md3] .event-hub-bottom a { min-height: 44px; padding-inline: 4px !important; font-size: 12px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html[data-hltv-md3] *, html[data-hltv-md3] *::before, html[data-hltv-md3] *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+      }

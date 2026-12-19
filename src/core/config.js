@@ -1,0 +1,4 @@
+const SCRIPT_VERSION = __HLTV_VERSION__;
+export {
+  SCRIPT_VERSION
+};

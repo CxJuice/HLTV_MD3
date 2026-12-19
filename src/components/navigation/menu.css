@@ -1,0 +1,5 @@
+:where([data-md3-component="menu"])[hidden] { display: none !important; }
+:where([data-md3-component="menu"] [role="menuitem"]):focus-visible {
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: -3px;
+}

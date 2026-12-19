@@ -1,0 +1,21 @@
+.md3e-filter-card .filter-prize-input[hidden] { display:none!important }
+.md3e-filter-card .filter-double-range:not(.noUi-target) { display:none }
+.md3e-filter-card .filter-double-range.noUi-target {
+  margin:18px 16px; height:8px; border:0; border-radius:4px;
+  background:var(--md-sys-color-surface-container-highest); box-shadow:none;
+}
+.md3e-filter-card .filter-double-range .noUi-connect { background:var(--md-sys-color-primary); box-shadow:none }
+.md3e-filter-card .filter-double-range .noUi-handle {
+  top:-10px; left:-14px; width:28px; height:28px; border:3px solid var(--md-sys-color-surface);
+  border-radius:50%; background:var(--md-sys-color-primary); box-shadow:none; cursor:grab;
+}
+.md3e-filter-card .filter-double-range .noUi-handle::before,
+.md3e-filter-card .filter-double-range .noUi-handle::after { display:none }
+.md3e-prize-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; min-width:0 }
+.md3e-prize-form .md3-filter-field { min-width:0; font-size:12px }
+.md3e-prize-form input[type=number] { box-sizing:border-box; min-width:0; width:100%; font-variant-numeric:tabular-nums }
+.md3e-prize-apply {
+  grid-column:1/-1; min-height:42px; border:0; border-radius:24px; cursor:pointer;
+  background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container);
+}
+.md3e-prize-apply:is(:hover,:focus-visible) { background:var(--md-sys-color-primary-container); color:var(--md-sys-color-on-primary-container) }

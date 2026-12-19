@@ -1,0 +1,14 @@
+#hltv-md3-profile-root .md3p-panel-player-achievements .md3p-medal,
+html[data-hltv-md3] .md3-placement.md3p-medal {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:64px;
+  text-transform:none;letter-spacing:normal;white-space:nowrap;border-radius:8px;padding:4px 8px;font-size:13px;line-height:18px;font-weight:650;
+  color:var(--md-sys-color-on-surface);
+  background:color-mix(in srgb,var(--medal-color) 36%,var(--md-sys-color-surface));
+}
+html[data-hltv-md3] .md3p-medal[data-medal=gold] {--medal-color:#ecb20e}
+html[data-hltv-md3] .md3p-medal[data-medal=silver] {--medal-color:#99a6b7}
+html[data-hltv-md3] .md3p-medal[data-medal=bronze] {--medal-color:#d57d32}
+html[data-hltv-md3] .md3p-medal::before {
+  content:"";width:15px;height:15px;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18 2H6v3H2v3a5 5 0 0 0 5 5h.5a6 6 0 0 0 3.5 2.9V19H7v2h10v-2h-4v-3.1a6 6 0 0 0 3.5-2.9h.5a5 5 0 0 0 5-5V5h-4V2ZM4 8V7h2v4a3 3 0 0 1-2-3Zm16 0a3 3 0 0 1-2 3V7h2v1Z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
