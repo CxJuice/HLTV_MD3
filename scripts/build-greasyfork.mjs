@@ -46,15 +46,26 @@ const resources = {
       ({ path }) => ({ path, namespace: 'userscript' }));
     build.onLoad({ filter: /.*/, namespace: 'userscript' }, ({ path }) => {
       if (path === 'hltv-styles') {
-        return { contents: 'export default JSON.parse(GM_getResourceText("hltvStyles"));' };
+        return { contents: `const styles = JSON.parse(GM_getResourceText("hltvStyles"));
+          if (!styles || typeof styles !== "object" || Array.isArray(styles)) throw new Error("Invalid HLTV stylesheet resource");
+          export default function readStyle(key) {
+            if (typeof styles[key] !== "string") throw new Error("Missing HLTV stylesheet: " + key);
+            return styles[key];
+          }` };
       }
       const names = path.startsWith('@material/') ? colorExports : 'installBundledMaterialComponents';
       return { contents: 'export const { ' + names + ' } = HLTVMD3Material;' };
     });
     build.onLoad({ filter: /\.css$/ }, async ({ path: file }) => {
       const key = path.relative(root, file).split(path.sep).join('/');
-      sheets.set(key, await readFile(file, 'utf8'));
-      return { contents: 'import styles from "hltv-styles"; export default styles[' + JSON.stringify(key) + '];' };
+      const css = await readFile(file, 'utf8');
+      // Keep the published JSON compatible with existing installations, but
+      // never depend on it for the first paint or the error panel.
+      if (key !== 'src/styles/prepaint.css') sheets.set(key, css);
+      if (key === 'src/styles/render-gate.css' || key === 'src/styles/prepaint.css') {
+        return { contents: css, loader: 'text' };
+      }
+      return { contents: 'import readStyle from "hltv-styles"; export default readStyle(' + JSON.stringify(key) + ');' };
     });
   },
 };
@@ -75,6 +86,9 @@ function pinned(name) {
     throw new Error(name + ' differs from Greasy Fork. Publish the new library and update its pin: ' + digest);
   }
   return url + '#sha256=' + sha256;
+}
+if (!code.includes('// src/extension/prepaint.js') || code.includes('import("./main.js")')) {
+  throw new Error('The userscript must include prepaint and an inlined application.');
 }
 const script = code.replace('// ==/UserScript==', [
   '// @require      ' + pinned('material.js'),

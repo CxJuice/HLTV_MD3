@@ -1,6 +1,5 @@
 import { showLoadFailure } from "./load-failure.js";
 import { location, navigationState } from "./navigation.js";
-import { RENDER_GATE_STYLES } from "./render-gate.js";
 import { applyThemeColors } from './theme.js';
 import { prepareBettingPage } from './betting-settings.js';
 import { applyStreamVisibility } from './stream-settings.js';
@@ -33,12 +32,6 @@ function installStartupCover() {
   applyStreamVisibility();
   root.removeAttribute("data-hltv-md3-native");
   root.dataset.hltvMd3SurfaceState = "building";
-  if (!document.getElementById("hltv-md3-render-gate-style")) {
-    const gate = document.createElement("style");
-    gate.id = "hltv-md3-render-gate-style";
-    gate.textContent = RENDER_GATE_STYLES;
-    root.append(gate);
-  }
   document.getElementById("hltv-md3-prepaint-error")?.remove();
   root.dataset.hltvMd3Boot = "";
   root.dataset.hltvMd3NavigationTarget = startupState.startupNavigationTarget;
@@ -152,6 +145,7 @@ function releaseStartupCover() {
   startupState.startupCoverObserver = null;
 }
 function failSafeStartupCover() {
+  if (document.documentElement?.dataset.hltvMd3SurfaceState === "error") return;
   if (navigationState.spaNavigation?.phase === "render") {
     navigationState.spaNavigation.rejectReady?.(new Error("The theme could not prepare this page."));
     return;
@@ -265,7 +259,8 @@ function scheduleStartupCoverRelease() {
 function installStartupRouteGuard() {
   if (startupState.startupRouteGuardObserver || !document.documentElement) return;
   startupState.startupRouteGuardObserver = new MutationObserver(() => {
-    if (startupState.startupCoverFallbackElapsed || navigationState.spaNavigation) return;
+    if (startupState.startupCoverFallbackElapsed || navigationState.spaNavigation ||
+        document.documentElement.dataset.hltvMd3SurfaceState === "error") return;
     markThemeUiRoots();
     // HLTV owns statistics filters. Its history update can arrive after the section
     // swap, with no MD3 navigation and no new page root to release a second cover.

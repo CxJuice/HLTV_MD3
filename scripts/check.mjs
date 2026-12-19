@@ -37,7 +37,6 @@ for (const file of sourceFiles.filter((file) => file.endsWith('.js'))) {
   const relative = path.relative(root, file).replaceAll('\\', '/');
   const source = await fs.readFile(file, 'utf8');
   const ast = parse(source, { ecmaVersion: 'latest', sourceType: 'module', ranges: true, locations: true });
-  if (relative === 'src/extension/prepaint.js') parse(source, { ecmaVersion: 'latest', sourceType: 'script' });
   if (relative.startsWith('src/components/')) componentReport.modules.push(relative);
   for (const declaration of ast.body.filter((node) => node.type === 'ImportDeclaration')) {
     const target = path.posix.normalize(path.posix.join(path.posix.dirname(relative), declaration.source.value));
@@ -59,7 +58,7 @@ for (const file of sourceFiles.filter((file) => file.endsWith('.js'))) {
     if (relative === 'src/core/config.js' && name === '__HLTV_VERSION__') continue;
     failures.push(`${relative}:${reference.identifier.loc.start.line}: unresolved ${name}`);
   }
-  const linked = relative in metafile.inputs || relative === 'src/extension/prepaint.js';
+  const linked = relative in metafile.inputs;
   if (!linked) failures.push(`Unreachable module: ${relative}`);
   report.modules.push({ file: relative, bytes: Buffer.byteLength(source), imports: ast.body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value) });
 }

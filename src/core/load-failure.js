@@ -1,5 +1,6 @@
 import { createNativeButton } from "../components/actions/native-button.js";
 import { createElement } from "../components/foundation/element.js";
+import { openOriginal } from "./original-view.js";
 
 // Use native controls here. Material components may not have started yet.
 export function showLoadFailure(container, { destination, retry, stay }) {
@@ -11,12 +12,7 @@ export function showLoadFailure(container, { destination, retry, stay }) {
   const actions = createElement("div", "md3-load-actions");
   const retryButton = createNativeButton({ label: "重试", onClick: retry });
   const original = createNativeButton({ label: "查看原始页面", onClick: () => {
-    if (!window.confirm("将在当前标签页打开 HLTV 原始页面。插件样式和内容过滤将不生效，可能显示广告或菠菜内容。确定继续吗？")) return;
-    const url = new URL(destination);
-    url.searchParams.set("hltv-md3-source", "1");
-    // Restore the previous view before leaving so Back never reopens the error.
-    stay?.();
-    window.location.assign(url.href);
+    openOriginal(destination, stay);
   } });
   actions.append(retryButton, original);
   if (stay) actions.append(createNativeButton({ label: "留在当前页面", onClick: stay }));

@@ -1,18 +1,5 @@
-function normalizeRoutePath(path) {
-  return String(path || "/").replace(/\/+$/, "") || "/";
-}
+import { normalizeRoutePath, usesNativeDocument } from "./native-routes.js";
 const exact = (value) => (route) => route === value;
-// Standalone layouts and interactive applications have no static article to rebuild.
-function usesNativeDocument(path) {
-  const route = normalizeRoutePath(path);
-  return /^\/(?:app|awards|game\/(?:duel|high-low|grid|mystery)|top20\/predictions(?:\/\d{4})?)$/.test(route)
-    || /^\/(?:pickems|awardshow)(?:\/|$)/.test(route)
-    || /^\/valve-ranking\/teams\/event\/\d+$/.test(route)
-    || /^\/fantasy\/\d+(?:\/|$)/.test(route)
-    || /^\/sticker\/(?:design\/)?\d+(?:\/|$)/.test(route)
-    // HLTV loads individual crates on demand and owns player inventory carousels.
-    || /^\/skins\/(?:cases(?:\/|$)|player\/\d+(?:\/|$))/.test(route);
-}
 const family = (value) => (route) => route === value || route.startsWith(value + "/");
 const pattern = (value) => (route) => value.test(route);
 const isEventMatchesRoute = (path) => /^\/events\/\d+\/matches$/.test(normalizeRoutePath(path));

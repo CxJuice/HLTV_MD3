@@ -24,7 +24,7 @@ export async function bundle({ plugins = [], buildCommand = 'build' } = {}) {
     .replaceAll('__VERSION__', pkg.version).replaceAll('__LICENSE__', pkg.license).trim();
   const result = await esbuild.build({
     absWorkingDir: root,
-    entryPoints: ['src/main.js'],
+    entryPoints: ['src/entry.js'],
     bundle: true,
     plugins,
     write: false,
@@ -38,7 +38,7 @@ export async function bundle({ plugins = [], buildCommand = 'build' } = {}) {
     minify: false,
     define: { __HLTV_VERSION__: JSON.stringify(pkg.version) },
     loader: { '.css': 'text' },
-    banner: { js: metadata + '\n// Generated from src/main.js. Edit src/, then run npm run ' + buildCommand + '.\n' },
+    banner: { js: metadata + '\n// Generated from src/entry.js. Edit src/, then run npm run ' + buildCommand + '.\n' },
     footer: { js: await licenseFooter() },
     metafile: true,
     logLevel: 'warning',
@@ -49,8 +49,14 @@ export async function bundle({ plugins = [], buildCommand = 'build' } = {}) {
 
 export async function outputs() {
   const { code, metafile } = await bundle();
-  const prepaintCss = await fs.readFile(path.join(root, 'src/styles/render-gate.css'), 'utf8');
-  const prepaintJs = await fs.readFile(path.join(root, 'src/extension/prepaint.js'), 'utf8');
+  const prepaintCss = (await Promise.all(['render-gate', 'prepaint'].map(name =>
+    fs.readFile(path.join(root, 'src/styles', name + '.css'), 'utf8')))).join('\n');
+  const prepaintJs = (await esbuild.build({
+    absWorkingDir: root, entryPoints: ['src/extension/prepaint.js'], bundle: true,
+    define: { __HLTV_VERSION__: JSON.stringify(pkg.version) },
+    write: false, format: 'iife', target: ['chrome110', 'firefox115'],
+    loader: { '.css': 'text' }, charset: 'utf8',
+  })).outputFiles[0].text;
   const colorLicense = await fs.readFile(path.join(root, 'src/vendor/material-color-utilities-LICENSE.txt'), 'utf8');
   const manifest = {
     manifest_version: 3,
@@ -67,6 +73,11 @@ export async function outputs() {
       run_at: 'document_start',
       all_frames: false,
     }],
+  };
+  const companion = {
+    ...manifest, name: 'HLTV Material 3 Prepaint',
+    description: 'Early display protection for the HLTV Material 3 userscript. Install alongside the userscript only.',
+    content_scripts: [{ ...manifest.content_scripts[0], js: ['prepaint.js'], world: 'ISOLATED' }],
   };
   return {
     files: new Map([
@@ -87,7 +98,8 @@ and select this directory. Reload HLTV tabs. Disable older copies of the theme
 and the standalone Prepaint companion when using this complete package.
 
 Only the rebuilt Material interface is painted. To view the original page,
-choose the original-page action and confirm in the current tab, or add \`hltv-md3-source=1\` to its URL.
+choose the original-page action and confirm in the current tab. Direct original-view
+links also require confirmation.
 
 ## Development and validation
 
@@ -105,6 +117,8 @@ manager and every current live route require separate verification.
       ['material-extension/prepaint.js', prepaintJs],
       ['prepaint-extension/prepaint.css', prepaintCss],
       ['prepaint-extension/prepaint.js', prepaintJs],
+      ['prepaint-extension/manifest.json', JSON.stringify(companion, null, 2) + '\n'],
+      ['prepaint-extension/LICENSE', projectLicense],
     ]),
     metafile,
   };

@@ -1,5 +1,5 @@
 import { location } from "./core/navigation.js";
-import { usesNativeDocument } from "./core/routes.js";
+import { usesNativeLayout } from "./core/native-routes.js";
 import { SCRIPT_VERSION } from "./core/config.js";
 import css0 from "./styles/main/styles.css";
 import nativeControls from "./styles/main/native-controls.css";
@@ -20,21 +20,23 @@ function startHltvMaterial3() {
     observer.observe(document, { childList: true, subtree: true });
     return;
   }
-  const ENABLE_HLTV_MATERIAL_3 = true;
   const params = new URLSearchParams(location.search);
   const originalView = params.get("hltv-md3-source") === "1";
-  if (ENABLE_HLTV_MATERIAL_3 && !originalView) {
+  const native = originalView || usesNativeLayout(new URL(location.href));
+  if (native && document.documentElement.dataset.hltvMd3Original !== "approved") {
+    document.addEventListener("hltv-md3-original-approved", startHltvMaterial3, { once: true });
+    return;
+  }
+  if (!originalView) {
     installFlagVisibility();
     installBettingVisibility();
   }
-  // Theater is a standalone live app. It never mounts the normal page columns.
-  const theater = /^\/live\/?$/.test(location.pathname) && params.get("fullscreen") === "1";
-  if (ENABLE_HLTV_MATERIAL_3 && !originalView && !theater && !usesNativeDocument(location.pathname)) installTeamLogoContrast();
-  if (!ENABLE_HLTV_MATERIAL_3 || usesNativeDocument(location.pathname) || theater || originalView) {
+  if (!native) installTeamLogoContrast();
+  if (native) {
     const allowNative = () => {
       if (!document.documentElement) return false;
       document.documentElement.dataset.hltvMd3Native = "true";
-      if (ENABLE_HLTV_MATERIAL_3 && !originalView && !document.getElementById("hltv-md3-native-rail")) {
+      if (!originalView && !document.getElementById("hltv-md3-native-rail")) {
         // HLTV positions its secondary rail outside the centered content column.
         // Constrain just that rail to the space remaining in the right margin.
         const railStyle = document.createElement("style");
@@ -124,12 +126,14 @@ function startHltvMaterial3() {
     if (document.body?.style.backgroundImage === 'none') document.body.style.removeProperty('background-image');
     return true;
   };
-  const challengeObserver = new MutationObserver(revealSecurityChallenge);
-  challengeObserver.observe(document.documentElement, { childList: true, subtree: true });
   const installWhenReady = () => {
-    const challenge = revealSecurityChallenge();
-    challengeObserver.disconnect();
-    if (!challenge) install();
+    if (revealSecurityChallenge()) return;
+    try {
+      install();
+    } catch (error) {
+      document.dispatchEvent(new CustomEvent("hltv-md3-boot-failed"));
+      throw error;
+    }
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installWhenReady, { once: true });
   else installWhenReady();

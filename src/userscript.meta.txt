@@ -9,6 +9,7 @@
 // @match        https://www.hltv.org/*
 // @match        https://hltv.org/*
 // @run-at       document-start
+// @noframes
 // @grant        GM_addStyle
 // @grant        GM_getValue
 // @grant        GM_setValue
