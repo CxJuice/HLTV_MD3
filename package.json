@@ -1,7 +1,8 @@
 {
   "name": "hltv-material-3",
-  "version": "2.16.140",
+  "version": "2.16.141",
   "private": true,
+  "license": "GPL-3.0-only",
   "type": "module",
   "description": "Modular HLTV Material 3 userscript and extension",
   "scripts": {

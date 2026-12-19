@@ -6,9 +6,22 @@ import * as esbuild from 'esbuild';
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const pkg = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8'));
 
+const projectLicense = await fs.readFile(path.join(root, 'LICENSE'), 'utf8');
+
+// A standalone userscript has no companion files, so keep the notices in the bundle.
+async function licenseFooter() {
+  const notices = [
+    ['HLTV Material 3 — ' + pkg.license, projectLicense],
+    ['Material Web, Material Color Utilities and Material Symbols', await fs.readFile(path.join(root, 'node_modules/@material/web/LICENSE'), 'utf8')],
+    ['Lit, lit-html, lit-element and @lit/reactive-element (modified template traversal)', await fs.readFile(path.join(root, 'node_modules/lit/LICENSE'), 'utf8')],
+    ['tslib', await fs.readFile(path.join(root, 'node_modules/tslib/LICENSE.txt'), 'utf8')],
+  ];
+  return notices.map(([name, text]) => '/* ' + name + '\n' + text.trimEnd() + '\n*/').join('\n');
+}
+
 export async function bundle() {
   const metadata = (await fs.readFile(path.join(root, 'src/userscript.meta.txt'), 'utf8'))
-    .replaceAll('__VERSION__', pkg.version).trim();
+    .replaceAll('__VERSION__', pkg.version).replaceAll('__LICENSE__', pkg.license).trim();
   const result = await esbuild.build({
     absWorkingDir: root,
     entryPoints: ['src/main.js'],
@@ -25,6 +38,7 @@ export async function bundle() {
     define: { __HLTV_VERSION__: JSON.stringify(pkg.version) },
     loader: { '.css': 'text' },
     banner: { js: metadata + '\n// Generated from src/main.js. Edit src/, then run npm run build.\n' },
+    footer: { js: await licenseFooter() },
     metafile: true,
     logLevel: 'warning',
   });
@@ -57,6 +71,7 @@ export async function outputs() {
     files: new Map([
       ['HLTV-Material-3.user.js', code],
       ['material-extension/theme.js', code],
+      ['material-extension/LICENSE', projectLicense],
       ['material-extension/manifest.json', JSON.stringify(manifest, null, 2) + '\n'],
       ['material-extension/README.md', `# HLTV Material 3 — complete extension
 
