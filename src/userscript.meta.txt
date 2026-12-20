@@ -1,11 +1,13 @@
 // ==UserScript==
 // @name         HLTV Material 3
+// @name:zh-CN   HLTV Material 3 界面重构
 // @namespace    https://www.hltv.org/
 // @version      __VERSION__
 // @license      __LICENSE__
 // @homepageURL  https://github.com/CxJuice/HLTV_MD3
 // @source       https://github.com/CxJuice/HLTV_MD3/tree/v__VERSION__
 // @description  Rebuilds HLTV page layouts with responsive Material 3 components using only the data each view needs, with a startup cover while the page is rebuilt.
+// @description:zh-CN 使用 Material 3 重新设计 HLTV 的新闻、赛程、赛果、排名和选手资料页，适配不同屏幕尺寸，加载时减少原页面闪现。
 // @match        https://www.hltv.org/*
 // @match        https://hltv.org/*
 // @run-at       document-start
