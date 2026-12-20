@@ -1,0 +1,88 @@
+/* The two teams and every map share the same score columns, even in a live feed. */
+#hltv-md3-article-root .md3a-score-summary {
+  --score-columns: minmax(0, 1fr) clamp(96px, 24%, 168px) minmax(0, 1fr);
+  container-type: inline-size;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.md3a-score-summary .md3a-score-header {
+  padding: 10px 16px;
+  background: var(--md-sys-color-surface-container);
+  font-weight: 600;
+}
+.md3a-score-header > :last-child { flex-shrink: 0; }
+.md3a-score-summary a:not(:hover, :focus-visible) { text-decoration: none; }
+#hltv-md3-article-root .md3a-score-summary :is(img.is-unavailable, .md3a-score-logo:has(.is-unavailable)) { display: none; }
+.md3a-score-summary :is(.md3a-score-main, .md3a-score-map) {
+  display: grid;
+  grid-template-columns: var(--score-columns);
+  grid-template-rows: auto;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 8px;
+  text-align: center;
+}
+.md3a-score-summary .md3a-score-teams {
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.md3a-score-summary .md3a-score-team { display: contents; }
+.md3a-score-summary .md3a-score-logo { order: -1; flex-basis: 100%; height: 44px; }
+#hltv-md3-article-root .md3a-score-logo img {
+  width: 44px!important;
+  height: 44px!important;
+  max-width: 100%!important;
+  max-height: 44px!important;
+  border-radius: 0;
+}
+.md3a-score-summary .md3a-score-team > a {
+  order: 1;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#hltv-md3-article-root .md3a-score-teams > img.flag { flex-basis: 18px; }
+.md3a-score-summary .md3a-score-numbers {
+  grid-area: auto / 2;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.md3a-score-summary .md3a-score-date {
+  grid-column: 1;
+  justify-self: center;
+  text-align: center;
+  white-space: normal;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--md-sys-color-on-surface-variant);
+}
+#hltv-md3-article-root .md3a-score-numbers .md3a-score-value {
+  background: none;
+  padding: 0;
+  font-size: 28px;
+}
+#hltv-md3-article-root .md3a-score-numbers .is-separator {
+  min-width: 0;
+  font-size: 20px;
+  color: var(--md-sys-color-outline);
+}
+.md3a-score-summary .md3a-score-map {
+  padding-block: 8px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  font-size: 14px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.md3a-score-summary .is-winner { font-weight: 750; color: var(--md-sys-color-primary); }
+.md3a-score-summary .md3a-score-numbers > :nth-child(2) { grid-column: 1; }
+@container (max-width: 440px) {
+  .md3a-score-summary .md3a-score-header { padding: 9px 10px; font-size: 12px; }
+  .md3a-score-summary .md3a-score-teams { font-size: 13px; gap: 4px; }
+  #hltv-md3-article-root .md3a-score-numbers .md3a-score-value:not(.is-separator) { font-size: 24px; }
+}

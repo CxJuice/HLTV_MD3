@@ -3,11 +3,21 @@ import { location } from "../../../core/navigation.js";
 import { editorialAllowedTags } from "./state.js";
 import { dataAnchor } from "../../navigation/link.js";
 import { buildArticleMatchList } from "./match-list.js";
+import { sourceImage } from "../../../data/source.js";
+import { appendDataImage } from "../../media/image.js";
 import { adoptArticleSocial, adoptArticlePicture, adoptArticleImage } from "./media.js";
 import { wrapArticleTable } from './table.js';
 import { buildArticleLiveFeed } from './live-feed.js';
 import { bindBrainWidget } from "./brain-reply.js";
 import { buildArticleColumns } from './columns.js';
+
+function watchResultImage(image) {
+  const update = () => image.classList.toggle('is-unavailable', !image.naturalWidth);
+  image.addEventListener('error', update);
+  image.addEventListener('load', update);
+  if (image.complete) update();
+}
+
 function renderEditorialNode(source) {
   if (source.nodeType === Node.TEXT_NODE) return document.createTextNode(source.nodeValue || "");
   if (!(source instanceof Element)) return null;
@@ -32,6 +42,7 @@ function renderEditorialNode(source) {
   }
   if (["script", "style", "noscript", "source"].includes(tag)) return null;
   if (tag === "img") {
+    if (source.matches('.newsitem-match-result-team-con > .flag')) watchResultImage(source);
     return adoptArticleImage(source);
   }
   if (tag === "iframe") {
@@ -108,10 +119,28 @@ function renderEditorialNode(source) {
   if (sourceClasses.includes("newsitem-match-result-middle")) output.classList.add("md3a-score-main");
   if (sourceClasses.includes("newsitem-match-result-team-con")) output.classList.add("md3a-score-teams");
   if (sourceClasses.includes("newsitem-match-result-team")) output.classList.add("md3a-score-team");
-  if (sourceClasses.includes("newsitem-match-result-team-logo-con")) output.classList.add("md3a-score-logo");
+  if (sourceClasses.includes("newsitem-match-result-team-logo-con")) {
+    output.classList.add("md3a-score-logo");
+    // A team can supply both day and night variants. Render one theme-aware badge.
+    const badge = appendDataImage(output, sourceImage(source, "img", 44), "md3a-score-badge", "");
+    if (badge) {
+      watchResultImage(badge);
+      return output;
+    }
+  }
   if (sourceClasses.includes("newsitem-match-result-score-con")) output.classList.add("md3a-score-numbers");
+  if (sourceClasses.includes("newsitem-match-result-score")) {
+    output.classList.add("md3a-score-value");
+    if (sourceClasses.includes("scorewon")) output.classList.add("is-winner");
+    if (!source.textContent.trim() && source.previousElementSibling && source.nextElementSibling) {
+      output.classList.add("is-separator");
+      output.textContent = ":";
+      return output;
+    }
+  }
   if (sourceClasses.includes("newsitem-match-result-date")) output.classList.add("md3a-score-date");
   if (sourceClasses.includes("newsitem-match-result-map")) output.classList.add("md3a-score-map");
+  if (sourceClasses.includes("newsitem-match-result-map-score-won")) output.classList.add("is-winner");
   if (sourceClasses.includes("newsitem-match-stats")) output.classList.add("md3a-match-stats");
   if (sourceClasses.includes("newsitem-match-stats-table")) output.classList.add("md3a-match-stats-table");
   if (sourceClasses.includes("news-block")) output.classList.add("md3a-news-block");

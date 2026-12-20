@@ -58,6 +58,8 @@ const resources = {
     });
     build.onLoad({ filter: /\.css$/ }, async ({ path: file }) => {
       const key = path.relative(root, file).split(path.sep).join('/');
+      // Bundle the new result layout as text until the next shared stylesheet release.
+      if (key === 'src/components/hltv/news/styles/match-result.css') return;
       const css = await readFile(file, 'utf8');
       // Keep the published JSON compatible with existing installations, but
       // never depend on it for the first paint or the error panel.
