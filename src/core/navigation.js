@@ -579,6 +579,7 @@ async function renderNavigationDestination(transaction, source, destination, opt
   retainNative("#overlay", true);
   retainNative("#navBarContainerFull .navsignin");
   retainNative(".fixed-overlay-popup-content-con#loginpopup");
+  retainNative(".fixed-overlay-popup-content-con#forgotpopup");
   window.scrollTo(0, 0);
   const styleKey = (node) => node.localName === "link" ? node.href : node.textContent;
   const existingStyles = new Map(Array.from(document.head.querySelectorAll('link[rel="stylesheet"],style'), (node) => [styleKey(node), node]));
@@ -749,7 +750,7 @@ function installSameDocumentNavigation() {
   document.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = event.composedPath().find((node) => node instanceof HTMLAnchorElement && node.hasAttribute("href"));
-    if (!link || link.download || link.target && link.target !== "_self" || link.hasAttribute("data-hltv-md3-native-navigation")) return;
+    if (!link || link.closest("#overlay") || link.download || link.target && link.target !== "_self" || link.hasAttribute("data-hltv-md3-native-navigation")) return;
     const target = new URL(link.getAttribute("href"), navigationState.spaCommittedUrl);
     if (!canNavigateSameDocument(target)) return;
     if (startupPageKey(target.href) === startupPageKey(navigationState.spaCommittedUrl)) {
@@ -774,7 +775,8 @@ function installSameDocumentNavigation() {
   }, true);
   document.addEventListener("submit", (event) => {
     const form = event.target;
-    if (form.closest("#hltv-md3-theme-settings")) return;
+    // Native SSO forms may omit method and action. Their handlers own the redirect.
+    if (form.closest("#hltv-md3-theme-settings, #overlay, .login-dialog, .forgot-password-dialog")) return;
     if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== "get" || form.target && form.target !== "_self") return;
     const target = new URL(form.getAttribute("action") || navigationState.spaCommittedUrl, navigationState.spaCommittedUrl);
     if (!canNavigateSameDocument(target) || form.querySelector('input[type="password"]')) return;

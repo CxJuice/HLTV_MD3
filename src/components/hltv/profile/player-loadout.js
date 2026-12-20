@@ -4,11 +4,17 @@ import { appendDataImage } from "../../media/image.js";
 import { sourceImage, sourceText } from "../../../data/source.js";
 import { safeProfileHref } from "./model.js";
 
-function loadoutItem(link) {
+function loadoutHref(link) {
   const href = safeProfileHref(link.getAttribute("href"));
-  if (!href) return null;
+  if (!href) return "";
+  const url = new URL(href);
+  return url.origin === window.location.origin && /^\/(?:skins|sticker)(?:\/|$)/.test(url.pathname) ? href : "";
+}
+
+function loadoutItem(link) {
+  const href = loadoutHref(link);
   const card = createElement("div", "md3p-loadout-item");
-  const skin = dataAnchor(href, "md3p-loadout-skin");
+  const skin = href ? dataAnchor(href, "md3p-loadout-skin") : createElement("div", "md3p-loadout-skin");
   const name = sourceText(link, [".skin-title"]) || link.textContent.trim();
   const wear = sourceText(link, [".wear"]);
   appendDataImage(skin, sourceImage(link, ".skin-img", 240), "md3p-loadout-art", "");
@@ -17,9 +23,8 @@ function loadoutItem(link) {
   const wrapper = link.closest(".skins-wrapper");
   const stickers = createElement("div", "md3p-loadout-stickers");
   for (const item of wrapper?.querySelectorAll(":scope > .skin-stickers a[href]") || []) {
-    const target = safeProfileHref(item.getAttribute("href"));
-    if (!target) continue;
-    const sticker = dataAnchor(target, "md3p-loadout-sticker");
+    const target = loadoutHref(item);
+    const sticker = target ? dataAnchor(target, "md3p-loadout-sticker") : createElement("span", "md3p-loadout-sticker");
     sticker.title = sourceText(item, [".skin-sticker-name"]) || item.querySelector("img")?.alt || "Sticker";
     sticker.setAttribute("aria-label", sticker.title);
     appendDataImage(sticker, sourceImage(item, "img", 72), "md3p-loadout-decal", "");
@@ -27,21 +32,6 @@ function loadoutItem(link) {
     stickers.append(sticker);
   }
   if (stickers.childElementCount) card.append(stickers);
-  const offers = createElement("div", "md3p-loadout-offers");
-  for (const item of wrapper?.querySelectorAll(":scope > .skin-bottom a.skin-site-wrapper[href]") || []) {
-    const target = safeProfileHref(item.getAttribute("href"));
-    if (!target) continue;
-    const price = sourceText(item, [".skin-site-price"]);
-    const store = new URL(target).hostname;
-    const offer = dataAnchor(target, "md3p-loadout-offer", price || store);
-    offer.target = "_blank";
-    offer.rel = "sponsored noopener";
-    offer.setAttribute("aria-label", [store, price].join(" "));
-    offer.title = store;
-    appendDataImage(offer, sourceImage(item, ".skins-site-logo.day-only, img", 60), "md3p-loadout-store", "");
-    offers.append(offer);
-  }
-  if (offers.childElementCount) card.append(offers);
   return card;
 }
 
@@ -51,13 +41,12 @@ function buildPlayerLoadout(source) {
   const title = sourceText(source, [".skins-inventory-header h2"]) || "Inventory";
   section.append(createElement("h3", "md3p-data-heading", title));
   const browse = source.querySelector(".skins-inventory-header a[href]");
-  const href = browse && safeProfileHref(browse.getAttribute("href"));
+  const href = browse && loadoutHref(browse);
   if (href) section.append(dataAnchor(href, "md3p-loadout-browse", browse.textContent.trim()));
   for (const [selector, label] of [[".skins-slider-section", "Inventory"], [".skins-weapon-column.ct", "CT loadout"], [".skins-weapon-column.t", "T loadout"]]) {
     const grid = createElement("div", "md3p-loadout-grid");
     for (const link of source.querySelectorAll(selector + " a.skin-top[href]")) {
-      const item = loadoutItem(link);
-      if (item) grid.append(item);
+      grid.append(loadoutItem(link));
     }
     if (!grid.childElementCount) continue;
     const group = createElement("details", "md3p-loadout-group");

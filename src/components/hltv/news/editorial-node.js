@@ -6,10 +6,13 @@ import { buildArticleMatchList } from "./match-list.js";
 import { sourceImage } from "../../../data/source.js";
 import { appendDataImage } from "../../media/image.js";
 import { adoptArticleSocial, adoptArticlePicture, adoptArticleImage } from "./media.js";
-import { wrapArticleTable } from './table.js';
+import { buildArticleRanking, wrapArticleTable } from './table.js';
 import { buildArticleLiveFeed } from './live-feed.js';
 import { bindBrainWidget } from "./brain-reply.js";
 import { buildArticleColumns } from './columns.js';
+import { buildArticleLinkList } from './blocks.js';
+import { buildArticleGallery } from './gallery.js';
+import { buildArticleStages } from './stages.js';
 
 function watchResultImage(image) {
   const update = () => image.classList.toggle('is-unavailable', !image.naturalWidth);
@@ -21,9 +24,22 @@ function watchResultImage(image) {
 function renderEditorialNode(source) {
   if (source.nodeType === Node.TEXT_NODE) return document.createTextNode(source.nodeValue || "");
   if (!(source instanceof Element)) return null;
-  const tag = source.tagName.toLowerCase();
+  // The page already has a headline. HLTV also uses h1 inside long articles.
+  const tag = source.matches('h1') ? 'h2' : source.tagName.toLowerCase();
   if (source.matches('.fragments-overview-button-wrapper')) return null;
   if (source.matches('.fragments')) return buildArticleLiveFeed(source, renderEditorialNode);
+  if (source.matches('.newsitem-stages-overview-wrap')) {
+    const stages = buildArticleStages(source, renderEditorialNode);
+    if (stages) return stages;
+  }
+  if (source.matches('.newsitem-ranking-grid,.newsitem-vrsranking-grid')) {
+    const ranking = buildArticleRanking(source, renderEditorialNode);
+    if (ranking) return ranking;
+  }
+  if (source.matches('.carousel-preview-container')) {
+    const gallery = buildArticleGallery(source);
+    if (gallery) return gallery;
+  }
   // HLTV owns the selection listeners, login gate and voting state on this subtree.
   if (source.matches('.news-vote[data-news-vote-id]')) {
     // The site's Select / Selected labels and disabled rules require .newsdsl.
@@ -46,7 +62,8 @@ function renderEditorialNode(source) {
     return adoptArticleImage(source);
   }
   if (tag === "iframe") {
-    const src = source.getAttribute("src") || "";
+    const src = source.getAttribute("src") || source.getAttribute("data-src");
+    if (!src?.trim()) return null;
     let safeUrl;
     try {
       safeUrl = new URL(src, location.href);
@@ -56,7 +73,13 @@ function renderEditorialNode(source) {
     if (!["http:", "https:"].includes(safeUrl.protocol)) return null;
     const frame = createElement("iframe", "md3a-embed");
     frame.src = safeUrl.href;
-    frame.title = source.getAttribute("title") || "Embedded video";
+    const audio = source.closest('.audioCon,.audioWrapper,.audioSpotify,.audioSpotifyVideo');
+    if (audio) {
+      frame.classList.add('md3a-audio');
+      if (audio.matches('.audioSpotify')) frame.classList.add('is-compact');
+      if (audio.matches('.audioSpotifyVideo')) frame.classList.add('has-video');
+    }
+    frame.title = source.getAttribute("title") || (audio ? "Embedded audio" : "Embedded video");
     frame.loading = "lazy";
     frame.allow = source.getAttribute("allow") || "autoplay; fullscreen; picture-in-picture";
     frame.setAttribute("allowfullscreen", "");
@@ -68,7 +91,8 @@ function renderEditorialNode(source) {
   if (!editorialAllowedTags.has(tag)) return null;
   let output;
   if (tag === "a") {
-    const href = source.getAttribute("href") || "";
+    // Some live clip links contain a stray capital I before the URL.
+    const href = (source.getAttribute("href") || "").trim().replace(/^I(?=https:\/\/)/, '');
     let safeHref = "";
     try {
       const parsed = new URL(href, location.href);
@@ -101,6 +125,22 @@ function renderEditorialNode(source) {
   }
   if (tag === "span" && source.matches(".a-default")) output.classList.add("md3a-name-highlight");
   if (source.matches(".news-fact-box")) output.classList.add("md3a-fact-box");
+  if (source.matches('.newsitem-ranking,.newsitem-vrsranking,.newsitem-vrsimpact')) output.classList.add('md3a-ranking-block');
+  if (source.matches('.newsitem-vrsimpact-table')) output.classList.add('md3a-impact');
+  if (source.matches('.newsitem-vrsimpact-note')) output.classList.add('md3a-caption');
+  let impactBadge;
+  if (source.matches('.newsitem-vrsimpact-team')) {
+    output.classList.add('md3a-impact-team');
+    impactBadge = appendDataImage(output, sourceImage(source, 'img.statsLogo', 24), 'md3a-ranking-badge', '');
+  }
+  if (source.matches('.vrs-change')) {
+    output.classList.add('md3a-impact-change');
+    if (source.matches('.rising')) output.classList.add('md3a-rating-positive');
+    if (source.matches('.falling')) output.classList.add('md3a-rating-negative');
+  }
+  if (source.matches('.featured-quote')) output.classList.add('md3a-quote');
+  if (source.matches('.featured-quote-quote')) output.classList.add('md3a-quote-text');
+  if (source.matches('.featured-quote-author')) output.classList.add('md3a-quote-author');
   if (source.matches(".imagetext")) output.classList.add("md3a-caption");
   if (tag === "ol" && source.hasAttribute("start")) output.start = source.start;
   if (tag === 'col' && source.hasAttribute('span')) output.setAttribute('span', source.getAttribute('span'));
@@ -143,11 +183,19 @@ function renderEditorialNode(source) {
   if (sourceClasses.includes("newsitem-match-result-map-score-won")) output.classList.add("is-winner");
   if (sourceClasses.includes("newsitem-match-stats")) output.classList.add("md3a-match-stats");
   if (sourceClasses.includes("newsitem-match-stats-table")) output.classList.add("md3a-match-stats-table");
+  if (source.matches('.newsitem-match-stats-player')) output.classList.add('md3a-stats-player');
+  if (source.matches('.newsitem-match-stats-rating.ratingPositive')) output.classList.add('md3a-rating-positive');
+  if (source.matches('.newsitem-match-stats-rating.ratingNegative')) output.classList.add('md3a-rating-negative');
   if (sourceClasses.includes("news-block")) output.classList.add("md3a-news-block");
   Array.from(source.childNodes).forEach((child) => {
+    if (impactBadge && child.matches?.('img.statsLogo')) return;
     const rendered = renderEditorialNode(child);
     if (rendered) output.append(rendered);
   });
+  if ((tag === 'p' || (tag === 'div' && !output.className)) && output.querySelector(':scope > br')) {
+    const list = buildArticleLinkList(output.childNodes);
+    if (list) return list;
+  }
   if (sourceClasses.includes("brainanswer-widget")) bindBrainWidget(source, output);
   if (tag === "th" && source.closest(".newsitem-match-stats-table") && /^rating\s*3\.0$/i.test(output.textContent.replace(/\s+/g, " ").trim())) {
     output.textContent = "Rating 3.0";

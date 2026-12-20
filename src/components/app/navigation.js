@@ -1,3 +1,4 @@
+import { openLogin } from "./login.js";
 import { createIcon } from "../foundation/svg.js";
 import { createNativeButton } from "../actions/native-button.js";
 import { createAppBar } from "../navigation/app-bar.js";
@@ -133,8 +134,7 @@ function installMd3Navigation() {
     login.addEventListener("click", () => {
       desktopMore.controller.close();
       moreMenu.open = false;
-      // Keep the native form, SSO, validation and challenge lifecycle intact.
-      document.querySelector("#navBarContainerFull .navsignin")?.click();
+      openLogin(login);
     });
     actions.append(login);
   }

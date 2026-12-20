@@ -88,6 +88,8 @@ function renderProfileDataNode(source, budget, depth = 0, hiddenAncestor = false
     return value ? document.createTextNode(value) : null;
   }
   if (!(source instanceof Element) || hiddenAncestor || source.hidden || source.classList.contains("hidden") || isHiddenThemeVariant(source) || source.getAttribute("aria-hidden") === "true") return null;
+  // Keep vendor rows out of the generic fallback for unrecognized loadout layouts.
+  if (source.matches("#skins-loadout :is(.skin-bottom,.skin-site-wrapper,.skin-site-price,.skins-site-logo)")) return null;
   // HLTV splits highlighted terms and even individual spaces into separate spans.
   // Keep the snippet inline and intact instead of paginating its text fragments.
   if (source.matches(".forum-search-snippet") && !source.querySelector("a[href]")) {

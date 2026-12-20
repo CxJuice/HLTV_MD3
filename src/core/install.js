@@ -1,3 +1,4 @@
+import { installLogin, syncLoginOverlay } from "../components/app/login.js";
 import { SCRIPT_VERSION } from "./config.js";
 import { STYLE_ID, styles, installThemeButton, applyTheme, currentTheme, toggleTheme } from "./theme.js";
 import { installUserscriptStyle } from "./styles.js";
@@ -112,21 +113,9 @@ function install() {
   };
   const observer = new MutationObserver((records) => {
     if (navigationState.spaNavigation) return;
-    // Only allow HLTV's overlay through the render gate while it hosts the login form.
     const overlay = document.getElementById("overlay");
-    if (overlay && records.some(record => record.target === document.body || overlay.contains(record.target))) {
-      const dialog = overlay.querySelector(".login-dialog");
-      if (dialog && overlay.dataset.hltvMd3Login !== "true") {
-        overlay.dataset.hltvMd3Login = "true";
-        overlay.dataset.hltvMd3Ui = "true";
-        dialog.setAttribute("role", "dialog");
-        dialog.setAttribute("aria-label", "Sign in");
-        dialog.setAttribute("aria-modal", "true");
-      } else if (!dialog && overlay.dataset.hltvMd3Login) {
-        delete overlay.dataset.hltvMd3Login;
-        delete overlay.dataset.hltvMd3Ui;
-        document.querySelector(".md3-nav-login")?.focus({ preventScroll:true });
-      }
+    if (records.some(record => record.target === document.body || overlay?.contains(record.target))) {
+      syncLoginOverlay();
     }
     const route = normalizeRoutePath(location.pathname);
     const currentPageRoot = document.getElementById(pageBuilderRootId(route));
@@ -234,8 +223,10 @@ function install() {
     observedRegions = /* @__PURE__ */ new WeakSet();
     observer.observe(document.body, { childList: true });
     observeDynamicRegions(document);
+    syncLoginOverlay();
   };
   navigationState.spaRefreshRegions();
+  installLogin();
   installSameDocumentNavigation();
   markThemeUiRoots();
   startupState.startupInstallComplete = true;

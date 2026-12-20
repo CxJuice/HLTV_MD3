@@ -15,7 +15,7 @@ html:not([data-hltv-md3-native="true"]) > #hltv-md3-prepaint-error {
   pointer-events: auto !important;
   z-index: 2147483647 !important;
 }
-html:not([data-hltv-md3-native="true"]) #overlay[data-hltv-md3-login="true"] > :not(.login-dialog, :has(.login-dialog)) {
+html:not([data-hltv-md3-native="true"]) #overlay[data-hltv-md3-login="true"] > :not(.login-dialog, .forgot-password-dialog, :has(.login-dialog, .forgot-password-dialog)) {
   visibility: hidden !important;
   pointer-events: none !important;
   opacity: 0 !important;

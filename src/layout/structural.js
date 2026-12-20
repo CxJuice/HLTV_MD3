@@ -1,5 +1,6 @@
 import css0 from "../styles/layout/structural/installStructuralStyles.css";
 import css1 from "../styles/layout/structural/installStructuralStyles-1.css";
+import loginLayout from "./login.css";
 import appBarLayout from "./app-bar.css";
 import { installUserscriptStyle } from "../core/styles.js";
 import { installPageTypographyStyles } from "./typography.js";
@@ -104,7 +105,8 @@ function installStructuralStyles() {
     "@media(max-width:390px){.md3-home-subtitle{font-size:14px;line-height:21px}.md3-match-teaser{grid-template-columns:minmax(0,1fr) auto}}",
     css0,
     css1,
-    appBarLayout
+    appBarLayout,
+    loginLayout
   ].join("\n");
   installUserscriptStyle(style);
   installPageTypographyStyles();

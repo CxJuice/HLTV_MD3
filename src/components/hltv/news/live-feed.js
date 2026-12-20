@@ -2,6 +2,7 @@ import { createElement } from '../../foundation/element.js';
 import { PageMutationObserver, pageListen, pageFrame } from '../../../core/resources.js';
 import { location, pageHistory } from '../../../core/navigation.js';
 import { resolveLiveEntry } from './live-entry-target.js';
+import { renderArticleBlocks } from './blocks.js';
 
 // Adopt the feed so native updates and per-entry controls retain their nodes.
 function buildArticleLiveFeed(source, renderNode) {
@@ -28,7 +29,7 @@ function buildArticleLiveFeed(source, renderNode) {
       if (!content || normalized.has(content)) return;
       normalized.add(content);
       const nodes = Array.from(content.childNodes).filter(node => !(node instanceof Element && node.matches('.headertext') && !node.textContent.trim()));
-      const rendered = nodes.map(renderNode).filter(Boolean);
+      const rendered = renderArticleBlocks(nodes, renderNode);
       content.replaceChildren(...rendered);
     });
     const remaining = entries().filter(isHidden).length;

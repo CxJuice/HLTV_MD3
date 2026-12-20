@@ -1,0 +1,108 @@
+#hltv-md3-appbar .md3-nav-login[aria-busy="true"] { cursor: progress }
+#hltv-md3-appbar .md3-nav-login[aria-busy="true"] svg { display: none }
+#hltv-md3-appbar .md3-nav-login[aria-busy="true"]::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: md3-login-wait .8s linear infinite;
+}
+@keyframes md3-login-wait { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) {
+  #hltv-md3-appbar .md3-nav-login[aria-busy="true"]::before { animation: none }
+}
+
+html[data-hltv-md3] #overlay[data-hltv-md3-login] {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483600 !important;
+  background: rgb(0 0 0 / .44) !important;
+}
+html[data-hltv-md3] #overlay[data-hltv-md3-login] #overlay-stack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: transparent !important;
+}
+/* Older prepaint companions only recognize the password sign-in step. */
+html[data-hltv-md3] #overlay[data-hltv-md3-login] > #overlay-stack:has(.forgot-password-dialog) {
+  visibility: visible !important;
+  pointer-events: auto !important;
+  opacity: 1 !important;
+}
+html[data-hltv-md3] #overlay .fixed-overlay-popup-content-con:has(.forgot-password-dialog) {
+  position: relative !important;
+  inset: auto !important;
+  width: min(400px, 100vw - 28px) !important;
+  height: auto !important;
+  margin: auto !important;
+  transform: none !important;
+}
+html[data-hltv-md3] #overlay .fixed-overlay-popup-content:has(.forgot-password-dialog) {
+  position: static !important;
+  width: 100% !important;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  margin: 0 !important;
+  transform: none !important;
+  border-radius: 28px;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-hltv-md3] #overlay .forgot-password-dialog,
+html[data-hltv-md3] dialog.md3-login-error {
+  width: min(400px, 100vw - 28px) !important;
+  max-width: 100%;
+  margin: auto;
+  padding: clamp(18px, 4vw, 28px);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border-radius: 28px;
+  border: 0;
+}
+dialog.md3-login-error::backdrop { background: rgb(0 0 0 / .44) }
+dialog.md3-login-error h2 { font: 500 21px/1.4 system-ui; margin: 0 }
+dialog.md3-login-error p { margin: 12px 0 22px }
+dialog.md3-login-error > div { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap }
+html[data-hltv-md3] #overlay .forgot-password-dialog .loginInput {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--md-sys-color-outline);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+}
+html[data-hltv-md3] #overlay .forgot-password-dialog button,
+dialog.md3-login-error button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 24px;
+  border: 0;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  cursor: pointer;
+}
+html[data-hltv-md3] #overlay .forgot-password-dialog .recover-button,
+dialog.md3-login-error button:last-child {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+/* reCAPTCHA mounts its challenge outside the login stack. Only expose the
+   active provider frame and its wrapper while the native dialog is open. */
+html[data-hltv-md3] body:has(#overlay[data-hltv-md3-login]) > div:has(> div > iframe:is(
+  [src^="https://www.google.com/recaptcha/api2/bframe"],
+  [src^="https://www.recaptcha.net/recaptcha/api2/bframe"]
+)):not([style*="visibility: hidden"], [style*="visibility:hidden"]) {
+  z-index: 2147483601 !important;
+  &, & > div, & > div > iframe {
+    visibility: visible !important;
+    pointer-events: auto !important;
+    opacity: 1 !important;
+  }
+}

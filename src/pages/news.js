@@ -8,6 +8,7 @@ import { appendDataImage } from "../components/media/image.js";
 import { dataAnchor } from "../components/navigation/link.js";
 import { createPillAction } from "../components/actions/button.js";
 import { renderEditorialNode } from "../components/hltv/news/editorial-node.js";
+import { renderArticleBlocks } from "../components/hltv/news/blocks.js";
 import { buildArticleDiscussion } from "../components/hltv/news/discussion.js";
 import { buildArchiveFilters } from "../components/selection/archive-filters.js";
 function rebuildNewsArchivePage() {
@@ -130,11 +131,8 @@ function rebuildArticleContent() {
   const commentsLink = article.querySelector('.fragment-jump-to-comments-wrapper[href]');
   if (commentsLink) heading.append(dataAnchor(commentsLink.getAttribute('href'), 'md3-article-author', commentsLink.textContent.trim()));
   const body = createElement("div", "md3-article-body");
-  Array.from(bodySource.childNodes).forEach((child) => {
-    if (child === summarySource) return;
-    const rendered = renderEditorialNode(child);
-    if (rendered) body.append(rendered);
-  });
+  const content = Array.from(bodySource.childNodes).filter(child => child !== summarySource);
+  body.append(...renderArticleBlocks(content, renderEditorialNode));
   const discussion = buildArticleDiscussion(discussionSource);
   article.replaceChildren(heading, body);
   article.replaceWith(root);
