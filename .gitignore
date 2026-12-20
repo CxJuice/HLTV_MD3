@@ -1,11 +1,14 @@
+# Only project metadata, build inputs and runtime sources belong in Git.
+# This excludes tests, recordings, local profiles, dependencies and bundles.
 /*
+!/.gitignore
 !/.gitattributes
 !/LICENSE
-!/.gitignore
+!/README.md
 !/package.json
 !/package-lock.json
 !/build.py
-!/src/
+
 !/scripts/
 /scripts/*
 !/scripts/build.mjs
@@ -13,9 +16,34 @@
 !/scripts/check.mjs
 !/scripts/generate-material-vendor.mjs
 !/scripts/material-entry.js
-/src/vendor/material-web.js
-/src/vendor/README.md
-.env
-.env.*
-__pycache__/
-*.pyc
+
+# Traverse source directories, admitting only runtime files and required data.
+!/src/
+/src/**
+!/src/**/
+!/src/**/*.js
+!/src/**/*.css
+!/src/components/catalog.json
+!/src/userscript.meta.txt
+
+# The vendor bundle is generated locally from locked npm dependencies.
+/src/vendor/**
+!/src/vendor/material-color-utilities-LICENSE.txt
+!/src/vendor/material-symbols-LICENSE.txt
+
+# Local tools and experiments sometimes create JS/CSS next to the module.
+/src/**/.*
+/src/**/node_modules/
+/src/**/dist/
+/src/**/output/
+/src/**/coverage/
+/src/**/test/
+/src/**/tests/
+/src/**/__tests__/
+/src/**/fixtures/
+/src/**/qa/
+/src/**/*.test.*
+/src/**/*.spec.*
+/src/**/*.user.js
+/src/**/*.min.js
+/src/**/*.min.css

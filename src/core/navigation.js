@@ -259,7 +259,7 @@ function showNavigationLoading() {
   const cancel = createNativeButton({ className: "", label: void 0 });
   cancel.type = "button";
   cancel.textContent = "Cancel";
-  cancel.addEventListener("click", cancelSameDocumentNavigation);
+  cancel.addEventListener("click", () => cancelSameDocumentNavigation());
   navigationState.spaLoading.replaceChildren(spinner, label, cancel);
   navigationState.spaLoading.hidden = false;
   document.documentElement.classList.add("hltv-md3-route-loading");
@@ -510,14 +510,50 @@ function cancelSameDocumentNavigation() {
     closeNavigationLoading();
     return;
   }
+  const leaving = transaction.phase === "leaving";
   transaction.phase = "cancelled";
   transaction.controller.abort();
+  if (leaving) window.stop();
   transaction.rejectReady?.(new DOMException("Navigation cancelled", "AbortError"));
   restoreNavigationTransaction(transaction);
   navigationState.spaNavigation = null;
   delete document.documentElement.dataset.hltvMd3NavigationTarget;
   document.documentElement.dataset.hltvMd3SpaPhase = "idle";
   closeNavigationLoading();
+}
+// A document request outlives the fetch that selected it. Keep the old UI
+// covered through commit, including when the response is slow or redirected.
+function loadDestinationDocument(transaction, destination) {
+  if (navigationState.spaNavigation !== transaction) return;
+  const root = document.documentElement;
+  if (!root.classList.contains("hltv-md3-route-loading") || transaction.phase === "error") showNavigationLoading();
+  transaction.phase = "leaving";
+  root.dataset.hltvMd3SpaPhase = "leaving";
+  const { signal } = transaction.controller;
+  const restore = () => {
+    if (navigationState.spaNavigation !== transaction || transaction.phase !== "leaving") return;
+    // A stopped navigation or a page restored from BFCache has no request to cancel.
+    transaction.phase = "restored";
+    cancelSameDocumentNavigation();
+  };
+  window.addEventListener("pageshow", event => { if (event.persisted) restore(); }, { signal });
+  window.navigation?.addEventListener("navigateerror", restore, { signal });
+  try {
+    if (["pop", "replace"].includes(transaction.options.history)) nativeLocation.replace(destination);
+    else nativeLocation.assign(destination);
+  } catch {
+    transaction.retryInDocument = true;
+    navigationError(transaction);
+  }
+}
+function requiresDocumentLoad(body) {
+  // Scorebot, Live Demo and match pinning require the site's own load handlers.
+  if (body.querySelector(".match-page #scoreboardElement, .match-page [data-live-demo-script], .match-page [data-scorebot-id], .matches-v4 [data-match-pin-btn], .matches-v4 .liveMatchesSection .match-wrapper")) return true;
+  const countdown = body.querySelector(".match-page [data-time-countdown]");
+  if (!countdown) return false;
+  // Only the native countdown with a known future start has a local renderer.
+  return !countdown.matches(".teamsBox .countdown") || !(Number(countdown.dataset.unix) > Date.now()) ||
+    /live|postponed|cancel|delay|over/i.test(countdown.textContent);
 }
 function navigationError(transaction) {
   transaction.phase = "error";
@@ -529,8 +565,7 @@ function navigationError(transaction) {
     destination: transaction.url,
     retry: () => {
       if (transaction.retryInDocument) {
-        cancelSameDocumentNavigation();
-        nativeLocation.assign(transaction.url);
+        loadDestinationDocument(transaction, transaction.url);
       } else void navigateSameDocument(transaction.url, transaction.options);
     },
     stay: cancelSameDocumentNavigation
@@ -667,12 +702,8 @@ async function navigateSameDocument(value, options = {}) {
     const source = prepareNavigationSource(await response.text(), destination.href);
     if (navigationState.spaNavigation !== transaction || transaction.controller.signal.aborted) return false;
     window.clearTimeout(timeout);
-    // A sanitized response cannot start Scorebot, switch a countdown to live,
-    // or attach HLTV's pin handlers. Let the site initialize these documents.
-    if (source.body.querySelector(".match-page #scoreboardElement, .match-page [data-live-demo-script], .match-page [data-time-countdown], .matches-v4 [data-match-pin-btn], .matches-v4 .liveMatchesSection .match-wrapper")) {
-      cancelSameDocumentNavigation();
-      if (options.history === "pop" || options.history === "replace") nativeLocation.replace(destination.href);
-      else nativeLocation.assign(destination.href);
+    if (requiresDocumentLoad(source.body)) {
+      loadDestinationDocument(transaction, destination.href);
       return true;
     }
     const render = () => renderNavigationDestination(transaction, source, destination, options);

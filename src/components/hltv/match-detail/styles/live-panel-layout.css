@@ -1,0 +1,50 @@
+/* Clip the HUD, scrolling list and roster together with the map background. */
+#hltv-md3-match-scoreboard .md3md-native-scorebot:not(:has(:fullscreen, .live-demo-fullscreen, .live-demo-pip)) .gamelog {
+  overflow: clip;
+}
+
+@container md3-live-pair (min-width: 1292px) {
+  #hltv-md3-match-scoreboard :is(#scoreboardElement, #scoreboardElement > .scorebot):has(> .scoreboard) {
+    /* Share the heading row and let the taller native panel size the pair. */
+    & > .scoreboard {
+      align-self: stretch;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: 24px minmax(max-content, 1fr);
+      max-width: none;
+    }
+    & > .scoreboard > .pro-toggle-holder { align-self: center; }
+    & > .scoreboard > .backgroundContainer {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & > .scoreboard > .backgroundContainer > .content {
+      justify-content: space-between;
+    }
+
+    /* The live client can wrap the log in an extra div inside the stage. */
+    & > .headline:has(+ .gamelog) { grid-area: 1 / 2; }
+    & > :is(.live-demo-stage, .gamelog) {
+      grid-area: 2 / 2;
+      align-self: stretch;
+    }
+    & > .live-demo-stage,
+    & > .live-demo-stage > div:has(> .gamelog) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .gamelog {
+      max-height: none;
+      display: flex;
+      flex-direction: column;
+    }
+    & .gamelog-body {
+      flex: 1 0 auto;
+    }
+    & .gamelog-body > .list.desktop {
+      /* Keep the log gradient and scrollbar flush with the lower corners. */
+      min-height: 100%;
+    }
+  }
+}

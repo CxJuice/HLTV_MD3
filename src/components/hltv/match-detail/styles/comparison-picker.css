@@ -1,0 +1,83 @@
+#hltv-md3-match-lineups {
+  .md3md-comparison { column-gap: clamp(12px, 1.5cqi, 22px); }
+  .md3md-compare-stats { min-width: 0; }
+  .md3md-comparison-table thead th:has(.md3md-compare-picker) {
+    padding: 3px !important;
+  }
+
+  select.md3md-compare-picker {
+    margin: 0 !important;
+    height: 38px;
+    border-radius: 7px !important;
+    outline: none !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    &:hover { background: var(--md-sys-color-surface-container-highest) !important; }
+    &:focus-visible {
+      outline: 2px solid var(--md-sys-color-primary) !important;
+      outline-offset: -2px !important;
+    }
+  }
+
+  /* Keep native selection, keyboard navigation and the browser's top layer. */
+  @supports (appearance: base-select) {
+    select.md3md-compare-picker, select.md3md-compare-picker::picker(select) {
+      appearance: base-select;
+    }
+    select.md3md-compare-picker {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px !important;
+      gap: 5px;
+      &::before { content: ""; flex: 0 0 10px; }
+      &:open {
+        outline: none !important;
+        background: var(--md-sys-color-secondary-container) !important;
+        color: var(--md-sys-color-on-secondary-container) !important;
+      }
+      &::picker-icon {
+        content: "";
+        flex: none;
+        width: 6px;
+        height: 6px;
+        margin: 0 2px 3px;
+        border: solid currentColor;
+        border-width: 0 1.5px 1.5px 0;
+        transform: rotate(45deg);
+      }
+      &:open::picker-icon { transform: rotate(225deg); margin-block: 3px 0; }
+      &::picker(select) {
+        margin-block: 5px;
+        padding: 4px;
+        width: anchor-size(width);
+        min-width: min(132px, 90vw);
+        max-width: 90vw;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: 12px;
+        background: var(--md-sys-color-surface-container);
+        color: var(--md-sys-color-on-surface);
+        box-shadow: 0 4px 14px rgb(0 0 0 / 16%);
+      }
+      option {
+        position: relative;
+        min-height: 36px;
+        padding: 6px 26px 6px 12px;
+        border-radius: 8px;
+        background: transparent;
+        font: 500 14px/20px Roboto, "Segoe UI", sans-serif;
+        cursor: pointer;
+        &:hover { background: var(--md-sys-color-surface-container-highest); }
+        &:checked {
+          background: var(--md-sys-color-secondary-container);
+          color: var(--md-sys-color-on-secondary-container);
+          font-weight: 650;
+        }
+        &::checkmark { position: absolute; right: 10px; }
+        &:focus-visible { outline: 2px solid var(--md-sys-color-primary) !important; outline-offset: -2px !important; }
+        &:checked:focus-visible { outline: none !important; }
+      }
+    }
+  }
+}

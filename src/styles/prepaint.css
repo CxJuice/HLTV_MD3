@@ -4,10 +4,15 @@ html:not([data-hltv-md3-native="true"]) > :not(head, body, style, link, script, 
     #hltv-md3-startup-cover, #hltv-md3-prepaint-error, #hltv-md3-navigation-loading) {
   display: none !important;
 }
-html:not([data-hltv-md3-native="true"]):not([data-hltv-md3-surface-state="ready"]) body {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  transition: none !important;
+/* A named layer gives these important declarations precedence over unlayered
+   site styles. Keep layout measurable and the loader outside the hidden body. */
+@layer hltv-md3-prepaint {
+  html:not([data-hltv-md3-native="true"]):not([data-hltv-md3-surface-state="ready"]) > body {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
 }
 html:not([data-hltv-md3-native="true"]) > #hltv-md3-prepaint-error {
   display: grid !important;

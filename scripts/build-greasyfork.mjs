@@ -60,6 +60,8 @@ const resources = {
       const key = path.relative(root, file).split(path.sep).join('/');
       // Bundle new layouts as text until the next shared stylesheet release.
       if (key === 'src/layout/login.css' ||
+          key === 'src/components/hltv/match-detail/styles/comparison-picker.css' ||
+          key === 'src/components/hltv/match-detail/styles/live-panel-layout.css' ||
           key === 'src/components/hltv/news/styles/match-result.css' ||
           key === 'src/components/hltv/news/styles/article-modules.css') return;
       const css = await readFile(file, 'utf8');

@@ -1,7 +1,7 @@
 import { pageTimeout, PageMutationObserver } from "../core/resources.js";
 import { buildMatchMaps } from '../components/hltv/match-detail/match-maps.js';
 import { normalizeRoutePath } from "../core/routes.js";
-import { location } from "../core/navigation.js";
+import { location, navigateSameDocument, navigationState } from "../core/navigation.js";
 import { installMatchDetailStyles, installMatchTimelineStyles } from "../components/hltv/match-detail/styles.js";
 import { installResultComponentStyles } from "../components/styles/result.js";
 import { installResultDataDesignStyles } from "../components/hltv/stats-match/styles.js";
@@ -73,6 +73,10 @@ function rebuildMatchDetail() {
     const badge = createElement("span", "md3md-status", complete ? "Final result" : status);
     score.append(badge);
     if (!complete && countdown) {
+      // Parsed match pages have no HLTV clock or live-session bootstrap.
+      // Recheck once at kickoff, in this history entry, only while still on it.
+      const upcomingUrl = document.body.dataset.hltvMd3SpaSource === "true" &&
+        countdown.hasAttribute("data-time-countdown") && start ? location.href : "";
       const tick = () => {
         const current = nodeText(countdown);
         const seconds = Math.ceil((start - Date.now()) / 1000);
@@ -81,6 +85,13 @@ function rebuildMatchDetail() {
           pageTimeout(tick, 1000);
         } else {
           badge.textContent = seconds <= 0 && /\d+h\s*:/.test(current) ? "Awaiting start" : current;
+          if (upcomingUrl && seconds <= 0 && !/live|postponed|cancel|delay|over/i.test(current)) {
+            if (navigationState.spaNavigation) {
+              pageTimeout(tick, 1000);
+            } else if (root.isConnected && location.href.split("#")[0] === upcomingUrl.split("#")[0]) {
+              void navigateSameDocument(location.href, { history: "replace", scroll: [window.scrollX, window.scrollY] });
+            }
+          }
         }
       };
       tick();
