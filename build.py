@@ -24,6 +24,8 @@ def main() -> int:
     subprocess.run([node, "scripts/build.mjs"], cwd=ROOT, check=True)
     subprocess.run([node, "scripts/check.mjs"], cwd=ROOT, check=True)
     print(f"\nReady: {ROOT / 'HLTV-Material-3.user.js'}")
+    version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    print(ROOT / "output/release" / f"HLTV-Material-3-VM-{version}.user.js")
     return 0
 
 

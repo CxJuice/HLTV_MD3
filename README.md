@@ -2,6 +2,22 @@
 
 为 HLTV.org 提供 Material 3 界面的非官方浏览器扩展。支持浅色和深色主题、比赛与战绩筛选、新闻阅读、战队排名和选手数据对比。
 
+## 在 Edge 中使用暴力猴
+
+只安装 `HLTV-Material-3-VM-版本号.user.js`。暴力猴使用默认 `auto` 即可，直接打开普通 HLTV 链接。请停用旧的 Prepaint 脚本、其他同类脚本及扩展，以免重复运行。双脚本版的 VM 主脚本可以原位更新。若曾手动覆盖运行时机，请恢复脚本默认值 `document-start`。
+
+GitHub 的 VM 版将组件和样式压缩在同一文件里，启动时无需下载代码。暴力猴交付脚本后先应用遮罩，再解压并从本地 Blob 加载界面模块。若浏览器已经绘制原页，脚本无法消除已经显示的帧。若页面策略禁止加载 Blob 模块或解压失败，遮罩会保留并显示重试选项。
+
+### 站内单页导航
+
+首次启动完成后，普通左键点击会保留顶层页面。脚本在后台读取目标 HTML，移除原站脚本和内联事件，重绘后更新地址栏。普通赛程页支持置顶、取消置顶和保存失败后的回滚。前进、后退仍然使用浏览器历史记录。
+
+实时比赛、Major、选手奖项、皮肤等需要原站脚本的页面在同源子页面中运行。脚本只接管顶层和自己创建的直接子页面。加载期间子页面不可见，主题就绪后才显示。若站点禁止嵌入，可重试或留在当前页面。选择「整页加载」会重新启动脚本，可能短暂显示原站。
+
+首次直达、刷新和新标签页仍取决于暴力猴的注入时机。登录认证、下载、外部链接以及需要确认的原站专用交互保留独立流程。安全验证页需要在正常浏览器页面完成验证。
+
+双击 `build.py` 或执行 `npm run build` 后，在 `output/release/` 中获取单文件版。`npm run check` 会检查内嵌模块并将解压结果写入 `output/build/violentmonkey-theme.mjs`，便于核对。Greasy Fork 版使用相同的站内导航逻辑，执行 `npm run build:greasyfork` 可单独构建。两种版本任选其一即可。
+
 ## 安装完整版
 
 1. 打开 [最新发布](https://github.com/CxJuice/HLTV_MD3/releases/latest)，下载文件名含有 **Complete** 的 ZIP 并解压。
@@ -15,16 +31,7 @@
 
 安装 [Greasy Fork 版](https://greasyfork.org/zh-CN/scripts/611849-hltv-material-3) 后，组件和样式由脚本管理器自动加载。主脚本开始执行时会先隐藏原页，依赖异常时会提供重试和查看原页的选项。
 
-如果浏览器在脚本管理器注入前已经显示了原页，可以同时加载轻量预隐藏扩展。用 Chrome 的「加载已解压的扩展程序」选择 `prepaint-extension` 文件夹，保留油猴脚本并刷新 HLTV 标签页。这个文件夹可用 `npm run build` 生成。请勿同时启用完整扩展。
-
 在原站专用交互页或带有 `hltv-md3-source=1` 的链接中，确认后才会显示原页。浏览器安全验证页会正常显示。预隐藏仅控制页面显示，原站仍可加载数据和运行脚本。
-
-[构建与检查](#构建与检查) · [源码结构](#源码结构)
-
-
-- **安装脚本**：根目录 `HLTV-Material-3.user.js`。
-- **完整扩展**：`material-extension/`，通过浏览器「加载已解压的扩展程序」安装。
-- **修改源码**：编辑 `src/`，然后构建；根目录脚本和扩展内 `theme.js` 均为生成文件。
 
 ## 构建与检查
 
@@ -34,25 +41,14 @@
 npm ci --ignore-scripts
 npm run build
 npm run check
-npm test
+npm run build:greasyfork
 ```
 
 `npm run watch` 监听 `src/`，保存后更新完整脚本。修改 `package.json` 的版本后重新启动监听。使用现有油猴外部文件跟踪时仍然跟踪根目录脚本。
 
-浏览器回归需要 Python 的 Playwright 和 Microsoft Edge：
-
-```powershell
-python -m pip install -r tests/requirements.txt
-npm run test:ui
-npm run test:components
-python tests/test_modular_runtime.py
-```
-
-资料页另有不启动外部浏览器的回归夹具：双击 `tests/serve_team_info.py`，在内部浏览器打开终端打印的本地地址，点击 `Run regression checks`。它覆盖七个面板的新旧 DOM、动态标签、完整行数、新闻分页、贴纸、照片、FAQ、排名及缺失分区；结果直接显示在页面中。
-
 `check` 检查未解析标识符、模块/样式接入、路由与构建器、组件目录导出、组件依赖方向、CSS 语法，以及产物同步。它还禁止页面绕过组件 API 创建 `md-*` 元素，并检查预绘制入口可作为独立普通脚本执行。报告位于 `output/build/`。
 
-发布包可用 `python scripts/package.py` 生成，包含完整脚本、完整扩展 ZIP 和模块化源码 ZIP，并记录 SHA-256。
+构建生成的完整扩展位于 `material-extension/`。GitHub 发布页提供完整扩展 ZIP 和暴力猴单文件脚本。测试夹具、录屏及本地打包工具不随源码发布。
 
 ## 源码结构
 

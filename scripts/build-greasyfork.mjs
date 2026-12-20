@@ -75,7 +75,7 @@ const resources = {
     });
   },
 };
-const { code } = await bundle({ plugins: [resources], buildCommand: 'build:greasyfork' });
+const { code } = await bundle({ plugins: [resources], buildCommand: 'build:greasyfork', routeFrames: true });
 const assets = {
   // Greasy Fork serves library files with LF line endings.
   'material.js': library.outputFiles[0].text.replaceAll('\r\n', '\n'),
@@ -106,6 +106,8 @@ const script = code.replace('// ==/UserScript==', [
 ].join('\n'));
 
 parse(script, { ecmaVersion: 'latest' });
+if (/^\/\/ @noframes/m.test(script) || !script.includes('window.frameElement?.dataset.hltvMd3RouteFrame') ||
+    !script.includes('renderRuntimeRoute(')) throw new Error('Missing guarded SPA navigation');
 if (!sheets.size || !script.includes('GM_getResourceText("hltvStyles")') || !script.includes('HLTVMD3Material')) {
   throw new Error('Missing Greasy Fork dependencies.');
 }

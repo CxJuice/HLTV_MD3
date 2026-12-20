@@ -51,10 +51,15 @@ function install() {
   };
   if (typeof systemTheme.addEventListener === "function") systemTheme.addEventListener("change", syncSystemTheme);
   else if (typeof systemTheme.addListener === "function") systemTheme.addListener(syncSystemTheme);
-  if (typeof GM_registerMenuCommand === "function") {
+  if (window === window.top && typeof GM_registerMenuCommand === "function") {
     try {
-      GM_registerMenuCommand("切换 HLTV 深色 / 浅色主题", toggleTheme);
-      GM_registerMenuCommand('HLTV 插件设置', () => openThemeSettings());
+      const activeCommand = (selector, fallback) => () => {
+        const frame = navigationState.frame?.frame;
+        if (frame) frame.contentDocument?.querySelector(selector)?.click();
+        else fallback();
+      };
+      GM_registerMenuCommand("切换 HLTV 深色 / 浅色主题", activeCommand("#hltv-md3-theme-toggle", toggleTheme));
+      GM_registerMenuCommand('HLTV 插件设置', activeCommand(".md3-plugin-settings", openThemeSettings));
     } catch (_) {
     }
   }

@@ -5,7 +5,7 @@ import { createElement } from "../components/foundation/element.js";
 import { dataAnchor } from "../components/navigation/link.js";
 import { sourceText, sourceImage } from "../data/source.js";
 import { appendDataImage } from "../components/media/image.js";
-import { isPlayerAwardsRoute, isStatsTeamRoute, isEventOverviewRoute, pageBuilderRootId, normalizeRoutePath, usesNativeDocument } from "./routes.js";
+import { isPlayerAwardsRoute, isStatsTeamRoute, isEventOverviewRoute, pageBuilderRootId, normalizeRoutePath } from "./routes.js";
 
 import { pageState } from "./page-state.js";
 import { majorState } from "../components/hltv/major/state.js";
@@ -30,6 +30,10 @@ import { rebuildFooter } from "../components/app/footer.js";
 import { installDisclosurePersistence } from "../components/state/disclosures.js";
 import { markThemeUiRoots, startupState, startupPageKey, releaseStartupCover, beginStartupCover } from "./startup.js";
 import { resourcesState, PageResourceScope } from "./resources.js";
+import { VM_SPA } from "./config.js";
+import { usesNativeLayout } from "./native-routes.js";
+import { prepareRouteFrame, requestParentRoute, routeOwner } from "./route-frame.js";
+import { installParsedPins, supportsParsedPins } from "../components/hltv/matches/parsed-pins.js";
 const navigationState = {};
 const nativeLocation = window.location;
 navigationState.spaPageUrl = null;
@@ -71,12 +75,15 @@ const pageHistory = {
     navigationState.spaCommittedUrl = nativeLocation.href;
   }
 };
+function needsSiteRuntime(url) {
+  const path = normalizeRoutePath(url.pathname);
+  return isPlayerAwardsRoute(path) || isStatsTeamRoute(path) ||
+    ["/players/explore", "/game/timeline", "/live", "/calendar"].includes(path) ||
+    /^\/(?:skins|major|fantasy)(?:\/|$)/.test(path);
+}
 function canNavigateSameDocument(url) {
-  // These apps require their own document-load handlers and asynchronous requests.
-  if (usesNativeDocument(url.pathname) || isPlayerAwardsRoute(url.pathname) || ["/players/explore", "/game/timeline", "/live", "/fantasy", "/calendar"].includes(normalizeRoutePath(url.pathname))) return false;
-  if (/^\/(?:skins|major|fantasy)(?:\/|$)/.test(url.pathname) || /^\/major(?:\/|$)/.test(nativeLocation.pathname)) return false;
-  // Team statistics use HLTV's document-bound filters, chart renderer and table sorting.
-  if (isStatsTeamRoute(url.pathname) || isStatsTeamRoute(nativeLocation.pathname)) return false;
+  if (usesNativeLayout(url) || url.username || url.password) return false;
+  if (!VM_SPA && (needsSiteRuntime(url) || /^\/major(?:\/|$)/.test(nativeLocation.pathname) || isStatsTeamRoute(nativeLocation.pathname))) return false;
   return url.origin === nativeLocation.origin && /^https?:$/.test(url.protocol) && !url.searchParams.has("hltv-md3-source") && !/^\/(?:api|login|logout|signup|upload|auth|oauth|download|rss|img|scripts|assets)(?:\/|$)/i.test(url.pathname) && !/\.(?:pdf|zip|png|jpe?g|gif|svg|webp|mp4|webm|js|css)$/i.test(url.pathname);
 }
 function eventTabRouteId(value) {
@@ -208,7 +215,8 @@ function showNavigationLoading() {
     const style = document.createElement("style");
     style.id = "hltv-md3-navigation-loading-style";
     style.textContent = `
-        html.hltv-md3-route-loading { overflow:hidden!important; }
+        html.hltv-md3-route-loading,html[data-hltv-md3-framed="true"] { overflow:hidden!important; }
+        html[data-hltv-md3-framed="true"]:not(.hltv-md3-route-loading) body { display:none!important; }
         #hltv-md3-navigation-loading { position:fixed!important; inset:var(--md3-route-header-height,64px) 0 0!important;
           z-index:2147483646!important; margin:0!important; border:0!important; padding:32px;box-sizing:border-box;
           background:var(--md-sys-color-surface,#f8f8ff);color:var(--md-sys-color-on-surface,#191b23);
@@ -248,7 +256,7 @@ function showNavigationLoading() {
   }
   navigationState.spaLoading.setAttribute("aria-label", "Loading HLTV page");
   const bar = document.getElementById("hltv-md3-appbar");
-  const headerHeight = Math.max(0, bar?.getBoundingClientRect().bottom || 64);
+  const headerHeight = navigationState.frame ? 0 : Math.max(0, bar?.getBoundingClientRect().bottom || 64);
   document.documentElement.style.setProperty("--md3-route-header-height", headerHeight + "px");
   const spinner = document.createElement("span");
   spinner.className = "md3-route-spinner";
@@ -369,7 +377,13 @@ function prepareNavigationSource(html, url) {
         try {
           const target = new URL(value, url);
           if (/^javascript:/i.test(target.protocol)) node.removeAttribute(name);
-          else if (value && !value.startsWith("#")) node.setAttribute(name, target.href);
+          else if (value && !value.startsWith("#")) {
+            // Builders use root-relative HLTV href selectors. Resolve relative
+            // URLs against the destination before committing its history entry.
+            const local = name === "href" && target.origin === nativeLocation.origin &&
+              !target.username && !target.password && !target.pathname.startsWith("//");
+            node.setAttribute(name, local ? target.pathname + target.search + target.hash : target.href);
+          }
         } catch (_) {
           node.removeAttribute(name);
         }
@@ -405,6 +419,7 @@ function prepareNavigationSource(html, url) {
   return { title, body: parsed.body, sourceStyles };
 }
 function installParsedSourceAdapters() {
+  if (VM_SPA) installParsedPins();
   document.querySelectorAll(".tab[data-content-id]").forEach((tab) => tab.addEventListener("click", () => {
     const tabs = Array.from(tab.parentElement.querySelectorAll(".tab[data-content-id]"));
     tabs.forEach((item) => {
@@ -499,8 +514,8 @@ function restoreNavigationTransaction(transaction) {
   startupState.startupComponentWait = null;
   window.scrollTo(snapshot.scrollX, snapshot.scrollY);
   transaction.snapshot = null;
-  navigationState.spaRefreshRegions();
-  if (nativeLocation.href !== snapshot.url) window.history.replaceState(snapshot.historyState, "", snapshot.url);
+  if (!navigationState.frame) navigationState.spaRefreshRegions();
+  if (!transaction.traversing && transaction.options.history !== "pop" && nativeLocation.href !== snapshot.url) window.history.replaceState(snapshot.historyState, "", snapshot.url);
   resourcesState.activePageScope.resume();
   releaseStartupCover();
 }
@@ -516,6 +531,9 @@ function cancelSameDocumentNavigation() {
   if (leaving) window.stop();
   transaction.rejectReady?.(new DOMException("Navigation cancelled", "AbortError"));
   restoreNavigationTransaction(transaction);
+  if (!transaction.traversing && transaction.options.history === "pop" && nativeLocation.href !== navigationState.spaCommittedUrl) {
+    window.history.replaceState({ hltvMd3Spa: true }, "", navigationState.spaCommittedUrl);
+  }
   navigationState.spaNavigation = null;
   delete document.documentElement.dataset.hltvMd3NavigationTarget;
   document.documentElement.dataset.hltvMd3SpaPhase = "idle";
@@ -529,6 +547,7 @@ function loadDestinationDocument(transaction, destination) {
   if (!root.classList.contains("hltv-md3-route-loading") || transaction.phase === "error") showNavigationLoading();
   transaction.phase = "leaving";
   root.dataset.hltvMd3SpaPhase = "leaving";
+  if (transaction.controller.signal.aborted) transaction.controller = new AbortController();
   const { signal } = transaction.controller;
   const restore = () => {
     if (navigationState.spaNavigation !== transaction || transaction.phase !== "leaving") return;
@@ -547,8 +566,8 @@ function loadDestinationDocument(transaction, destination) {
   }
 }
 function requiresDocumentLoad(body) {
-  // Scorebot, Live Demo and match pinning require the site's own load handlers.
-  if (body.querySelector(".match-page #scoreboardElement, .match-page [data-live-demo-script], .match-page [data-scorebot-id], .matches-v4 [data-match-pin-btn], .matches-v4 .liveMatchesSection .match-wrapper")) return true;
+  if (body.querySelector(".matches-v4 [data-match-pin-btn]") && (!VM_SPA || !supportsParsedPins(body))) return true;
+  if (body.querySelector(".match-page #scoreboardElement, .match-page [data-live-demo-script], .match-page [data-scorebot-id], .matches-v4 .liveMatchesSection .match-wrapper, .matches-v4 .match-wrapper[live=true], .matches-v4 .expand-match-btn")) return true;
   const countdown = body.querySelector(".match-page [data-time-countdown]");
   if (!countdown) return false;
   // Only the native countdown with a known future start has a local renderer.
@@ -556,6 +575,10 @@ function requiresDocumentLoad(body) {
     /live|postponed|cancel|delay|over/i.test(countdown.textContent);
 }
 function navigationError(transaction) {
+  if (transaction.phase === "frame") {
+    transaction.controller.abort();
+    transaction.frameFailed = true;
+  }
   transaction.phase = "error";
   restoreNavigationTransaction(transaction);
   document.documentElement.dataset.hltvMd3SpaPhase = "error";
@@ -563,6 +586,7 @@ function navigationError(transaction) {
   if (!document.documentElement.classList.contains("hltv-md3-route-loading")) showNavigationLoading();
   showLoadFailure(navigationState.spaLoading, {
     destination: transaction.url,
+    reloadPage: transaction.frameFailed ? () => loadDestinationDocument(transaction, transaction.url) : null,
     retry: () => {
       if (transaction.retryInDocument) {
         loadDestinationDocument(transaction, transaction.url);
@@ -659,12 +683,78 @@ async function renderNavigationDestination(transaction, source, destination, opt
   if (transaction.useViewTransition) closeNavigationLoading();
   return true;
 }
+function removeActiveFrame() {
+  navigationState.frame?.controller.abort();
+  navigationState.frame = null;
+  delete document.documentElement.dataset.hltvMd3Framed;
+}
+function retainLoginControls() {
+  // Keep the very same listeners when returning from a live route. The old
+  // match, media and timer nodes must not remain in the background.
+  const slots = document.querySelectorAll("#overlay, #navBarContainerFull, .fixed-overlay-popup-content-con#loginpopup, .fixed-overlay-popup-content-con#forgotpopup");
+  const controls = Array.from(slots).filter((node, _, all) => !all.some(other => other !== node && other.contains(node)));
+  document.body.replaceChildren(...controls);
+}
+function commitRouteUrl(url, options, view) {
+  const state = { ...window.history.state, hltvMd3Spa: true, hltvMd3Scroll: options.scroll || [0, 0], hltvMd3View: view };
+  if (options.history !== "pop") window.history[options.history === "replace" ? "replaceState" : "pushState"](state, "", url);
+  else if (nativeLocation.href !== url) window.history.replaceState(state, "", url);
+}
+async function renderRuntimeRoute(transaction, destination) {
+  const root = document.documentElement;
+  const options = transaction.options;
+  transaction.phase = "frame";
+  root.dataset.hltvMd3SpaPhase = "frame";
+  if (!root.classList.contains("hltv-md3-route-loading")) showNavigationLoading();
+  const isCurrent = () => navigationState.frame?.controller === transaction.controller;
+  const request = (url, replace) => {
+    if (!isCurrent() || !canNavigateSameDocument(url)) return false;
+    void navigateSameDocument(url.href, { history: replace ? "replace" : "push" });
+    return true;
+  };
+  const sync = doc => {
+    if (!isCurrent() || navigationState.spaNavigation) return;
+    if (!canNavigateSameDocument(new URL(doc.URL))) throw new Error("Unexpected frame location");
+    pageHistory.replaceState(window.history.state, "", doc.URL);
+    document.title = doc.title;
+  };
+  const fail = () => {
+    if (isCurrent() && !navigationState.spaNavigation) void navigateSameDocument(navigationState.spaCommittedUrl, { history: "replace" });
+  };
+  const next = await prepareRouteFrame(destination, transaction.controller, request, sync, fail);
+  if (navigationState.spaNavigation !== transaction) return false;
+  const committed = new URL(next.doc.URL);
+  if (!canNavigateSameDocument(committed)) throw new Error("Unexpected route destination");
+  next.show();
+  commitRouteUrl(committed.href, options, null);
+  navigationState.spaPauseRegions();
+  resourcesState.activePageScope.dispose();
+  resourcesState.activePageScope = new PageResourceScope();
+  resetPageBuilderState();
+  removeActiveFrame();
+  navigationState.frame = next;
+  navigationState.spaCommittedUrl = committed.href;
+  retainLoginControls();
+  document.title = next.doc.title;
+  root.dataset.hltvMd3Framed = "true";
+  root.dataset.hltvMd3Page = next.doc.documentElement.dataset.hltvMd3Page;
+  root.dataset.hltvMd3SpaCommits = String(Number(root.dataset.hltvMd3SpaCommits || 0) + 1);
+  root.dataset.hltvMd3SpaPhase = "idle";
+  delete root.dataset.hltvMd3NavigationTarget;
+  navigationState.spaNavigation = null;
+  closeNavigationLoading();
+  if (options.scroll) next.frame.contentWindow.scrollTo(...options.scroll);
+  next.frame.focus({ preventScroll: true });
+  return true;
+}
 async function navigateSameDocument(value, options = {}) {
   const url = new URL(value, navigationState.spaCommittedUrl);
   if (!navigationState.spaRuntimeReady || !canNavigateSameDocument(url)) return false;
+  if (routeOwner()) return requestParentRoute(url, options.history === "replace");
   if (navigationState.spaNavigation) cancelSameDocumentNavigation();
-  if (options.history !== "pop") window.history.replaceState({ ...window.history.state, hltvMd3Scroll: [window.scrollX, window.scrollY], hltvMd3View: captureNavigationView() }, "", nativeLocation.href);
-  const eventTabNavigation = isEventTabNavigation(navigationState.spaCommittedUrl, url.href);
+  const viewport = navigationState.frame?.frame.contentDocument?.defaultView || window;
+  if (options.history !== "pop") window.history.replaceState({ ...window.history.state, hltvMd3Scroll: [viewport.scrollX, viewport.scrollY], hltvMd3View: captureNavigationView() }, "", nativeLocation.href);
+  const eventTabNavigation = !navigationState.frame && isEventTabNavigation(navigationState.spaCommittedUrl, url.href);
   const transaction = {
     id: ++navigationState.spaSequence,
     url: url.href,
@@ -688,6 +778,7 @@ async function navigateSameDocument(value, options = {}) {
   htmlRoot.dataset.hltvMd3NavigationTarget = url.href;
   const timeout = window.setTimeout(() => transaction.controller.abort(new Error("The page request timed out.")), 3e4);
   try {
+    if (VM_SPA && needsSiteRuntime(url)) return await renderRuntimeRoute(transaction, url);
     const response = await fetch(url.href, { credentials: "same-origin", signal: transaction.controller.signal, headers: { Accept: "text/html" } });
     if (!response.ok) {
       // Verification needs a document load. Wait for Retry and keep the theme enabled.
@@ -702,7 +793,8 @@ async function navigateSameDocument(value, options = {}) {
     const source = prepareNavigationSource(await response.text(), destination.href);
     if (navigationState.spaNavigation !== transaction || transaction.controller.signal.aborted) return false;
     window.clearTimeout(timeout);
-    if (requiresDocumentLoad(source.body)) {
+    if (requiresDocumentLoad(source.body) || needsSiteRuntime(destination)) {
+      if (VM_SPA) return await renderRuntimeRoute(transaction, destination);
       loadDestinationDocument(transaction, destination.href);
       return true;
     }
@@ -732,9 +824,8 @@ async function navigateSameDocument(value, options = {}) {
     if (navigationState.spaNavigation !== transaction) return false;
     const snapshot = transaction.snapshot;
     const committed = navigationState.spaPageUrl.href;
-    const state = { ...window.history.state, hltvMd3Spa: true, hltvMd3Scroll: options.scroll || [0, 0], hltvMd3View: captureNavigationView() };
-    if (options.history !== "pop") window.history[options.history === "replace" ? "replaceState" : "pushState"](state, "", committed);
-    else if (nativeLocation.href !== committed) window.history.replaceState(state, "", committed);
+    commitRouteUrl(committed, options, captureNavigationView());
+    removeActiveFrame();
     snapshot.scope.dispose();
     snapshot.content.replaceChildren();
     transaction.snapshot = null;
@@ -781,9 +872,12 @@ function installSameDocumentNavigation() {
   document.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = event.composedPath().find((node) => node instanceof HTMLAnchorElement && node.hasAttribute("href"));
-    if (!link || link.closest("#overlay") || link.download || link.target && link.target !== "_self" || link.hasAttribute("data-hltv-md3-native-navigation")) return;
+    if (!link || link.closest("#overlay") || link.hasAttribute("download") || link.target && link.target !== "_self") return;
     const target = new URL(link.getAttribute("href"), navigationState.spaCommittedUrl);
-    if (!canNavigateSameDocument(target)) return;
+    if (!canNavigateSameDocument(target) || (link.hasAttribute("data-hltv-md3-native-navigation") && !(VM_SPA && needsSiteRuntime(target)))) {
+      if (routeOwner() && /^https?:$/.test(target.protocol)) link.target = "_top";
+      return;
+    }
     if (startupPageKey(target.href) === startupPageKey(navigationState.spaCommittedUrl)) {
       if (!target.hash) {
         event.preventDefault();
@@ -799,7 +893,7 @@ function installSameDocumentNavigation() {
       return;
     }
     // Leaving a running match also ends the site's document-scoped session.
-    if (document.querySelector("#hltv-md3-match-scoreboard .md3md-native-scorebot")) return;
+    if (!VM_SPA && document.querySelector("#hltv-md3-match-scoreboard .md3md-native-scorebot")) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     void navigateSameDocument(target.href);
@@ -808,7 +902,7 @@ function installSameDocumentNavigation() {
     const form = event.target;
     // Native SSO forms may omit method and action. Their handlers own the redirect.
     if (form.closest("#hltv-md3-theme-settings, #overlay, .login-dialog, .forgot-password-dialog")) return;
-    if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== "get" || form.target && form.target !== "_self") return;
+    if (event.defaultPrevented || !(form instanceof HTMLFormElement) || form.method.toLowerCase() !== "get" || form.target && form.target !== "_self") return;
     const target = new URL(form.getAttribute("action") || navigationState.spaCommittedUrl, navigationState.spaCommittedUrl);
     if (!canNavigateSameDocument(target) || form.querySelector('input[type="password"]')) return;
     const fields = new FormData(form, event.submitter);
@@ -818,6 +912,11 @@ function installSameDocumentNavigation() {
     void navigateSameDocument(target.href);
   }, true);
   window.addEventListener("popstate", (event) => {
+    if (navigationState.spaNavigation) {
+      // Never overwrite the history entry we just reached while cancelling the old one.
+      navigationState.spaNavigation.traversing = true;
+      cancelSameDocumentNavigation();
+    }
     if (startupPageKey(nativeLocation.href) === startupPageKey(navigationState.spaCommittedUrl)) {
       navigationState.spaCommittedUrl = nativeLocation.href;
       if (!syncSettingsRoute()) syncProfileNavigationHash(nativeLocation.hash);

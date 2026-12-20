@@ -1,10 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const pkg = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8'));
+export const vmFile = 'output/release/HLTV-Material-3-VM-' + pkg.version + '.user.js';
 
 const projectLicense = await fs.readFile(path.join(root, 'LICENSE'), 'utf8');
 
@@ -19,7 +21,9 @@ export async function licenseFooter() {
   return notices.map(([name, text]) => '/* ' + name + '\n' + text.trimEnd() + '\n*/').join('\n');
 }
 
-export async function bundle({ plugins = [], buildCommand = 'build' } = {}) {
+const routeScope = 'window === window.top || (window.parent === window.top && window.frameElement?.dataset.hltvMd3RouteFrame === "true")';
+
+export async function bundle({ plugins = [], buildCommand = 'build', routeFrames = false } = {}) {
   const metadata = (await fs.readFile(path.join(root, 'src/userscript.meta.txt'), 'utf8'))
     .replaceAll('__VERSION__', pkg.version).replaceAll('__LICENSE__', pkg.license).trim();
   const result = await esbuild.build({
@@ -36,15 +40,77 @@ export async function bundle({ plugins = [], buildCommand = 'build' } = {}) {
     legalComments: 'inline',
     treeShaking: true,
     minify: false,
-    define: { __HLTV_VERSION__: JSON.stringify(pkg.version) },
+    define: { __HLTV_VERSION__: JSON.stringify(pkg.version), __HLTV_VM_SPA__: String(routeFrames) },
     loader: { '.css': 'text' },
-    banner: { js: metadata + '\n// Generated from src/entry.js. Edit src/, then run npm run ' + buildCommand + '.\n' },
-    footer: { js: await licenseFooter() },
+    banner: { js: (routeFrames ? metadata.replace(/^\/\/ @noframes\s*\n/m, '') : metadata) +
+      '\n// Generated from src/entry.js. Edit src/, then run npm run ' + buildCommand + '.\n' +
+      (routeFrames ? 'if (' + routeScope + ') {\n' : '') },
+    footer: { js: (routeFrames ? '}\n' : '') + await licenseFooter() },
     metafile: true,
     logLevel: 'warning',
   });
   if (result.warnings.length) throw new Error('Bundle warnings must be resolved before release.');
   return { code: result.outputFiles[0].text, metafile: result.metafile };
+}
+
+// Violentmonkey transfers the complete matching script before its first
+// statement can run. Keep the gate plain and embed the rest as one local
+// gzip module. No code or styles are fetched from a server at startup.
+async function violentmonkeyScript(code, prepaint) {
+  const theme = await esbuild.build({
+    absWorkingDir: root, entryPoints: ['src/main.js'], bundle: true,
+    write: false, format: 'iife', target: ['chrome110', 'firefox115'],
+    define: { __HLTV_VERSION__: JSON.stringify(pkg.version), __HLTV_VM_SPA__: 'true', GM_addStyle: 'undefined' },
+    charset: 'utf8', legalComments: 'inline', minify: true, loader: { '.css': 'text' },
+  });
+  if (theme.warnings.length) throw new Error('Check Violentmonkey theme build');
+  const moduleSource = `export default function mount(GM_getValue, GM_setValue, GM_registerMenuCommand) {
+${theme.outputFiles[0].text}
+}`;
+  const data = gzipSync(moduleSource, { level: 9 }).toString('base64');
+  const header = code.split('// ==/UserScript==')[0]
+    .replace(/^\/\/ @noframes\s*\n/m, '')
+    .replace(/^\/\/ @grant\s+GM_addStyle\n/m, '')
+    .replace(/^(\/\/ @name(?::zh-CN)?\s+.+)$/gm, '$1 (VM)');
+  return `${header}// ==/UserScript==
+// Generated from src/extension/prepaint.js and src/main.js by scripts/build.mjs.
+// The embedded gzip module is extracted for inspection by npm run check.
+(() => {
+  // Only the top page and its own direct, same-origin route frames may boot.
+  if (!(${routeScope})) return;
+${prepaint}
+  async function start() {
+    try {
+      const data = "${data}";
+      const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(data)
+        : Uint8Array.from(atob(data), ch => ch.charCodeAt(0));
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+      const module = await new Response(stream, {headers: {"Content-Type":"text/javascript"}}).blob();
+      const url = URL.createObjectURL(module);
+      try {
+        const {default: mount} = await import(url);
+        // Keep the userscript APIs private to this closure.
+        const setting = key => typeof key === "string" && key.startsWith("hltv-md3-");
+        mount(
+          typeof GM_getValue === "function" ? (key, fallback) => setting(key) ? GM_getValue(key, fallback) : fallback : undefined,
+          typeof GM_setValue === "function" ? (key, value) => {
+            if (setting(key) && typeof value === "string") GM_setValue(key, value);
+          } : undefined,
+          window === window.top && typeof GM_registerMenuCommand === "function" ? (name, action) => {
+            if (name === "切换 HLTV 深色 / 浅色主题" || name === "HLTV 插件设置") GM_registerMenuCommand(name, action);
+          } : undefined
+        );
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    } catch (error) {
+      document.dispatchEvent(new CustomEvent("hltv-md3-boot-failed"));
+      console.error("HLTV Material 3 could not start", error);
+    }
+  }
+  window.setTimeout(start, 0);
+})();
+${await licenseFooter()}`;
 }
 
 export async function outputs() {
@@ -82,6 +148,7 @@ export async function outputs() {
   return {
     files: new Map([
       ['HLTV-Material-3.user.js', code],
+      [vmFile, await violentmonkeyScript(code, prepaintJs)],
       ['material-extension/theme.js', code],
       ['material-extension/LICENSE', projectLicense],
       ['material-extension/manifest.json', JSON.stringify(manifest, null, 2) + '\n'],

@@ -1,13 +1,14 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { parse } from 'acorn';
 import { analyze } from 'eslint-scope';
 import postcss from 'postcss';
-import { outputs, root, pkg } from './build.mjs';
+import { outputs, root, pkg, vmFile } from './build.mjs';
 import { PAGE_ROUTES, PAGE_ROOT_IDS } from '../src/core/routes.js';
 import { CONTENT_ASIDE_LAYOUTS, GRID_ASIDE_LAYOUTS } from '../src/layout/contracts.js';
 
-const globals = new Set(`AbortController Array Boolean CSS CSSStyleSheet CustomEvent DOMException DOMParser DOMPoint Date Document Element Error TypeError Event EventTarget FormData GM_addStyle GM_getValue GM_registerMenuCommand GM_setValue HTMLAnchorElement HTMLElement HTMLFormElement HTMLImageElement InputEvent IntersectionObserver Intl JSON Map Math MouseEvent MutationObserver NaN Node NodeFilter Number Object PointerEvent Promise Proxy Reflect RegExp ResizeObserver Set String Symbol URL URLSearchParams WeakMap WeakSet cancelAnimationFrame clearTimeout customElements decodeURIComponent document fetch getComputedStyle globalThis history isNaN localStorage location matchMedia performance queueMicrotask requestAnimationFrame setTimeout undefined window console`.split(' '));
+const globals = new Set(`AbortController Array Boolean CSS CSSStyleSheet CustomEvent DOMException DOMParser DOMPoint Date Document Element Error TypeError Event EventTarget FormData GM_addStyle GM_getValue GM_registerMenuCommand GM_setValue HTMLAnchorElement HTMLElement HTMLFormElement HTMLImageElement InputEvent IntersectionObserver Intl JSON Map Math MouseEvent MutationObserver NaN Node NodeFilter Number Object PointerEvent Promise Proxy Reflect RegExp ResizeObserver Set String Symbol URL URLSearchParams WeakMap WeakSet cancelAnimationFrame clearTimeout customElements decodeURIComponent encodeURIComponent document fetch getComputedStyle globalThis history isNaN localStorage location matchMedia performance queueMicrotask requestAnimationFrame setTimeout undefined window console`.split(' '));
 async function walk(directory) {
   const files = [];
   for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
@@ -55,7 +56,7 @@ for (const file of sourceFiles.filter((file) => file.endsWith('.js'))) {
     const name = reference.identifier.name;
     if (globals.has(name)) continue;
     if (relative === 'src/vendor/material-web.js' && name === 'litPropertyMetadata') continue;
-    if (relative === 'src/core/config.js' && name === '__HLTV_VERSION__') continue;
+    if (relative === 'src/core/config.js' && ['__HLTV_VERSION__', '__HLTV_VM_SPA__'].includes(name)) continue;
     failures.push(`${relative}:${reference.identifier.loc.start.line}: unresolved ${name}`);
   }
   const linked = relative in metafile.inputs;
@@ -86,9 +87,27 @@ for (const page of PAGE_ROUTES) if (!builders.has(page.builder)) failures.push(`
 if (!builders.has('generic')) failures.push('Missing generic fallback builder');
 if (!files.get('HLTV-Material-3.user.js').includes('Apache License')) failures.push('Missing vendor license');
 parse(files.get('HLTV-Material-3.user.js'), { ecmaVersion: 'latest', sourceType: 'script' });
+const vm = files.get(vmFile);
+const vmHeader = vm.split('// ==/UserScript==')[0];
+if (!/^\/\/ @run-at\s+document-start$/m.test(vmHeader) || /^\/\/ @(require|resource|inject-into|noframes)\s/m.test(vmHeader) ||
+    !vm.includes('window.frameElement?.dataset.hltvMd3RouteFrame') ||
+    !vm.includes(files.get('prepaint-extension/prepaint.js')) || vm.indexOf('new DecompressionStream') < vm.indexOf('hltv-md3-render-gate-style')) {
+  failures.push('Violentmonkey must apply the gate before loading the bundled theme in a single document-start script');
+}
+parse(vm, { ecmaVersion: 'latest', sourceType: 'script' });
+const payload = vm.match(/const data = "([A-Za-z0-9+/=]+)";/);
+if (!payload) throw new Error('Missing embedded Violentmonkey theme');
+const vmSource = gunzipSync(Buffer.from(payload[1], 'base64')).toString('utf8');
+const theme = parse(vmSource, { ecmaVersion: 'latest', sourceType: 'module' });
+if (theme.body.length !== 1 || theme.body[0].type !== 'ExportDefaultDeclaration' ||
+    theme.body[0].declaration.type !== 'FunctionDeclaration') failures.push('Invalid theme entry point');
+walkAst(theme, node => {
+  if (node.type === 'ImportDeclaration' || node.type === 'ImportExpression') failures.push('Unexpected theme dependency');
+});
 report.failures = failures;
 componentReport.failures = failures;
 await fs.mkdir(path.join(root, 'output/build'), { recursive: true });
+await fs.writeFile(path.join(root, 'output/build/violentmonkey-theme.mjs'), vmSource);
 await fs.writeFile(path.join(root, 'output/build/audit.json'), JSON.stringify(report, null, 2) + '\n');
 await fs.writeFile(path.join(root, 'output/build/component-audit.json'), JSON.stringify(componentReport, null, 2) + '\n');
 if (failures.length) {

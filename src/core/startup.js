@@ -259,7 +259,7 @@ function scheduleStartupCoverRelease() {
 function installStartupRouteGuard() {
   if (startupState.startupRouteGuardObserver || !document.documentElement) return;
   startupState.startupRouteGuardObserver = new MutationObserver(() => {
-    if (startupState.startupCoverFallbackElapsed || navigationState.spaNavigation ||
+    if (startupState.startupCoverFallbackElapsed || navigationState.spaNavigation || navigationState.frame ||
         document.documentElement.dataset.hltvMd3SurfaceState === "error") return;
     markThemeUiRoots();
     // HLTV owns statistics filters. Its history update can arrive after the section

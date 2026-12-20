@@ -67,8 +67,19 @@ function buildMatchesSchedule(source) {
   const liveSection = buildMatchListSection(liveHeadline, liveRows, "md3m-live-section", matchDate);
   if (liveSection) schedule.append(liveSection);
   const forYou = source.querySelector(".matches-list-column .starred-matches-list .matches-event-wrapper") || source.querySelector(".matches-list-column .matches-events-list .matches-event-wrapper.for-you");
+  if (source.dataset.md3ParsedPins === "true") {
+    const pinned = new Map();
+    for (const row of source.querySelectorAll('.match-wrapper[data-pinned="true"]')) {
+      if (!pinned.has(row.dataset.matchId)) pinned.set(row.dataset.matchId, row);
+    }
+    const rows = sortMatchesForSchedule([...pinned.values()], source);
+    const section = buildMatchListSection("Pinned matches", rows, "md3m-recommended-section", matchDate);
+    if (section) schedule.append(section);
+  }
   if (forYou) {
-    const rows = sortMatchesForSchedule(Array.from(forYou.querySelectorAll(".match-wrapper")), source);
+    const recommended = Array.from(forYou.querySelectorAll(".match-wrapper")).filter(row =>
+      !source.dataset.md3ParsedPins || (row.dataset.pinned !== "true" && !row.dataset.md3Unpinned));
+    const rows = sortMatchesForSchedule(recommended, source);
     const eventName = sourceText(forYou, [".event-headline-wrapper .event-headline-text", ".event-headline-wrapper [data-event-headline]", ".match-event [data-event-headline]"]).replace(/\s*(?:LAN|ONLINE)$/i, "") || rows[0]?.querySelector(".match-event")?.getAttribute("data-event-headline") || "Recommended matches";
     const section = buildMatchListSection("Matches for you · " + eventName, rows, "md3m-recommended-section", matchDate);
     if (section) schedule.append(section);
