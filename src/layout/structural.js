@@ -1,6 +1,7 @@
 import css0 from "../styles/layout/structural/installStructuralStyles.css";
 import css1 from "../styles/layout/structural/installStructuralStyles-1.css";
 import loginLayout from "./login.css";
+import accountLayout from "./account.css";
 import appBarLayout from "./app-bar.css";
 import { installUserscriptStyle } from "../core/styles.js";
 import { installPageTypographyStyles } from "./typography.js";
@@ -106,6 +107,7 @@ function installStructuralStyles() {
     css0,
     css1,
     appBarLayout,
+    accountLayout,
     loginLayout
   ].join("\n");
   installUserscriptStyle(style);

@@ -1,4 +1,5 @@
 import { openLogin } from "./login.js";
+import { installAccountMenu } from "./account.js";
 import { createIcon } from "../foundation/svg.js";
 import { createNativeButton } from "../actions/native-button.js";
 import { createAppBar } from "../navigation/app-bar.js";
@@ -23,6 +24,7 @@ function installMd3Navigation() {
   brand.href = "/";
   const logoSource = document.querySelector("#navBarContainerFull .small-logo-img");
   const logo = createElement("img", "md3-brand-image");
+  logo.addEventListener("error", () => logo.remove(), { once: true });
   logo.src = logoSource?.getAttribute("src") || "/img/static/TopSmallLogo2x.png";
   logo.alt = "HLTV";
   logo.width = 38;
@@ -89,6 +91,12 @@ function installMd3Navigation() {
   settingsButton.addEventListener("click", () => openThemeSettings(settingsButton));
   actions.append(themeToggle, settingsButton);
   const searchForm = createSearch({ label: "Search HLTV", placeholder: "Search HLTV", className: "md3-search" });
+  const narrowSearch = window.matchMedia("(max-width:370px)");
+  const sizeSearch = () => {
+    searchForm.firstElementChild.placeholder = narrowSearch.matches ? "Search" : "Search HLTV";
+  };
+  sizeSearch();
+  pageListen(narrowSearch, "change", sizeSearch);
   actions.prepend(searchForm);
   bar.append(brand, nav, actions);
   document.body.prepend(bar);
@@ -126,7 +134,7 @@ function installMd3Navigation() {
   moreMenu.id = "hltv-md3-mobile-more-menu";
   moreMenu.setAttribute("aria-label", "More destinations");
   moreButton.setAttribute("aria-controls", moreMenu.id);
-  if (document.querySelector("#navBarContainerFull .navsignin")) {
+  installAccountMenu(actions, () => {
     const login = createNativeButton({ className: "md3-nav-login", ariaLabel: "Sign in" });
     login.title = "Sign in";
     login.setAttribute("aria-haspopup", "dialog");
@@ -136,8 +144,8 @@ function installMd3Navigation() {
       moreMenu.open = false;
       openLogin(login);
     });
-    actions.append(login);
-  }
+    return login;
+  });
   const extras = sourceGroups.filter(group => !primaryGroups.has(group));
   const desktopExtraMatches = [];
   const moreGroups = [

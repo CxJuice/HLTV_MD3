@@ -9,6 +9,7 @@ import { createElement } from "../components/foundation/element.js";
 import { buildGenericColumnContent } from "../components/hltv/generic/column-content.js";
 import { buildFantasyRules } from "../components/hltv/fantasy/rules.js";
 function queueGenericPageRefresh(route = normalizeRoutePath(location.pathname)) {
+  if (document.querySelector("#hltv-md3-generic-root.md3-account-page")) return;
   pageClearTimeout(genericState.genericPageRefreshTimer);
   genericState.genericPageRefreshTimer = pageTimeout(() => {
     genericState.genericPageRefreshTimer = 0;
@@ -44,6 +45,21 @@ function rebuildGenericContentPage() {
   const columns = document.querySelector(".colCon");
   const source = columns?.querySelector(":scope > .contentCol") || document.querySelector(".contentCol");
   if (!columns || !source || columns.querySelector("#hltv-md3-generic-root")) return;
+  // Keep HLTV's own fields, validation, and event listeners in place. Never
+  // serialize account data into the generic renderer or mirror password inputs.
+  const route = normalizeRoutePath(location.pathname);
+  const panel = route === "/profile/settings" ? ".user-profile-settings" :
+    /^\/profile\/\d+(?:\/|$)/.test(route) ? ".userprofile" :
+    route === "/groups" ? ".friend-groups" : null;
+  const account = panel && source.querySelector(":scope > " + panel);
+  if (account) {
+    account.id = "hltv-md3-generic-root";
+    account.classList.add("md3-account-page");
+    account.dataset.hltvMd3Route = route;
+    account.setAttribute("role", "main");
+    columns.classList.add("md3-account-mounted");
+    return;
+  }
   // HLTV includes hidden error templates above the live content on app pages.
   const heading = ["h1", ".forum-rules h2", ".standard-headline", ".headline"]
     .map((selector) => Array.from(source.querySelectorAll(selector)).find((node) =>

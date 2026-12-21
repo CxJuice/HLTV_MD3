@@ -24,6 +24,7 @@ import { installStructuralStyles } from "../layout/structural.js";
 import { installHomeMediaStyles } from "../layout/home-media.js";
 import { installMd3ComponentStyles } from "../components/styles/sitewide.js";
 import { installMd3Navigation } from "../components/app/navigation.js";
+import { accountProfile, accountSelector } from "../components/app/account.js";
 import { rebuildCurrentPage } from "./router.js";
 import { installBackToTop } from "../components/app/back-to-top.js";
 import { rebuildFooter } from "../components/app/footer.js";
@@ -79,7 +80,7 @@ function needsSiteRuntime(url) {
   const path = normalizeRoutePath(url.pathname);
   return isPlayerAwardsRoute(path) || isStatsTeamRoute(path) ||
     ["/players/explore", "/game/timeline", "/live", "/calendar"].includes(path) ||
-    /^\/(?:skins|major|fantasy)(?:\/|$)/.test(path);
+    /^\/(?:skins|major|fantasy|profile|groups|inbox)(?:\/|$)/.test(path);
 }
 function canNavigateSameDocument(url) {
   if (usesNativeLayout(url) || url.username || url.password) return false;
@@ -566,6 +567,8 @@ function loadDestinationDocument(transaction, destination) {
   }
 }
 function requiresDocumentLoad(body) {
+  // A session change requires fresh site listeners, including login and logout.
+  if (accountProfile(body) !== accountProfile(document)) return true;
   if (body.querySelector(".matches-v4 [data-match-pin-btn]") && (!VM_SPA || !supportsParsedPins(body))) return true;
   if (body.querySelector(".match-page #scoreboardElement, .match-page [data-live-demo-script], .match-page [data-scorebot-id], .matches-v4 .liveMatchesSection .match-wrapper, .matches-v4 .match-wrapper[live=true], .matches-v4 .expand-match-btn")) return true;
   const countdown = body.querySelector(".match-page [data-time-countdown]");
@@ -636,6 +639,10 @@ async function renderNavigationDestination(transaction, source, destination, opt
     else document.body.append(node);
   };
   retainNative("#overlay", true);
+  // Native message and notification handlers belong to the signed-in header.
+  // Never carry a previous account's controls across a session change.
+  const previous = accountProfile(content);
+  if (previous && previous === accountProfile(document)) retainNative(accountSelector);
   retainNative("#navBarContainerFull .navsignin");
   retainNative(".fixed-overlay-popup-content-con#loginpopup");
   retainNative(".fixed-overlay-popup-content-con#forgotpopup");
@@ -901,7 +908,7 @@ function installSameDocumentNavigation() {
   document.addEventListener("submit", (event) => {
     const form = event.target;
     // Native SSO forms may omit method and action. Their handlers own the redirect.
-    if (form.closest("#hltv-md3-theme-settings, #overlay, .login-dialog, .forgot-password-dialog")) return;
+    if (form.closest("#hltv-md3-theme-settings, #overlay, .login-dialog, .forgot-password-dialog, .md3-account-page, .md3-account-panel")) return;
     if (event.defaultPrevented || !(form instanceof HTMLFormElement) || form.method.toLowerCase() !== "get" || form.target && form.target !== "_self") return;
     const target = new URL(form.getAttribute("action") || navigationState.spaCommittedUrl, navigationState.spaCommittedUrl);
     if (!canNavigateSameDocument(target) || form.querySelector('input[type="password"]')) return;
