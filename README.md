@@ -50,6 +50,14 @@ npm run build:greasyfork
 
 构建生成的完整扩展位于 `material-extension/`。GitHub 发布页提供完整扩展 ZIP 和暴力猴单文件脚本。测试夹具、录屏及本地打包工具不随源码发布。
 
+### 发布与 Greasy Fork 同步
+
+更新版本号并将源码推送到 `main` 后，在已登录 GitHub CLI 的环境运行 `python build.py --release`。命令会检查源码和构建产物，将完整扩展 ZIP、暴力猴脚本和 Greasy Fork 同步脚本上传到草稿，然后发布 `v<版本号>`。只想本地打包时运行 `python build.py --package`。双击仍只执行普通构建与检查。
+
+仓库 Webhook 仅订阅 Release 事件。若在 GitHub 网页发布，请在**发布前**将 `output/release/HLTV-Material-3-GreasyFork.user.js` 以原文件名附到草稿。Greasy Fork 在发布时按文件名查找附件，事后补传不会重新触发发布事件。普通 push 不会同步。
+
+同步范围为[主脚本](https://greasyfork.org/zh-CN/scripts/611849-hltv-material-3)。如果组件库或样式库的哈希发生变化，构建会中止。先在 Greasy Fork 更新对应的库，再更新 `scripts/build-greasyfork.mjs` 中锁定的地址和哈希。
+
 ## 源码结构
 
 | 目录 | 责任 |

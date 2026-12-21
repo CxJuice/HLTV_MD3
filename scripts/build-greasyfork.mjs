@@ -117,4 +117,6 @@ if (Buffer.byteLength(script) > 2 ** 21 || script.split('\n').some(line => line.
 }
 const filename = 'HLTV-Material-3-GreasyFork-' + pkg.version + '.user.js';
 await writeFile(path.join(directory, filename), script);
+// Greasy Fork matches this exact asset name in the GitHub release event.
+await writeFile(path.join(directory, 'HLTV-Material-3-GreasyFork.user.js'), script);
 console.log(filename, Buffer.byteLength(script), 'bytes');
