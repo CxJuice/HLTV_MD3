@@ -1,29 +1,29 @@
 import { localMatchTime } from "./local-match-time.js";
-import { collectMatchData, isMatchDateInSelectedRange, matchDateFromSection } from "./model.js";
-function matchFilterOptionCount(matchRows, input) {
-  const filterId = input.id || "";
-  const eventId = input.getAttribute("data-filter-value") || filterId;
-  const seenMatchIds = /* @__PURE__ */ new Set();
-  let count = 0;
+import { isMatchDateInSelectedRange, matchDateFromSection } from "./model.js";
+import { pageState } from "../../../core/page-state.js";
+
+// Count the date range once per schedule rebuild, including rows hidden by
+// other filters. A match can occur in both the day and tournament lists.
+export function matchFilterCounts(matchRows) {
+  const seenMatchIds = new Set();
+  const counts = new Map([["star-selected", 0], ["ranked", 0], ["unranked", 0], ["Europe", 0], ["Asia", 0], ["Americas", 0]]);
+  const events = new Map();
+  const increment = (map, id) => map.set(id, (map.get(id) || 0) + 1);
   matchRows.forEach((row) => {
-    // Count available choices for the date range even if another filter hides them.
     const matchId = row.dataset.matchId || row;
     if (seenMatchIds.has(matchId)) return;
-    const date = localMatchTime(row)?.day || matchDateFromSection(row.closest(".matches-list-section,.matches-event-wrapper"));
-    if (!isMatchDateInSelectedRange(date)) return;
-    seenMatchIds.add(matchId);
-    if (filterId === "star-selected") {
-      if ((collectMatchData(row)?.stars || 0) > 0) count += 1;
-    } else if (filterId === "ranked" || filterId === "unranked") {
-      if (row.dataset.eventtype === filterId) count += 1;
-    } else if (["Europe", "Asia", "Americas"].includes(filterId)) {
-      if (row.dataset.region === filterId) count += 1;
-    } else if (row.dataset.eventId === eventId) {
-      count += 1;
+    if (pageState.selectedMatchDateRange.start) {
+      const date = localMatchTime(row)?.day || matchDateFromSection(row.closest(".matches-list-section,.matches-event-wrapper"));
+      if (!isMatchDateInSelectedRange(date)) return;
     }
+    seenMatchIds.add(matchId);
+    if (row.querySelector(".match-rating .fa-star:not(.faded)")) increment(counts, "star-selected");
+    if (["ranked", "unranked"].includes(row.dataset.eventtype)) increment(counts, row.dataset.eventtype);
+    if (["Europe", "Asia", "Americas"].includes(row.dataset.region)) increment(counts, row.dataset.region);
+    if (row.dataset.eventId) increment(events, row.dataset.eventId);
   });
-  return count;
+  return input => {
+    if (counts.has(input.id)) return counts.get(input.id);
+    return events.get(input.getAttribute("data-filter-value") || input.id) || 0;
+  };
 }
-export {
-  matchFilterOptionCount
-};

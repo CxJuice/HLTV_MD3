@@ -1,3 +1,4 @@
+import { bilingual, language, languagePreference, saveLanguage } from '../../core/language.js';
 import { createIcon } from '../foundation/svg.js';
 import { navigationState, pageHistory, cancelSameDocumentNavigation } from '../../core/navigation.js';
 import { createElement } from '../foundation/element.js';
@@ -40,17 +41,17 @@ function openThemeSettings(opener = document.activeElement) {
   installUserscriptStyle(style);
   const page = createElement('main', 'md3-theme-settings');
   page.id = 'hltv-md3-theme-settings';
-  page.lang = 'zh-CN';
+  page.lang = language();
   page.dataset.hltvMd3Ui = 'true';
   page.setAttribute('aria-labelledby', 'hltv-md3-theme-settings-title');
   const top = createElement('div', 'md3-settings-top');
-  const back = createNativeButton({ className: 'md3-settings-back', label: '返回 HLTV' });
+  const back = createNativeButton({ className: 'md3-settings-back', label: bilingual('Back to HLTV', '返回 HLTV') });
   back.prepend(createIcon('M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20v-2Z'));
   const version = document.documentElement.dataset.hltvMd3Version;
   top.append(back, createElement('span', 'md3-settings-version', 'HLTV Material 3' + (version ? '  ·  v' + version : '')));
   const form = createElement('form', 'md3-settings-form');
   form.noValidate = true;
-  const title = createElement('h1', 'md3-spa-route-focus', '插件设置');
+  const title = createElement('h1', 'md3-spa-route-focus', bilingual('Plugin settings', '插件设置'));
   title.id = 'hltv-md3-theme-settings-title';
   title.tabIndex = -1;
   form.append(title);
@@ -62,7 +63,7 @@ function openThemeSettings(opener = document.activeElement) {
     panel.append(heading);
     return panel;
   };
-  const appearance = section('md3-settings-appearance', '外观', 'M12 2a10 10 0 1 0 0 20h1a3 3 0 0 0 2.12-5.12 1 1 0 0 1 .71-1.71H18A4 4 0 0 0 22 11C22 5.9 17.52 2 12 2Zm0 2c4.4 0 8 3.13 8 7a2 2 0 0 1-2 2.17h-2.17a3 3 0 0 0-2.12 5.12A1 1 0 0 1 13 20h-1a8 8 0 1 1 0-16ZM7 10a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Zm3-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Z');
+  const appearance = section('md3-settings-appearance', bilingual('Appearance', '外观'), 'M12 2a10 10 0 1 0 0 20h1a3 3 0 0 0 2.12-5.12 1 1 0 0 1 .71-1.71H18A4 4 0 0 0 22 11C22 5.9 17.52 2 12 2Zm0 2c4.4 0 8 3.13 8 7a2 2 0 0 1-2 2.17h-2.17a3 3 0 0 0-2.12 5.12A1 1 0 0 1 13 20h-1a8 8 0 1 1 0-16ZM7 10a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Zm3-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Zm5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Z');
   form.append(appearance);
   const colors = currentThemeColors();
   const controls = [];
@@ -71,13 +72,13 @@ function openThemeSettings(opener = document.activeElement) {
     row.dataset.color = key;
     const picker = createElement('input');
     picker.type = 'color';
-    picker.setAttribute('aria-label', '选择' + label);
+    picker.setAttribute('aria-label', bilingual('Choose ', '选择') + label);
     const hex = createTextField({
       label: label + ' HEX', ariaLabel: label + ' HEX', required: !auto, className: 'md3-theme-hex'
     });
     hex.spellcheck = false;
     hex.autocomplete = 'off';
-    hex.placeholder = auto ? '自动' : (DEFAULT_COLORS[key] || DEFAULT_THEME_COLOR).toUpperCase();
+    hex.placeholder = auto ? bilingual('Auto', '自动') : (DEFAULT_COLORS[key] || DEFAULT_THEME_COLOR).toUpperCase();
     hex.value = value || '';
     hex.addEventListener('input', update);
     picker.addEventListener('input', () => { hex.value = picker.value; update(); });
@@ -85,18 +86,28 @@ function openThemeSettings(opener = document.activeElement) {
     row.append(picker, hex);
     return row;
   }
-  const primary = colorField('primary', '主题色', currentThemeColor());
-  const secondary = colorField('secondary', '辅助色', colors.secondary, true);
-  const tertiary = colorField('tertiary', '点缀色', colors.tertiary, true);
-  const light = colorField('lightBackground', '浅色背景', colors.lightBackground);
-  const dark = colorField('darkBackground', '深色背景', colors.darkBackground);
+  const primary = colorField('primary', bilingual('Theme color', '主题色'), currentThemeColor());
+  const secondary = colorField('secondary', bilingual('Secondary', '辅助色'), colors.secondary, true);
+  const tertiary = colorField('tertiary', bilingual('Accent', '点缀色'), colors.tertiary, true);
+  const light = colorField('lightBackground', bilingual('Light background', '浅色背景'), colors.lightBackground);
+  const dark = colorField('darkBackground', bilingual('Dark background', '深色背景'), colors.darkBackground);
   const [seedField] = controls;
-  const mode = createSelect({ label: '显示模式', ariaLabel: '显示模式', className: 'md3-theme-mode', value: currentTheme(), items: [
-    { value: 'system', label: '跟随系统' }, { value: 'light', label: '浅色' }, { value: 'dark', label: '深色' }
+  const mode = createSelect({ label: bilingual('Display mode', '显示模式'), ariaLabel: bilingual('Display mode', '显示模式'), className: 'md3-theme-mode', value: currentTheme(), items: [
+    { value: 'system', label: bilingual('System', '跟随系统') }, { value: 'light', label: bilingual('Light', '浅色') }, { value: 'dark', label: bilingual('Dark', '深色') }
   ] });
-  appearance.append(mode, createElement('h3', '', '主题配色'));
-  const presets = createElement('div', 'md3-theme-presets'); presets.setAttribute('aria-label', '预设主题色');
-  for (const [label, color] of [['蓝色', DEFAULT_THEME_COLOR], ['紫色', '#6750a4'], ['绿色', '#008b63'], ['橙色', '#b85b00'], ['玫红', '#bd3868'], ['青色', '#006f84']]) {
+  const localeLabel = bilingual('Language', '界面语言');
+  const locale = createSelect({
+    label: localeLabel, ariaLabel: localeLabel, className: 'md3-settings-language',
+    value: languagePreference(), items: [
+      { value: 'auto', label: bilingual('Browser language', '跟随浏览器') },
+      { value: 'zh-CN', label: '简体中文' }, { value: 'en', label: 'English' }
+    ]
+  });
+  const preferences = createElement('div', 'md3-theme-pair');
+  preferences.append(locale, mode);
+  appearance.append(preferences, createElement('h3', '', bilingual('Theme colors', '主题配色')));
+  const presets = createElement('div', 'md3-theme-presets'); presets.setAttribute('aria-label', bilingual('Color presets', '预设主题色'));
+  for (const [label, color] of [[bilingual('Blue', '蓝色'), DEFAULT_THEME_COLOR], [bilingual('Purple', '紫色'), '#6750a4'], [bilingual('Green', '绿色'), '#008b63'], [bilingual('Orange', '橙色'), '#b85b00'], [bilingual('Rose', '玫红'), '#bd3868'], [bilingual('Teal', '青色'), '#006f84']]) {
     const swatch = createNativeButton({ className: 'md3-theme-swatch', ariaLabel: label });
     swatch.title = label;
     swatch.append(createIcon('M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z'));
@@ -106,17 +117,17 @@ function openThemeSettings(opener = document.activeElement) {
   const accents = createElement('div', 'md3-theme-pair');
   accents.append(secondary, tertiary);
   const backgroundTitle = createElement('div', 'md3-theme-background-title');
-  const monochrome = createButton({ label: '恢复黑白背景', className: 'md3-theme-monochrome' });
-  backgroundTitle.append(createElement('h3', '', '背景色'), monochrome);
+  const monochrome = createButton({ label: bilingual('Use black and white', '恢复黑白背景'), className: 'md3-theme-monochrome' });
+  backgroundTitle.append(createElement('h3', '', bilingual('Backgrounds', '背景色')), monochrome);
   const backgrounds = createElement('div', 'md3-theme-pair');
   backgrounds.append(light, dark);
   appearance.append(presets, primary, accents,
-    createElement('p', 'md3-theme-note', '辅助色和点缀色留空时跟随主题色。文字对比度不足时会自动调整明暗。'),
+    createElement('p', 'md3-theme-note', bilingual('Leave secondary and accent colors blank to match the theme color. Brightness adjusts automatically for text contrast.', '辅助色和点缀色留空时跟随主题色。文字对比度不足时会自动调整明暗。')),
     backgroundTitle, backgrounds);
-  const preview = createElement('section', 'md3-theme-preview'); preview.setAttribute('aria-label', '配色预览');
-  preview.append(createElement('h3', '', '配色预览'));
+  const preview = createElement('section', 'md3-theme-preview'); preview.setAttribute('aria-label', bilingual('Color preview', '配色预览'));
+  preview.append(createElement('h3', '', bilingual('Color preview', '配色预览')));
   const samples = createElement('div', 'md3-theme-samples');
-  for (const [role, label] of [['primary', '主色'], ['secondary', '辅助色'], ['tertiary', '点缀色']]) {
+  for (const [role, label] of [['primary', bilingual('Primary', '主色')], ['secondary', bilingual('Secondary', '辅助色')], ['tertiary', bilingual('Accent', '点缀色')]]) {
     const sample = createElement('span', '', label);
     const value = createElement('small');
     value.dataset.role = role;
@@ -124,8 +135,8 @@ function openThemeSettings(opener = document.activeElement) {
     sample.style.backgroundColor = `var(--md-sys-color-${role})`; sample.style.color = `var(--md-sys-color-on-${role})`; samples.append(sample);
   }
   preview.append(samples); appearance.append(preview);
-  const modules = section('md3-settings-modules', '直播模块', 'M3 4h18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v12h18V6H3Zm7 2 6 4-6 4V8Z');
-  modules.append(createElement('p', 'md3-settings-hint', '选择在首页显示的直播内容。'));
+  const modules = section('md3-settings-modules', bilingual('Streams', '直播模块'), 'M3 4h18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v12h18V6H3Zm7 2 6 4-6 4V8Z');
+  modules.append(createElement('p', 'md3-settings-hint', bilingual('Choose which streams to show on the home page.', '选择在首页显示的直播内容。')));
   const visible = readStreamVisibility();
   const addModuleSwitch = (panel, label, description, selected) => {
     const row = createElement('label', 'md3-settings-row');
@@ -135,23 +146,23 @@ function openThemeSettings(opener = document.activeElement) {
     row.append(text, control); panel.append(row); return control;
   };
   const flags = readFlagSettings();
-  const hideFlags = addModuleSwitch(appearance, '隐藏国旗', '隐藏全站国旗和地区旗帜，包括国家队的国旗。', flags.hidden);
-  const teamLogos = addModuleSwitch(appearance, '使用队标替换国旗', '在赛程和赛果中使用俱乐部队标，不会替换国家队的国旗。', flags.logos);
-  const bettingSwitch = addModuleSwitch(appearance, '显示菠菜内容', '在全站显示菠菜标签、赔率、菠菜分析和相关论坛入口', readBettingVisibility());
-  const playerSwitch = addModuleSwitch(modules, 'Now playing', '显示选中直播的播放区域', visible.player);
-  const directorySwitch = addModuleSwitch(modules, 'Top streams', '显示直播列表和筛选选项', visible.directory);
-  const footer = section('md3-settings-footer', '页脚模块', 'M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v9h16V5H4Zm0 11v3h16v-3H4Z');
+  const hideFlags = addModuleSwitch(appearance, bilingual('Hide flags', '隐藏国旗'), bilingual('Hide country and region flags, including national team flags.', '隐藏全站国旗和地区旗帜，包括国家队的国旗。'), flags.hidden);
+  const teamLogos = addModuleSwitch(appearance, bilingual('Use team logos', '使用队标替换国旗'), bilingual('Use club logos in matches and results. Keep national team flags.', '在赛程和赛果中使用俱乐部队标，不会替换国家队的国旗。'), flags.logos);
+  const bettingSwitch = addModuleSwitch(appearance, bilingual('Show betting content', '显示菠菜内容'), bilingual('Show betting tabs, odds, analysis and related forum links.', '在全站显示菠菜标签、赔率、菠菜分析和相关论坛入口'), readBettingVisibility());
+  const playerSwitch = addModuleSwitch(modules, bilingual('Now playing', '正在播放'), bilingual('Show the selected stream player.', '显示选中直播的播放区域'), visible.player);
+  const directorySwitch = addModuleSwitch(modules, bilingual('Top streams', '热门直播'), bilingual('Show the stream list and filters.', '显示直播列表和筛选选项'), visible.directory);
+  const footer = section('md3-settings-footer', bilingual('Footer', '页脚模块'), 'M3 3h18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v9h16V5H4Zm0 11v3h16v-3H4Z');
   const footerVisible = readFooterVisibility();
-  const shopSwitch = addModuleSwitch(footer, 'HLTV 周边商品', '商品介绍和购买按钮', footerVisible.shop);
-  const appSwitch = addModuleSwitch(footer, 'HLTV App 下载', '应用介绍和应用商店链接', footerVisible.app);
-  const linksSwitch = addModuleSwitch(footer, '页脚导航与社交链接', '站点信息、政策、RSS 和社交平台入口', footerVisible.links);
+  const shopSwitch = addModuleSwitch(footer, bilingual('HLTV merchandise', 'HLTV 周边商品'), bilingual('Product information and shop links', '商品介绍和购买按钮'), footerVisible.shop);
+  const appSwitch = addModuleSwitch(footer, bilingual('HLTV app', 'HLTV App 下载'), bilingual('App information and download links', '应用介绍和应用商店链接'), footerVisible.app);
+  const linksSwitch = addModuleSwitch(footer, bilingual('Site and social links', '页脚导航与社交链接'), bilingual('Site information, policies, RSS and social media', '站点信息、政策、RSS 和社交平台入口'), footerVisible.links);
   const panels = createElement('div', 'md3-settings-panels');
   panels.append(modules, footer);
   form.append(panels);
   const actions = createElement('div', 'md3-theme-actions');
-  const reset = createButton({ className: 'md3-theme-reset', label: '恢复默认' });
-  const cancel = createButton({ className: 'md3-theme-cancel', label: '取消' });
-  const save = createButton({ className: 'md3-theme-save', label: '保存', variant: 'filled' });
+  const reset = createButton({ className: 'md3-theme-reset', label: bilingual('Reset to defaults', '恢复默认') });
+  const cancel = createButton({ className: 'md3-theme-cancel', label: bilingual('Cancel', '取消') });
+  const save = createButton({ className: 'md3-theme-save', label: bilingual('Save', '保存'), variant: 'filled' });
   actions.append(reset, cancel, save); form.append(actions);
   mode.value = currentTheme();
   function update() {
@@ -159,7 +170,7 @@ function openThemeSettings(opener = document.activeElement) {
     for (const { key, hex, auto, picker } of controls) {
       const value = normalizeThemeColor(hex.value);
       const error = !value && !(auto && !hex.value.trim());
-      const message = error ? '请输入 3 或 6 位 HEX' : '';
+      const message = error ? bilingual('Enter a 3- or 6-digit HEX color', '请输入 3 或 6 位 HEX') : '';
       hex.setAttribute('aria-invalid', String(error));
       hex.error = error;
       hex.errorText = message;
@@ -193,7 +204,7 @@ function openThemeSettings(opener = document.activeElement) {
     page.remove();
     delete document.documentElement.dataset.hltvMd3Settings;
     clearThemePreview();
-    if (document.title === '插件设置 · HLTV Material 3') document.title = origin.title;
+    if (document.title === settingsTitle) document.title = origin.title;
     if (scope.disposed) return;
     if (opener?.isConnected) opener.focus({ preventScroll: true });
     window.scrollTo({ left: origin.scroll[0], top: origin.scroll[1], behavior: 'instant' });
@@ -217,6 +228,7 @@ function openThemeSettings(opener = document.activeElement) {
     saveBettingVisibility(bettingSwitch.selected);
     saveStreamVisibility({ player: playerSwitch.selected, directory: directorySwitch.selected });
     saveFooterVisibility({ shop: shopSwitch.selected, app: appSwitch.selected, links: linksSwitch.selected });
+    saveLanguage(locale.value);
     leave();
   };
   mode.addEventListener('change', update);
@@ -231,6 +243,7 @@ function openThemeSettings(opener = document.activeElement) {
       hex.value = key === 'primary' ? DEFAULT_THEME_COLOR : DEFAULT_COLORS[key] || '';
     }
     mode.value = 'system';
+    locale.value = 'auto';
     for (const control of [hideFlags, teamLogos]) setSwitchSelected(control, false);
     for (const control of [bettingSwitch, playerSwitch, directorySwitch, shopSwitch, appSwitch, linksSwitch]) {
       setSwitchSelected(control, true);
@@ -242,7 +255,7 @@ function openThemeSettings(opener = document.activeElement) {
   save.addEventListener('click', saveSettings);
   form.addEventListener('submit', event => { event.preventDefault(); saveSettings(); });
   page.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !event.defaultPrevented && !mode.open) leave();
+    if (event.key === 'Escape' && !event.defaultPrevented && !mode.open && !locale.open) leave();
   });
   if (push) {
     pageHistory.pushState({ ...window.history.state, hltvMd3SettingsEntry: true, hltvMd3ReturnScroll: origin.scroll }, '', settingsHash);
@@ -251,7 +264,7 @@ function openThemeSettings(opener = document.activeElement) {
   }
   activeSettings = { page, finish };
   scope.cleanups.add(finish);
-  document.title = '插件设置 · HLTV Material 3';
+  const settingsTitle = document.title = bilingual('Plugin settings · HLTV Material 3', '插件设置 · HLTV Material 3');
   document.documentElement.dataset.hltvMd3Settings = 'true';
   document.body.append(page);
   update();

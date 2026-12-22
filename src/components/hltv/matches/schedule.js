@@ -1,7 +1,7 @@
 import { localMatchTime } from "./local-match-time.js";
 import { pageState } from "../../../core/page-state.js";
 import { createElement } from "../../foundation/element.js";
-import { matchFilterOptionCount } from "./match-filter-option-count.js";
+import { matchFilterCounts } from "./match-filter-option-count.js";
 import { matchDateFromSection, indexMatchPins } from "./model.js";
 import { buildMatchListSection } from "./match-list-section.js";
 import { sortMatchesForSchedule } from "./sort-matches-for-schedule.js";
@@ -40,11 +40,11 @@ function buildMatchesSchedule(source) {
   const filterCard = document.querySelector("#hltv-md3-matches-root .md3m-filter-card");
   if (filterCard) {
     syncMatchFilterCopies(filterCard, source);
-    const allRows = Array.from(source.querySelectorAll(".match-wrapper"));
+    const countFor = matchFilterCounts(source.querySelectorAll(".match-wrapper"));
     for (const control of filterCard.querySelectorAll(".md3m-checkbox")) {
       const input = source.querySelector("#" + CSS.escape(control.dataset.sourceFilterId));
       if (!input) continue;
-      const count = matchFilterOptionCount(allRows, input);
+      const count = countFor(input);
       control.setAttribute("aria-label", control.dataset.optionLabel + ", " + count + (count === 1 ? " match" : " matches"));
       control.closest("label").querySelector(".md3m-filter-option-count").textContent = String(count);
     }

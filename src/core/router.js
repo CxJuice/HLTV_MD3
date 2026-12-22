@@ -18,6 +18,7 @@ import { rebuildSkinsPage } from "../pages/skins.js";
 import { rebuildVrsInvitesPage } from "../pages/vrs-invites.js";
 import { rebuildWorldRankingDetailsPage, rebuildValveRankingDetailsPage, rebuildRankingTeams } from "../pages/ranking.js";
 import { rebuildTop20Page } from "../pages/top20.js";
+import { rebuildPredictions } from "../pages/predictions.js";
 import { rebuildProspectsPage } from "../pages/prospects.js";
 import { rebuildHallOfFameProfilePage } from "../pages/hall-of-fame-profile.js";
 import { rebuildHallOfFamePage } from "../pages/hall-of-fame.js";
@@ -99,6 +100,7 @@ function pageBuilders() {
     valveRankingDetails: rebuildValveRankingDetailsPage,
     ranking: rebuildRankingTeams,
     top20: rebuildTop20Page,
+    predictions: rebuildPredictions,
     prospects: rebuildProspectsPage,
     hallOfFameProfile: rebuildHallOfFameProfilePage,
     hallOfFame: rebuildHallOfFamePage,

@@ -1,0 +1,17 @@
+#hltv-md3-theme-settings .md3-settings-language {
+  min-width:0;
+  width:100%;
+  --md-outlined-select-text-field-container-shape:12px;
+}
+html[lang="zh-CN"] #popupsettings > .nav-popup-header a.right::after {content:"查看个人资料"}
+html[lang="zh-CN"] #hltv-md3-skins-root .md3s-catalog:empty::before {content:"未找到皮肤"}
+html[lang="zh-CN"] #hltv-md3-article-root .news-vote.award .news-vote-option-button::before {content:"选择"}
+html[lang="zh-CN"] #hltv-md3-article-root .news-vote.award .selected .news-vote-option-button::before {content:"已选择"}
+@media (max-width:760px) {
+  html[lang="zh-CN"] #hltv-md3-profile-root.is-player .md3p-player-team-period::before {content:"效力时间"}
+  html[lang="zh-CN"] #hltv-md3-profile-root.is-player .md3p-player-team-identity-cell::before {content:"战队"}
+  html[lang="zh-CN"] #hltv-md3-profile-root.is-player .md3p-player-team-trophy-cell::before {content:"奖杯"}
+}
+@container (max-width:375px) {
+  html[lang="zh-CN"] #hltv-md3-world-ranking-details-root .md3wd-event-table [data-column=lineup] .md3wd-cell-content::before {content:"阵容"}
+}

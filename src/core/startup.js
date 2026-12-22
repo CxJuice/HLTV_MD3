@@ -1,3 +1,4 @@
+import { bilingual } from "./language.js";
 import { showLoadFailure } from "./load-failure.js";
 import { location, navigationState } from "./navigation.js";
 import { applyThemeColors } from './theme.js';
@@ -99,7 +100,7 @@ function installStartupCover() {
     spinner.className = "hltv-md3-startup-spinner";
     spinner.setAttribute("aria-hidden", "true");
     const label = document.createElement("span");
-    label.textContent = "Loading HLTV…";
+    label.textContent = bilingual("Loading HLTV…", "正在加载 HLTV…");
     cover.append(spinner, label);
     root.appendChild(cover);
   }
@@ -184,16 +185,23 @@ function routeRootIsReadyForStartupCover() {
 }
 function startupViewportElements(root) {
   const viewportHeight = window.innerHeight;
-  return [
-    document.getElementById("hltv-md3-appbar"),
-    root,
-    ...root.children,
-    ...root.querySelectorAll('h1, h2, [class*="card"], table')
-  ].filter((element) => {
-    if (!element) return false;
+  const visible = [];
+  const collect = (element) => {
+    if (!element) return;
     const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 && rect.top < viewportHeight && rect.bottom > 0;
-  }).slice(0, 24);
+    if (rect.width > 0 && rect.height > 0 && rect.top < viewportHeight && rect.bottom > 0) visible.push({ element, rect });
+  };
+  collect(document.getElementById("hltv-md3-appbar"));
+  collect(root);
+  for (const child of root.children) {
+    if (visible.length === 24) return visible;
+    collect(child);
+  }
+  for (const child of root.querySelectorAll('h1, h2, [class*="card"], table')) {
+    if (visible.length === 24) break;
+    if (child.parentElement !== root) collect(child);
+  }
+  return visible;
 }
 function commitStartupPageRender() {
   markThemeUiRoots();
@@ -214,11 +222,21 @@ function commitStartupPageRender() {
 }
 function waitForStartupComponents(root, generation) {
   if (startupState.startupComponentWait) return;
-  const components = [document.getElementById("hltv-md3-appbar"), root].flatMap((region) => region ? Array.from(region.querySelectorAll("*")) : []).filter((element) => element.localName.startsWith("md-")).filter((element) => {
-    const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0;
-  });
-  const pending = components.map((element) => element.updateComplete).filter(Boolean);
+  const pending = [];
+  const height = window.innerHeight;
+  for (const region of [document.getElementById("hltv-md3-appbar"), root]) {
+    if (!region) continue;
+    for (const element of region.querySelectorAll('[data-md3-component]')) {
+      if (!element.localName.startsWith("md-")) continue;
+      // Measuring a control inside an offscreen card defeats content-visibility.
+      const card = element.closest(".md3m-match-card");
+      if (card && card.getBoundingClientRect().top >= height) continue;
+      const rect = element.getBoundingClientRect();
+      if (rect.width && rect.height && rect.top < height && rect.bottom > 0 && element.updateComplete) {
+        pending.push(element.updateComplete);
+      }
+    }
+  }
   if (document.fonts?.status === "loading") pending.push(document.fonts.ready);
   const wait = Promise.allSettled(pending);
   startupState.startupComponentWait = wait;
@@ -233,20 +251,21 @@ function scheduleStartupCoverRelease() {
   if (startupState.startupCoverFallbackElapsed || startupState.startupCoverReleaseFrame || !document.documentElement?.classList.contains("hltv-md3-startup-pending") || !routeRootIsReadyForStartupCover()) return;
   const generation = startupState.startupCoverGeneration;
   const root = document.getElementById("hltv-md3-theme-settings") || document.getElementById(pageBuilderRootId(normalizeRoutePath(location.pathname)));
-  if (startupState.startupComponentRoot !== root) {
-    waitForStartupComponents(root, generation);
-    return;
-  }
-  document.documentElement.dataset.hltvMd3StartupPhase = "painting";
+  if (startupState.startupComponentWait) return;
   startupState.startupCoverReleaseFrame = window.requestAnimationFrame(() => {
     startupState.startupCoverReleaseFrame = 0;
     if (generation !== startupState.startupCoverGeneration || !routeRootIsReadyForStartupCover()) return;
+    // Let the custom elements finish their initial microtasks before measuring.
+    if (startupState.startupComponentRoot !== root) {
+      waitForStartupComponents(root, generation);
+      return;
+    }
+    document.documentElement.dataset.hltvMd3StartupPhase = "painting";
     const elements = startupViewportElements(root);
-    const signature = elements.map((element) => {
-      const rect = element.getBoundingClientRect();
+    const signature = elements.map(({ rect }) => {
       return [rect.x, rect.y, rect.width, rect.height].map((value) => Math.round(value * 2)).join(",");
     }).join("|");
-    if (!elements.includes(root) || !getComputedStyle(document.documentElement).getPropertyValue("--md-sys-color-surface").trim()) {
+    if (!elements.some(item => item.element === root) || !getComputedStyle(document.documentElement).getPropertyValue("--md-sys-color-surface").trim()) {
       startupState.startupStablePaints = 0;
     } else {
       startupState.startupStablePaints = signature === startupState.startupPaintSignature ? startupState.startupStablePaints + 1 : 0;
@@ -264,7 +283,7 @@ function installStartupRouteGuard() {
     markThemeUiRoots();
     // HLTV owns statistics filters. Its history update can arrive after the section
     // swap, with no MD3 navigation and no new page root to release a second cover.
-    const stats = document.querySelector(".md3ts-mounted > .md3ts-root");
+    const stats = /^\/stats(?:\/|$)/.test(location.pathname) ? document.querySelector(".md3ts-mounted > .md3ts-root") : null;
     if (stats?.dataset.hltvMd3RenderKey && stats.dataset.hltvMd3Route === normalizeRoutePath(location.pathname) &&
         stats.dataset.hltvMd3RenderKey !== startupPageKey()) {
       navigationState.spaCommittedUrl = location.href;

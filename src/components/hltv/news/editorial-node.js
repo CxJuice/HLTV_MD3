@@ -1,5 +1,6 @@
 import { createElement } from "../../foundation/element.js";
 import { location } from "../../../core/navigation.js";
+import { PageMutationObserver } from "../../../core/resources.js";
 import { editorialAllowedTags } from "./state.js";
 import { dataAnchor } from "../../navigation/link.js";
 import { buildArticleMatchList } from "./match-list.js";
@@ -19,6 +20,31 @@ function watchResultImage(image) {
   image.addEventListener('error', update);
   image.addEventListener('load', update);
   if (image.complete) update();
+}
+
+function enhanceAwardVote(vote) {
+  const controls = vote.querySelectorAll('[data-news-vote-option-button], [data-news-vote-cast-button]');
+  const sync = () => {
+    for (const button of controls) {
+      const option = button.closest('[data-news-vote-option]');
+      const disabled = vote.classList.contains('disabled') || button.classList.contains('disabled');
+      button.tabIndex = disabled ? -1 : 0;
+      button.setAttribute('aria-disabled', String(disabled));
+      if (option) button.setAttribute('aria-pressed', String(option.classList.contains('selected')));
+    }
+  };
+  for (const button of controls) {
+    const label = button.closest('[data-news-vote-option]')?.dataset.newsVote;
+    button.setAttribute('role', 'button');
+    if (label) button.setAttribute('aria-label', label);
+    button.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      if (!event.repeat && button.getAttribute('aria-disabled') === 'false') button.click();
+    });
+  }
+  sync();
+  new PageMutationObserver(sync).observe(vote, { subtree: true, attributes: true, attributeFilter: ['class'] });
 }
 
 function renderEditorialNode(source) {
@@ -44,6 +70,7 @@ function renderEditorialNode(source) {
   if (source.matches('.news-vote[data-news-vote-id]')) {
     // The site's Select / Selected labels and disabled rules require .newsdsl.
     const wrapper = createElement('div', 'newsdsl md3a-vote');
+    if (source.classList.contains('award')) enhanceAwardVote(source);
     wrapper.append(source);
     return wrapper;
   }

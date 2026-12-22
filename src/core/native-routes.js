@@ -4,7 +4,7 @@ function normalizeRoutePath(path) {
 // Standalone layouts and interactive applications have no static article to rebuild.
 function usesNativeDocument(path) {
   const route = normalizeRoutePath(path);
-  return /^\/(?:app|awards|game\/(?:duel|high-low|grid|mystery)|top20\/predictions(?:\/\d{4})?)$/.test(route)
+  return /^\/(?:app|awards|game\/(?:duel|high-low|grid|mystery))$/.test(route)
     || /^\/(?:pickems|awardshow)(?:\/|$)/.test(route)
     || /^\/valve-ranking\/teams\/event\/\d+$/.test(route)
     || /^\/fantasy\/\d+(?:\/|$)/.test(route)

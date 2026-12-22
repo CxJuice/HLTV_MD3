@@ -24,6 +24,9 @@ function rebuildRankingTeams({ valveRanking = false } = {}) {
   if (!grid || !source || document.getElementById("hltv-md3-ranking-root")) return;
   const rowSources = Array.from(source.querySelectorAll(".ranked-team")).filter((row) => !row.closest(".hidden,[hidden]"));
   if (!rowSources.length) return;
+  // Hide the source list before the first lineup reads its computed team color.
+  installRankingStyles();
+  grid.classList.add("md3-ranking-mounted");
   const root = createElement("main", "md3-ranking-root");
   root.id = "hltv-md3-ranking-root";
   root.setAttribute("aria-label", "Counter-Strike team rankings");
@@ -106,9 +109,7 @@ function rebuildRankingTeams({ valveRanking = false } = {}) {
   if (filters) layout.prepend(filters);
   root.append(layout);
   mountMobileFilters(layout, filters, 'rankings');
-  grid.classList.add("md3-ranking-mounted");
   grid.append(root);
-  installRankingStyles();
   const target = list.querySelector('.md3r-team-card.is-target');
   if (target && !location.hash) {
     const center = () => {

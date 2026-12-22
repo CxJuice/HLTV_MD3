@@ -31,10 +31,11 @@ function rebuildFooter() {
     });
     if (links.childElementCount) root.append(links);
   }
-  const responsibility = footer.querySelector(".part-of-bc-footer, .widthControl:not(.footer-content):not(.footerlinks):not(.update-privacy-preferences)");
-  if (responsibility?.textContent.trim() || responsibility?.querySelector("img,a")) {
+  const extra = footer.querySelector(".part-of-bc-footer, .widthControl:not(.footer-content):not(.footerlinks):not(.update-privacy-preferences)");
+  const bettingNotice = extra?.querySelector(".footer-responsible-container, .gamcare-logo, .gambleaware-logo");
+  if (!bettingNotice && (extra?.textContent.trim() || extra?.querySelector("img,a"))) {
     const card = createElement("div", "md3f-responsibility");
-    const rendered = renderProfileDataNode(responsibility, { remaining: 80, images: 6 });
+    const rendered = renderProfileDataNode(extra, { remaining: 80, images: 6 });
     if (rendered) card.append(rendered);
     root.append(card);
   }
@@ -45,7 +46,7 @@ function rebuildFooter() {
     button.addEventListener("click", () => privacy.click());
     root.append(button);
   }
-  if (!root.childElementCount) return;
+  if (!root.childElementCount && !bettingNotice) return;
   applyFooterVisibility(root);
   installFooterStyles();
   footer.classList.add("md3f-mounted");

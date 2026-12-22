@@ -18,6 +18,7 @@ const isPlayerAwardsRoute = (path) => ["/players/mvp", "/players/evp"].includes(
 const isPlayerExplorerRoute = (path) => normalizeRoutePath(path) === "/players/explore";
 const isSkinsRoute = (path) => family("/skins")(normalizeRoutePath(path));
 const isTop20Route = (path) => /^\/players\/top20(?:\/\d{4})?$/.test(normalizeRoutePath(path));
+const isPredictionRoute = (path) => /^\/top20\/predictions(?:\/\d{4}(?:\/\d+)?)?$/.test(normalizeRoutePath(path));
 const isProspectsRoute = (path) => /^\/players\/prospects(?:\/\d{4}\/[a-z]+)?$/.test(normalizeRoutePath(path));
 const isHallOfFameRoute = (path) => normalizeRoutePath(path) === "/hall-of-fame";
 const isHallOfFameDetailRoute = (path) => /^\/hof\/\d+(?:\/|$)/.test(normalizeRoutePath(path));
@@ -69,6 +70,7 @@ const PAGE_ROUTES = Object.freeze([
   page("valve-ranking-details", "valve-ranking-details", isValveRankingDetailsRoute, "valveRankingDetails"),
   page("valve-ranking", "ranking", isValveRankingTeamsRoute, "ranking", Object.freeze({ valveRanking: true })),
   page("top20", "top20", isTop20Route, "top20"),
+  page("predictions", "predictions", isPredictionRoute, "predictions"),
   page("prospects", "prospects", isProspectsRoute, "prospects"),
   page("hall-of-fame-profile", "hof-profile", isHallOfFameDetailRoute, "hallOfFameProfile"),
   page("hall-of-fame", "hall-of-fame", isHallOfFameRoute, "hallOfFame"),
@@ -128,6 +130,7 @@ export {
   isStatsMatchRoute,
   isStatsTeamRoute,
   isTop20Route,
+  isPredictionRoute,
   isValveRankingDetailsRoute,
   isValveRankingTeamsRoute,
   isWorldRankingDetailsRoute,

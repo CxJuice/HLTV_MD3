@@ -1,3 +1,4 @@
+import { bilingual } from '../core/language.js';
 // First module in the userscript and also the independent document_start helper.
 // Do not import the theme, external resources or custom elements here.
 import { RENDER_GATE_STYLES } from "../core/render-gate.js";
@@ -20,6 +21,7 @@ function protect(root) {
   style.id = gateId;
   style.textContent = RENDER_GATE_STYLES;
   root.append(style);
+  root.dataset.hltvMd3Language = bilingual('en', 'zh-CN');
   if (!root.dataset.hltvMd3Theme) {
     root.dataset.hltvMd3Theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
@@ -76,15 +78,22 @@ function protect(root) {
   if (unfiltered || nativeLayout) {
     if (unfiltered && approved) return allowOriginal();
     root.dataset.hltvMd3Original = "pending";
-    const hint = unfiltered ? originalWarning : "此交互页面使用 HLTV 原站界面，可能包含广告或菠菜内容。";
-    showPanel("是否打开 HLTV 原始页面？", hint, [
-      [nativeLayout ? "返回首页" : "使用 Material 3", () => {
+    const hint = unfiltered ? originalWarning() : bilingual("This interactive page uses the original HLTV interface and may show ads or betting content.", "此交互页面使用 HLTV 原站界面，可能包含广告或菠菜内容。");
+    showPanel(bilingual("Open the original HLTV page?", "是否打开 HLTV 原始页面？"), hint, [
+      [nativeLayout ? bilingual("Back to home", "返回首页") : bilingual("Use Material 3", "使用 Material 3"), () => {
         url.searchParams.delete("hltv-md3-source");
         window.location.replace(nativeLayout ? "/" : url.href);
       }],
-      ["查看原始页面", event => { if (event.isTrusted) allowOriginal(); }]
+      [bilingual("View original page", "查看原始页面"), event => { if (event.isTrusted) allowOriginal(); }]
     ]);
     return;
+  }
+
+  // These listing pages rebuild their columns from markup. Skip laying out
+  // the hidden source while the parser and userscript loader are still busy.
+  if (/^\/(?:matches|results|ranking\/teams)?\/?$/.test(url.pathname) && document.readyState === 'loading') {
+    root.dataset.hltvMd3DeferColumns = 'true';
+    document.addEventListener('DOMContentLoaded', () => { delete root.dataset.hltvMd3DeferColumns; }, { once: true });
   }
 
   function recover() {
@@ -93,9 +102,9 @@ function protect(root) {
     root.dataset.hltvMd3SurfaceState = "error";
     root.dataset.hltvMd3StartupPhase = "error";
     root.classList.remove("hltv-md3-startup-pending");
-    showPanel("插件启动失败", "你可以重试，或确认后在本标签页查看原始内容。", [
-      ["重试", () => window.location.reload()],
-      ["查看原始页面", () => openOriginal(window.location.href)]
+    showPanel(bilingual("HLTV Material 3 could not start", "插件启动失败"), bilingual("Retry or confirm to view the original page in this tab.", "你可以重试，或确认后在本标签页查看原始内容。"), [
+      [bilingual("Retry", "重试"), () => window.location.reload()],
+      [bilingual("View original page", "查看原始页面"), () => openOriginal(window.location.href)]
     ]);
   }
 

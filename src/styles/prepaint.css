@@ -1,3 +1,6 @@
+html[data-hltv-md3-language="zh-CN"]:not([data-hltv-md3-native="true"]):not([data-hltv-md3-loader-mounted="true"]):not([data-hltv-md3-surface-state="ready"])::after {
+  content:"正在加载 HLTV…";
+}
 /* Only the loader and recovery controls live outside body. Keep head,
    styles and scripts in place so HLTV can still populate the source DOM. */
 html:not([data-hltv-md3-native="true"]) > :not(head, body, style, link, script, meta, [data-hltv-md3-ui="true"],
@@ -7,6 +10,9 @@ html:not([data-hltv-md3-native="true"]) > :not(head, body, style, link, script, 
 /* A named layer gives these important declarations precedence over unlayered
    site styles. Keep layout measurable and the loader outside the hidden body. */
 @layer hltv-md3-prepaint {
+  html[data-hltv-md3-defer-columns]:not([data-hltv-md3-native]):not([data-hltv-md3]) .colCon {
+    content-visibility: hidden !important;
+  }
   html:not([data-hltv-md3-native="true"]):not([data-hltv-md3-surface-state="ready"]) > body {
     opacity: 0 !important;
     pointer-events: none !important;

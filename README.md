@@ -2,6 +2,14 @@
 
 为 HLTV.org 提供 Material 3 界面的非官方浏览器扩展。支持浅色和深色主题、比赛与战绩筛选、新闻阅读、战队排名和选手数据对比。
 
+## 界面语言 / Language
+
+默认跟随浏览器的首选语言。中文环境使用简体中文，其他语言使用英文。在「插件设置 → 外观 → 界面语言」中可选择「跟随浏览器」「简体中文」或「English」。保存后立即生效，恢复默认设置会重新跟随浏览器。
+
+翻译在本地完成，覆盖导航、筛选、状态、常用数据标签及部分活动说明。新闻正文、用户评论、专有名称和未收录的文字保留原文。
+
+Go to **Plugin settings → Appearance → Language** to follow the browser or choose English or Simplified Chinese. Save to apply the change without reloading the page.
+
 ## 在 Edge 中使用暴力猴
 
 只安装 `HLTV-Material-3-VM-版本号.user.js`。暴力猴使用默认 `auto` 即可，直接打开普通 HLTV 链接。请停用旧的 Prepaint 脚本、其他同类脚本及扩展，以免重复运行。双脚本版的 VM 主脚本可以原位更新。若曾手动覆盖运行时机，请恢复脚本默认值 `document-start`。

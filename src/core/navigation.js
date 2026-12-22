@@ -5,7 +5,7 @@ import { createElement } from "../components/foundation/element.js";
 import { dataAnchor } from "../components/navigation/link.js";
 import { sourceText, sourceImage } from "../data/source.js";
 import { appendDataImage } from "../components/media/image.js";
-import { isPlayerAwardsRoute, isStatsTeamRoute, isEventOverviewRoute, pageBuilderRootId, normalizeRoutePath } from "./routes.js";
+import { isPlayerAwardsRoute, isPredictionRoute, isStatsTeamRoute, isEventOverviewRoute, pageBuilderRootId, normalizeRoutePath } from "./routes.js";
 
 import { pageState } from "./page-state.js";
 import { majorState } from "../components/hltv/major/state.js";
@@ -78,7 +78,7 @@ const pageHistory = {
 };
 function needsSiteRuntime(url) {
   const path = normalizeRoutePath(url.pathname);
-  return isPlayerAwardsRoute(path) || isStatsTeamRoute(path) ||
+  return isPlayerAwardsRoute(path) || isStatsTeamRoute(path) || isPredictionRoute(path) ||
     ["/players/explore", "/game/timeline", "/live", "/calendar"].includes(path) ||
     /^\/(?:skins|major|fantasy|profile|groups|inbox)(?:\/|$)/.test(path);
 }
@@ -372,9 +372,10 @@ function prepareNavigationSource(html, url) {
   }
   parsed.querySelectorAll('script, base, meta[http-equiv="refresh" i], object, embed').forEach((node) => node.remove());
   parsed.querySelectorAll("*").forEach((node) => {
-    Array.from(node.attributes).forEach(({ name, value }) => {
+    for (const name of node.getAttributeNames()) {
       if (/^on/i.test(name) || name === "srcdoc" || name === "autofocus") node.removeAttribute(name);
       else if (["href", "src", "action", "poster"].includes(name)) {
+        const value = node.getAttribute(name);
         try {
           const target = new URL(value, url);
           if (/^javascript:/i.test(target.protocol)) node.removeAttribute(name);
@@ -383,39 +384,55 @@ function prepareNavigationSource(html, url) {
             // URLs against the destination before committing its history entry.
             const local = name === "href" && target.origin === nativeLocation.origin &&
               !target.username && !target.password && !target.pathname.startsWith("//");
-            node.setAttribute(name, local ? target.pathname + target.search + target.hash : target.href);
+            const resolved = local ? target.pathname + target.search + target.hash : target.href;
+            if (value !== resolved) node.setAttribute(name, resolved);
           }
         } catch (_) {
           node.removeAttribute(name);
         }
       }
-    });
+    }
   });
+  // The native runtime formats its own timestamps. Do not rewrite a document
+  // that will be discarded in favour of a live frame.
+  if (requiresDocumentLoad(parsed.body) || needsSiteRuntime(url)) return null;
+  // The builders copy image URLs into their own cards. Avoid fetching the
+  // hidden source images as well, while respecting explicit loading priorities.
+  for (const image of parsed.body.querySelectorAll('img:not([loading]):not([fetchpriority="high" i])')) {
+    image.loading = "lazy";
+  }
   const sourceStyles = Array.from(parsed.head.querySelectorAll('style,link[rel="stylesheet"]'));
+  // Most timestamps only use numbers. Share named date formatters across this
+  // navigation, without retaining a stale time zone across later navigations.
+  const formatters = new Map();
+  const named = (token, date) => {
+    let formatter = formatters.get(token);
+    if (!formatter) {
+      const field = token[0] === "M" ? "month" : "weekday";
+      formatter = new Intl.DateTimeFormat("en-US", { [field]: token.length === 4 ? "long" : "short" });
+      formatters.set(token, formatter);
+    }
+    return formatter.format(date);
+  };
+  const two = (value) => String(value).padStart(2, "0");
   parsed.querySelectorAll("[data-unix][data-time-format]").forEach((node) => {
+    const format = node.getAttribute("data-time-format");
+    if (!/^(?:yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE|HH|H|mm|ss|[\s:.,/\-])+$/u.test(format)) return;
     const date = new Date(Number(node.getAttribute("data-unix")));
     if (!Number.isFinite(date.getTime())) return;
-    const format = node.getAttribute("data-time-format");
-    const two = (value) => String(value).padStart(2, "0");
     const tokens = {
       yyyy: String(date.getFullYear()),
       yy: String(date.getFullYear()).slice(-2),
-      MMMM: date.toLocaleString("en-US", { month: "long" }),
-      MMM: date.toLocaleString("en-US", { month: "short" }),
       MM: two(date.getMonth() + 1),
       M: String(date.getMonth() + 1),
       dd: two(date.getDate()),
       d: String(date.getDate()),
-      EEEE: date.toLocaleString("en-US", { weekday: "long" }),
-      EEE: date.toLocaleString("en-US", { weekday: "short" }),
       HH: two(date.getHours()),
       H: String(date.getHours()),
       mm: two(date.getMinutes()),
       ss: two(date.getSeconds())
     };
-    if (/^(?:yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE|HH|H|mm|ss|[\s:.,/\-])+$/u.test(format)) {
-      node.textContent = format.replace(/yyyy|EEEE|MMMM|MMM|EEE|yy|MM|dd|HH|mm|ss|M|d|H/g, (token) => tokens[token]);
-    }
+    node.textContent = format.replace(/yyyy|EEEE|MMMM|MMM|EEE|yy|MM|dd|HH|mm|ss|M|d|H/g, (token) => tokens[token] ?? named(token, date));
   });
   return { title, body: parsed.body, sourceStyles };
 }
@@ -569,6 +586,8 @@ function loadDestinationDocument(transaction, destination) {
 function requiresDocumentLoad(body) {
   // A session change requires fresh site listeners, including login and logout.
   if (accountProfile(body) !== accountProfile(document)) return true;
+  // Parsed articles have no HLTV listeners for selection and vote submission.
+  if (body.querySelector(".news-vote[data-news-vote-id]")) return true;
   if (body.querySelector(".matches-v4 [data-match-pin-btn]") && (!VM_SPA || !supportsParsedPins(body))) return true;
   if (body.querySelector(".match-page #scoreboardElement, .match-page [data-live-demo-script], .match-page [data-scorebot-id], .matches-v4 .liveMatchesSection .match-wrapper, .matches-v4 .match-wrapper[live=true], .matches-v4 .expand-match-btn")) return true;
   const countdown = body.querySelector(".match-page [data-time-countdown]");
@@ -625,7 +644,8 @@ async function renderNavigationDestination(transaction, source, destination, opt
   resetPageBuilderState();
   applyBodyAttributes(Array.from(source.body.attributes, (attribute) => [attribute.name, attribute.value]));
   document.body.dataset.hltvMd3SpaSource = "true";
-  document.body.append(...Array.from(source.body.childNodes, (node) => document.importNode(node, true)));
+  // Adopt the sanitized nodes once. Only the previous page needs a rollback copy.
+  document.body.append(...Array.from(source.body.childNodes));
   // HLTV caches the overlay at startup, then binds the trigger and form on first use.
   // Imported markup has no listeners. Retain the native nodes and their rollback slots.
   const retainNative = (selector, appendIfMissing = false) => {
@@ -646,7 +666,7 @@ async function renderNavigationDestination(transaction, source, destination, opt
   retainNative("#navBarContainerFull .navsignin");
   retainNative(".fixed-overlay-popup-content-con#loginpopup");
   retainNative(".fixed-overlay-popup-content-con#forgotpopup");
-  window.scrollTo(0, 0);
+  // Scroll only after commit, so we never force layout on the unstyled source.
   const styleKey = (node) => node.localName === "link" ? node.href : node.textContent;
   const existingStyles = new Map(Array.from(document.head.querySelectorAll('link[rel="stylesheet"],style'), (node) => [styleKey(node), node]));
   const styleLoads = [];
@@ -797,10 +817,10 @@ async function navigateSameDocument(value, options = {}) {
     const destination = new URL(response.url || url.href);
     destination.hash = url.hash;
     if (!canNavigateSameDocument(destination)) throw new Error("The destination redirected outside supported HLTV pages.");
-    const source = prepareNavigationSource(await response.text(), destination.href);
+    const source = prepareNavigationSource(await response.text(), destination);
     if (navigationState.spaNavigation !== transaction || transaction.controller.signal.aborted) return false;
     window.clearTimeout(timeout);
-    if (requiresDocumentLoad(source.body) || needsSiteRuntime(destination)) {
+    if (!source) {
       if (VM_SPA) return await renderRuntimeRoute(transaction, destination);
       loadDestinationDocument(transaction, destination.href);
       return true;

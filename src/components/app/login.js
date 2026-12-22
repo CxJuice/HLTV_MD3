@@ -1,3 +1,4 @@
+import { bilingual } from '../../core/language.js';
 import { createNativeButton } from "../actions/native-button.js";
 import { createElement } from "../foundation/element.js";
 import { openOriginal } from "../../core/original-view.js";
@@ -82,19 +83,19 @@ export function openLogin(button) {
     button.removeAttribute("aria-busy");
     failure = createElement("dialog", "md3-login-error");
     failure.dataset.hltvMd3Ui = "true";
-    failure.setAttribute("aria-label", "登录窗口未打开");
+    failure.setAttribute("aria-label", bilingual("Sign-in window unavailable", "登录窗口未打开"));
     const actions = createElement("div");
     actions.append(
-      createNativeButton({ label: "取消", onClick: finish }),
-      createNativeButton({ label: "在原站登录", onClick: () => {
+      createNativeButton({ label: bilingual("Cancel", "取消"), onClick: finish }),
+      createNativeButton({ label: bilingual("Sign in on HLTV", "在原站登录"), onClick: () => {
         const url = new URL(window.location.href);
         url.hash = "md3-open-login";
         openOriginal(url, finish);
       } }),
-      createNativeButton({ label: "刷新并重试", onClick: reloadForLogin })
+      createNativeButton({ label: bilingual("Reload and retry", "刷新并重试"), onClick: reloadForLogin })
     );
-    failure.append(createElement("h2", "", "登录窗口未打开"),
-      createElement("p", "", "HLTV 登录组件没有响应。请检查网络或内容拦截设置后重试。"), actions);
+    failure.append(createElement("h2", "", bilingual("Sign-in window unavailable", "登录窗口未打开")),
+      createElement("p", "", bilingual("HLTV sign-in is not responding. Check your connection and content blocker settings, then try again.", "HLTV 登录组件没有响应。请检查网络或内容拦截设置后重试。")), actions);
     failure.addEventListener("cancel", finish);
     document.body.append(failure);
     failure.showModal();

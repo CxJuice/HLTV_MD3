@@ -35,9 +35,9 @@ function currentTheme() {
   return saved === "light" || saved === "dark" ? saved : "system";
 }
 function isDark() {
-  const theme = currentTheme();
   const appliedTheme = document.documentElement.getAttribute("data-hltv-md3-theme");
   if (appliedTheme === "dark" || appliedTheme === "light") return appliedTheme === "dark";
+  const theme = currentTheme();
   return theme === "dark" || theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 function applyThemeColors() {
@@ -59,10 +59,10 @@ function applyTheme() {
   });
   resetSiteBackground();
   document.querySelectorAll("#hltv-md3-theme-toggle, #hltv-md3-theme-toggle-mobile, .md3-theme-toggle").forEach((button) => {
-    const dark = isDark();
+    const dark = effectiveTheme === "dark";
     button.setAttribute("aria-pressed", String(dark));
-    button.setAttribute("aria-label", dark ? "切换到浅色主题" : "切换到深色主题");
-    button.title = dark ? "切换到浅色主题" : "切换到深色主题";
+    button.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    button.title = dark ? "Switch to light theme" : "Switch to dark theme";
     button.replaceChildren(createMaterialSymbol(dark ? "light_mode" : "dark_mode"));
   });
 }
@@ -93,7 +93,6 @@ function installThemeButton() {
     if (!element || document.getElementById(id)) return;
     element.append(createThemeToggle(id));
   });
-  applyTheme();
 }
 export {
   STORAGE_KEY,

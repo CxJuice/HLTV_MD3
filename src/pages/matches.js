@@ -57,20 +57,21 @@ function rebuildMatchesPage() {
     const sidebarBounds = sidebar.getBoundingClientRect();
     const mainBounds = main.getBoundingClientRect();
     const sideBySide = sidebarBounds.width > 0 && Math.abs(sidebarBounds.top - mainBounds.top) <= 2;
+    const height = calendarCard && sideBySide ? Math.ceil(calendarCard.getBoundingClientRect().height) : 0;
     sidebar.classList.toggle("md3m-side-by-side", sideBySide);
     if (!calendarCard || !sideBySide) {
       main.style.removeProperty("--md3m-calendar-min-height");
       return;
     }
-    main.style.setProperty("--md3m-calendar-min-height", Math.ceil(calendarCard.getBoundingClientRect().height) + "px");
+    main.style.setProperty("--md3m-calendar-min-height", height + "px");
   };
-  syncMainHeightToCalendar();
   if (typeof ResizeObserver === "function") {
     root.md3mCalendarHeightObserver = new PageResizeObserver(syncMainHeightToCalendar);
     if (calendarCard) root.md3mCalendarHeightObserver.observe(calendarCard);
     root.md3mCalendarHeightObserver.observe(main);
     root.md3mCalendarHeightObserver.observe(layout);
   } else {
+    syncMainHeightToCalendar();
     pageListen(window, "resize", syncMainHeightToCalendar, { passive: true });
   }
   const queueRefresh = () => pageFrame(() => {

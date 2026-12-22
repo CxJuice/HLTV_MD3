@@ -1,3 +1,4 @@
+import { bilingual } from './language.js';
 import { installLogin, syncLoginOverlay } from "../components/app/login.js";
 import { SCRIPT_VERSION } from "./config.js";
 import { STYLE_ID, styles, installThemeButton, applyTheme, currentTheme, toggleTheme } from "./theme.js";
@@ -20,6 +21,8 @@ import { queuePlayerAwardsRefresh } from "../pages/player-awards.js";
 import { rebuildFantasyPage } from "../pages/fantasy.js";
 import { rebuildStreamsSection } from "../pages/streams.js";
 import { openThemeSettings } from '../components/app/theme-settings.js';
+import { installLocalization } from './localization.js';
+import localizationStyles from '../styles/localization.css';
 function install() {
   if (!document.documentElement) return;
   document.documentElement.setAttribute("data-hltv-md3", "");
@@ -27,7 +30,7 @@ function install() {
   if (!document.getElementById(STYLE_ID)) {
     const style = document.createElement("style");
     style.id = STYLE_ID;
-    style.textContent = styles;
+    style.textContent = styles + '\n' + localizationStyles;
     installUserscriptStyle(style);
   }
   decorateColumns();
@@ -45,6 +48,7 @@ function install() {
   applyTheme();
   rebuildFooter();
   installDisclosurePersistence();
+  installLocalization();
   const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
   const syncSystemTheme = () => {
     if (currentTheme() === "system") applyTheme();
@@ -58,8 +62,8 @@ function install() {
         if (frame) frame.contentDocument?.querySelector(selector)?.click();
         else fallback();
       };
-      GM_registerMenuCommand("切换 HLTV 深色 / 浅色主题", activeCommand("#hltv-md3-theme-toggle", toggleTheme));
-      GM_registerMenuCommand('HLTV 插件设置', activeCommand(".md3-plugin-settings", openThemeSettings));
+      GM_registerMenuCommand(bilingual("Toggle HLTV light / dark theme", "切换 HLTV 深色 / 浅色主题"), activeCommand("#hltv-md3-theme-toggle", toggleTheme));
+      GM_registerMenuCommand(bilingual('HLTV plugin settings', 'HLTV 插件设置'), activeCommand(".md3-plugin-settings", openThemeSettings));
     } catch (_) {
     }
   }
@@ -194,6 +198,7 @@ function install() {
       if (navigationPending) {
         decorateNavigation();
         installThemeButton();
+        applyTheme();
         navigationPending = false;
       }
       if (eventNavigationPending) {

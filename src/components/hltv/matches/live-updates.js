@@ -2,12 +2,30 @@ import { PageMutationObserver, pageFrame } from "../../../core/resources.js";
 import { matchDataCache, pageState } from "../../../core/page-state.js";
 import { buildMatchesSchedule } from "./schedule.js";
 import { buildMatchCard } from "./match-card.js";
+import { collectMatchData } from "./model.js";
+
+// Keep the existing controls, images and focus when only the score changes.
+// Fall back to the card builder when a score appears or disappears.
+function refreshScores(cards, match) {
+  const { teams } = collectMatchData(match);
+  for (const card of cards) {
+    const rows = card.querySelectorAll(".md3m-team-row");
+    if (rows.length !== teams.length) return false;
+    for (const [index, team] of teams.entries()) {
+      const score = rows[index].querySelector(".md3m-team-score");
+      if (Boolean(score) !== Boolean(team.score)) return false;
+      if (score && score.textContent !== team.score) score.textContent = team.score;
+    }
+  }
+  return true;
+}
+
 function installMatchesLiveUpdates(source) {
   if (!source || source.dataset.hltvMd3LiveObserver === "true") return;
   source.dataset.hltvMd3LiveObserver = "true";
   let pending = false;
   let fullScheduleRefreshPending = false;
-  const changedMatches = /* @__PURE__ */ new Set();
+  const changedMatches = new Map();
   const observer = new PageMutationObserver((records) => {
     let structureChanged = false;
     let selectedFilterState = null;
@@ -32,7 +50,8 @@ function installMatchesLiveUpdates(source) {
               node instanceof Element && (node.matches("[data-match-pin-btn]") || node.querySelector("[data-match-pin-btn]"))))) structureChanged = true;
         if (record.type === "attributes" && record.attributeName === "class" && target !== match && !target.matches(".match-event,.match-info,.match-meta,.match-time,.match-stage,.match-rating,.fa-star,.match-team,.match-teamname,.match-team-logo,.match-event-logo,img,.match-btn-wrapper,.match-btn,.fa-thumb-tack-filled,[data-match-pin-btn],.expand-match-btn,.match-analytics-btn")) return;
         matchDataCache.delete(match);
-        changedMatches.add(match);
+        const scoreOnly = record.type !== "attributes" && Boolean(target.closest(".match-team-livescore .match-team-score"));
+        changedMatches.set(match, scoreOnly && changedMatches.get(match) !== false);
         if (record.type === "attributes" && ["data-pinned", "data-eventtype", "data-region", "data-event-id"].includes(record.attributeName)) {
           const state = filterState();
           const ids = state.ids;
@@ -44,7 +63,7 @@ function installMatchesLiveUpdates(source) {
       } else if (record.type === "childList" && [...record.addedNodes, ...record.removedNodes].some((node) => node instanceof Element && (node.matches(".match-wrapper,.matches-list-section") || node.querySelector(".match-wrapper")))) structureChanged = true;
     });
     fullScheduleRefreshPending ||= structureChanged || activeFilterChanged;
-    if (pending) return;
+    if (pending || (!fullScheduleRefreshPending && !changedMatches.size)) return;
     pending = true;
     pageFrame(() => {
       pending = false;
@@ -55,9 +74,10 @@ function installMatchesLiveUpdates(source) {
         changedMatches.clear();
         return;
       }
-      changedMatches.forEach((match) => {
+      changedMatches.forEach((scoreOnly, match) => {
         const visibleCards = (pageState.matchCardsBySource.get(match) || []).filter((card) => card.isConnected);
         if (!visibleCards.length) return;
+        if (scoreOnly && refreshScores(visibleCards, match)) return;
         const replacements = [];
         visibleCards.forEach((card) => {
           const fresh = buildMatchCard(match);

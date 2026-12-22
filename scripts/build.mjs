@@ -97,7 +97,7 @@ ${prepaint}
             if (setting(key) && typeof value === "string") GM_setValue(key, value);
           } : undefined,
           window === window.top && typeof GM_registerMenuCommand === "function" ? (name, action) => {
-            if (name === "切换 HLTV 深色 / 浅色主题" || name === "HLTV 插件设置") GM_registerMenuCommand(name, action);
+            if (["切换 HLTV 深色 / 浅色主题", "HLTV 插件设置", "Toggle HLTV light / dark theme", "HLTV plugin settings"].includes(name)) GM_registerMenuCommand(name, action);
           } : undefined
         );
       } finally {
