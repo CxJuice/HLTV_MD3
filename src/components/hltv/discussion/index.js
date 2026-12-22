@@ -62,6 +62,9 @@ function buildDiscussion(source, { id = 'hltv-md3-discussion', title = 'Discussi
     for (const record of records) {
       const target = record.target instanceof Element ? record.target : record.target.parentElement;
       if (!target || record.attributeName === 'style' && !target.matches('.forum,.threading')) continue;
+      // Translating a generated reply count is not a change to the thread.
+      // Rebuilding it would write the English label back on every frame.
+      if (target.closest('.md3-discussion-thread-toggle')) continue;
       const post = target.closest('.post[id]');
       if (post) changedPosts.add(post);
       changed = true;
@@ -103,7 +106,10 @@ function buildDiscussion(source, { id = 'hltv-md3-discussion', title = 'Discussi
           if (toggle.getAttribute('aria-expanded') !== String(expanded)) toggle.setAttribute('aria-expanded', String(expanded));
           if (toggle.getAttribute('aria-controls') !== controls) toggle.setAttribute('aria-controls', controls);
           const label = (expanded ? 'Hide ' : 'Show ') + replies.length + (replies.length === 1 ? ' reply' : ' replies');
-          if (toggle.textContent !== label) toggle.textContent = label;
+          if (toggle.dataset.replyLabel !== label) {
+            toggle.dataset.replyLabel = label;
+            toggle.textContent = label;
+          }
         } else toggle?.remove();
       });
       const visible = post => post?.matches('.md3-discussion-post:not([hidden],.hidden,[data-md3-discussion-pending],[data-md3-discussion-fold-hidden])');

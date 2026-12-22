@@ -14,6 +14,13 @@ function buildMatchMeetings(source, badges) {
   section.append(createElement("h2", "md3md-card-title", "Head to head"));
   const summary = createElement("div", "md3md-h2h-summary");
   const figures = Array.from(native.querySelectorAll(".flexbox-column"));
+  const listing = source.querySelector(".head-to-head-listing:not(.show-all)");
+  if (!listing?.querySelector("tr") && figures.length === 3 && figures.every(item => sourceText(item, [".bold"]) === "0")) {
+    summary.classList.add("md3md-h2h-empty");
+    summary.append(createElement("span", "", "No previous meetings"));
+    section.append(summary);
+    return section;
+  }
   [".team1", null, ".team2"].forEach((selector, i) => {
     const item = createElement("div", "md3md-h2h-item");
     if (selector) item.append(matchIdentity(native.querySelector(selector), "a", "md3md-text-link"));
@@ -21,7 +28,6 @@ function buildMatchMeetings(source, badges) {
     summary.append(item);
   });
   section.append(summary);
-  const listing = source.querySelector(".head-to-head-listing:not(.show-all)");
   if (listing?.querySelector("tr")) {
     const scroll = createElement("div", "md3md-table-scroll");
     scroll.tabIndex = 0;

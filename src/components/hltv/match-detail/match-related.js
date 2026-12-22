@@ -14,7 +14,7 @@ function buildMatchRelated(columns, badges) {
   section.id = "hltv-md3-match-related";
   const header = createElement("header", "md3md-card-header");
   header.append(createElement("h2", "md3md-card-title", "Other matches"), dataAnchor("/matches", "md3md-text-link", "Full schedule"));
-  section.append(header, createElement("p", "md3md-muted", "Live scores show rounds, with maps won in parentheses."));
+  section.append(header);
   const groups = /* @__PURE__ */ new Map();
   for (const [state, label] of [["live", "Live now"], ["upcoming", "Upcoming"], ["finished", "Finished"]]) {
     const group = createElement("section", "md3md-related-group");
@@ -25,7 +25,9 @@ function buildMatchRelated(columns, badges) {
     heading.append(count);
     group.setAttribute("aria-labelledby", heading.id);
     const list = createElement("div", "md3md-related-list");
-    group.append(heading, list);
+    group.append(heading);
+    if (state === "live") group.append(createElement("p", "md3md-muted", "Live scores show rounds, with maps won in parentheses."));
+    group.append(list);
     groups.set(state, { group, list, count });
     section.append(group);
   }

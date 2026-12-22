@@ -60,11 +60,14 @@ const resources = {
       const key = path.relative(root, file).split(path.sep).join('/');
       // Bundle new layouts as text until the next shared stylesheet release.
       if (key === 'src/layout/login.css' ||
+          key === 'src/layout/login-challenge.css' ||
           key === 'src/styles/localization.css' ||
           key === 'src/layout/account.css' ||
           key === 'src/components/hltv/top20/styles/predictions.css' ||
           key === 'src/components/hltv/match-detail/styles/comparison-picker.css' ||
           key === 'src/components/hltv/match-detail/styles/map-comparison.css' ||
+          key === 'src/components/hltv/match-detail/styles/match-layout.css' ||
+          key === 'src/components/hltv/match-detail/styles/match-sections.css' ||
           key === 'src/components/hltv/matches/styles/schedule.css' ||
           key === 'src/components/hltv/match-detail/styles/live-panel-layout.css' ||
           key === 'src/components/hltv/news/styles/match-result.css' ||

@@ -1,14 +1,14 @@
-import { pageTimeout, PageMutationObserver } from "../core/resources.js";
+import { PageMutationObserver } from "../core/resources.js";
 import { buildMatchMaps } from '../components/hltv/match-detail/match-maps.js';
 import { normalizeRoutePath } from "../core/routes.js";
-import { location, navigateSameDocument, navigationState } from "../core/navigation.js";
+import { location } from "../core/navigation.js";
 import { installMatchDetailStyles, installMatchTimelineStyles } from "../components/hltv/match-detail/styles.js";
 import { installResultComponentStyles } from "../components/styles/result.js";
 import { installResultDataDesignStyles } from "../components/hltv/stats-match/styles.js";
 import { createElement } from "../components/foundation/element.js";
-import { sourceText, sourceImage } from "../data/source.js";
+import { sourceText } from "../data/source.js";
 import { dataAnchor } from "../components/navigation/link.js";
-import { appendDataImage } from "../components/media/image.js";
+import { buildMatchHero } from "../components/hltv/match-detail/match-hero.js";
 import { nodeText } from "../components/foundation/text.js";
 import { buildMatchEventContext } from "../components/hltv/match-detail/match-event-context.js";
 import { buildMatchScoreboard } from "../components/hltv/match-detail/match-scoreboard.js";
@@ -40,76 +40,7 @@ function rebuildMatchDetail() {
   root.id = "hltv-md3-match-detail-root";
   const layout = createElement("div", "md3md-layout");
   const main = createElement("div", "md3md-main");
-  const hero = createElement("header", "md3md-hero");
-  const nativeTeams = [".team1-gradient", ".team2-gradient"].map((selector) => teamsBox.querySelector(selector));
-  const complete = /match over|finished/i.test(sourceText(teamsBox, [".countdown"]));
-  const teamCards = nativeTeams.map((sourceTeam) => {
-    if (!sourceTeam) return null;
-    const sourceLink = sourceTeam.querySelector('a[href*="/team/"]');
-    const card = sourceLink ? dataAnchor(sourceLink.getAttribute("href"), "md3md-team") : createElement("div", "md3md-team");
-    const logo = sourceImage(sourceTeam, ".logo", 96);
-    if (logo) appendDataImage(card, logo, "md3md-team-logo", "");
-    card.append(createElement("strong", "md3md-team-name", sourceText(sourceTeam, [".teamName"]) || nodeText(sourceLink) || "Team"));
-    const country = sourceImage(sourceTeam.parentElement, ":scope > img", 24);
-    if (country) {
-      const region = createElement("span", "md3md-team-region", country.alt);
-      appendDataImage(region, country, "md3md-flag", "");
-      card.append(region);
-    }
-    if (complete && sourceTeam.querySelector(".won")) card.append(createElement("span", "md3md-winner-badge", "Winner"));
-    return card;
-  });
-  const title = createElement("h1", "md3md-match-title", nativeTeams.map((team) => sourceText(team, [".teamName"])).filter(Boolean).join(" vs. "));
-  const summary = createElement("div", "md3md-summary");
-  const eventLink = teamsBox.querySelector('.timeAndEvent a[href*="/events/"]');
-  if (eventLink) summary.append(dataAnchor(eventLink.getAttribute("href"), "md3md-event-link", nodeText(eventLink)));
-  summary.append(title, createElement("p", "md3md-date", [sourceText(teamsBox, [".timeAndEvent .date", ".date"]), sourceText(teamsBox, [".timeAndEvent .time", ".time"])].filter(Boolean).join(" · ")));
-  const scoreline = createElement("div", "md3md-scoreline");
-  const score = createElement("div", "md3md-series-result");
-  const status = sourceText(teamsBox, [".countdown"]);
-  const countdown = teamsBox.querySelector(".countdown");
-  const start = Number(countdown?.dataset.unix || teamsBox.querySelector(".time[data-unix]")?.dataset.unix);
-  if (status || start) {
-    const badge = createElement("span", "md3md-status", complete ? "Final result" : status);
-    score.append(badge);
-    if (!complete && countdown) {
-      // Parsed match pages have no HLTV clock or live-session bootstrap.
-      // Recheck once at kickoff, in this history entry, only while still on it.
-      const upcomingUrl = document.body.dataset.hltvMd3SpaSource === "true" &&
-        countdown.hasAttribute("data-time-countdown") && start ? location.href : "";
-      const tick = () => {
-        const current = nodeText(countdown);
-        const seconds = Math.ceil((start - Date.now()) / 1000);
-        if (seconds > 0 && countdown.hasAttribute("data-time-countdown") && !/live|postponed|cancel|delay|over/i.test(current)) {
-          badge.textContent = Math.floor(seconds/3600) + "h : " + Math.floor(seconds/60)%60 + "m : " + seconds%60 + "s";
-          pageTimeout(tick, 1000);
-        } else {
-          badge.textContent = seconds <= 0 && /\d+h\s*:/.test(current) ? "Awaiting start" : current;
-          if (upcomingUrl && seconds <= 0 && !/live|postponed|cancel|delay|over/i.test(current)) {
-            if (navigationState.spaNavigation) {
-              pageTimeout(tick, 1000);
-            } else if (root.isConnected && location.href.split("#")[0] === upcomingUrl.split("#")[0]) {
-              void navigateSameDocument(location.href, { history: "replace", scroll: [window.scrollX, window.scrollY] });
-            }
-          }
-        }
-      };
-      tick();
-      new PageMutationObserver(() => {
-        if (!start || Date.now() >= start || /live|postponed|cancel|delay|over/i.test(nodeText(countdown))) badge.textContent = nodeText(countdown);
-      }).observe(countdown, {subtree:true,childList:true,characterData:true});
-    }
-  }
-  const total = createElement("div", "md3md-series-score");
-  nativeTeams.forEach((team, index) => {
-    if (index) total.append(createElement("span", "md3md-score-separator", ":"));
-    total.append(createElement("strong", complete && team?.querySelector(".won") ? "md3md-positive" : "", sourceText(team, [".won", ".lost", ".draw"]) || "—"));
-  });
-  score.append(total);
-  if (teamCards[0]) scoreline.append(teamCards[0]);
-  scoreline.append(score);
-  if (teamCards[1]) scoreline.append(teamCards[1]);
-  hero.append(summary, scoreline);
+  const { hero, complete, setMaps } = buildMatchHero(root, teamsBox);
   const overview = createElement("div", "md3md-overview");
   overview.append(hero);
   const eventContext = buildMatchEventContext(columns);
@@ -131,12 +62,21 @@ function rebuildMatchDetail() {
     });
     lateBoard.observe(source, {childList:true,subtree:true});
   }
-  const maps = buildMatchMaps(source.querySelector(".maps"));
+  const maps = buildMatchMaps(source.querySelector(".maps"), setMaps);
   if (maps) main.append(maps);
   const media = buildMatchMedia(source);
-  if (media) main.append(media);
+  if (media && !complete) main.append(media);
   const stats = buildMatchStats(source);
   if (stats) main.append(stats.section);
+  const mvp = buildMatchMvp(source);
+  if (mvp) main.append(mvp);
+  if (media && complete) main.append(media);
+  const badges = installMatchBadges(root);
+  const comparisons = [
+    buildMatchLineups(source), buildMapComparison(source), buildMatchVrs(source),
+    buildMatchHistory(source, badges), buildMatchMeetings(source, badges)
+  ];
+  main.append(...comparisons.filter(Boolean));
   const analytics = source.querySelector('.matchpage-analytics-center-container[href^="/betting/analytics/"]');
   if (analytics) {
     const section = createCard({ tag: "section", className: "md3md-card" });
@@ -145,8 +85,6 @@ function rebuildMatchDetail() {
       dataAnchor(analytics.getAttribute("href"), "md3md-analytics-link", sourceText(analytics, [".smartphone-only"]) || "Analytics center"));
     main.append(section);
   }
-  const badges = installMatchBadges(root);
-  [buildMatchLineups(source), buildMapComparison(source), buildMatchMvp(source), buildMatchHistory(source, badges), buildMatchMeetings(source, badges), buildMatchVrs(source)].filter(Boolean).forEach((section) => main.append(section));
   layout.append(main);
   root.append(overview, layout);
   const related = buildMatchRelated(columns, badges);
@@ -155,7 +93,8 @@ function rebuildMatchDetail() {
   if (comments) root.append(comments);
   root.querySelectorAll(".md3md-main > section, .md3md-overview > section, :scope > section").forEach((section) => {
     const title2 = nodeText(section.querySelector("h2"));
-    const open = !["Rewatch", "Matches, past 3 months", "Head to head", "VRS result", "Other matches"].includes(title2);
+    const open = section === eventContext ? !matchMedia("(max-width: 1200px)").matches :
+      !["Rewatch", "Matches, past 3 months", "Head to head", "VRS result", "Other matches"].includes(title2);
     attachExpansion(section, open);
   });
   const content = createElement("div", "md3md-content");

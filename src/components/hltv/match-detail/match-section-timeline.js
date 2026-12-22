@@ -26,6 +26,8 @@ function buildMatchSectionTimeline(root) {
     ["Discussion", "comments"]
   ].map(([label, key]) => ({ label, target: root.querySelector("#hltv-md3-match-" + key) })).filter(({ target }) => target);
   if (!entries.length) return null;
+  // Follow the rendered order, including post-match stats before replays.
+  entries.sort((a, b) => a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
   const nav = createElement("nav", "md3md-timeline");
   nav.setAttribute("aria-label", "Match sections");
   nav.append(createElement("p", "md3md-timeline-title", "On this page"));

@@ -1,0 +1,124 @@
+#hltv-md3-match-detail-root.md3md-root {
+  .md3md-replay-player:empty { display: none; }
+  .md3md-vod-links.md3md-channel-list { max-height: 232px; gap: 8px; border: 0; padding: 0; }
+  .md3md-channel {
+    border: 0;
+    padding: 0 4px;
+    border-radius: 12px;
+    background: var(--md-sys-color-surface-container-low);
+    /* Material Web forwards ARIA state to its inner button. */
+    &:has([data-aria-pressed="true"], [aria-pressed="true"]) { background: var(--md-sys-color-secondary-container); }
+    .md3md-vod-row { min-height: 48px; border-radius: 8px; }
+    .md3md-vod-row small { font-size: 12px; line-height: 16px; }
+    .md3md-vod-row:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+  }
+
+  #hltv-md3-match-lineups {
+    & > .md3-result-section-body { gap: 16px; }
+    .md3md-lineup-grid { row-gap: 16px; }
+    .md3md-lineup-photo { width: min(100%, 96px); }
+    .md3md-lineup-player.is-compared .md3md-lineup-photo {
+      background: var(--md-sys-color-primary-container) !important;
+      outline-width: 2px;
+    }
+    .md3md-lineup-player.is-compared .md3md-lineup-name { color: var(--md-sys-color-primary) !important; }
+    .md3md-lineup-photo:focus-visible { outline: 3px solid var(--md-sys-color-primary); outline-offset: 3px; }
+    .md3md-comparison { padding-block: 12px 4px; row-gap: 4px; }
+    .md3md-compare-portrait { height: 208px; }
+    .md3md-compare-picker { min-height: 40px; }
+    .md3md-compare-links a { display: grid; align-items: center; min-height: 44px; }
+    @container match-lineups (width < 500px) {
+      .md3md-lineup-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+      .md3md-lineup-team { grid-row: span 2; grid-template-rows: subgrid; gap: 8px; }
+      .md3md-stats-team { align-content: start; gap: 4px 8px; }
+      .md3md-lineup-ranks { flex-basis: 100%; gap: 0 8px; }
+      .md3md-lineup-players { gap: 8px; }
+      .md3md-lineup-player { grid-template-columns: 48px minmax(0, 1fr); gap: 8px; }
+      .md3md-lineup-name { font-size: 13px !important; line-height: 18px; }
+      .md3md-lineup-name .md3md-flag { display: block; margin: 4px 0 0; }
+      .md3md-compare-links a { font-size: 12px; }
+    }
+  }
+
+  #hltv-md3-match-history[data-expanded="false"] .md3md-filter-group { display: none; }
+  .md3md-history-grid { gap: 16px 24px; }
+  .md3md-history-team { gap: 0; }
+  .md3md-history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--md-sys-color-surface-container-low);
+  }
+  .md3md-history-record, .md3md-history-copy small, .md3md-history-format {
+    font: 500 12px/16px Roboto, sans-serif;
+    color: var(--md-sys-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+  .md3md-history-row { padding: 0 4px; min-height: 48px; gap: 8px; border-color: var(--match-line); }
+  .md3md-history-copy { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+  .md3md-history-opponent { min-height: 44px; font-size: 14px; }
+  .md3md-history-result { font-size: 14px; min-height: 44px; }
+  .md3md-history-more { justify-self: center; margin-top: 4px; }
+  .md3md-h2h-summary.md3md-h2h-empty {
+    display: block;
+    text-align: center;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .md3md-vrs-table {
+    font-variant-numeric: tabular-nums;
+    :is(th, td) { padding-block: 8px; border-color: var(--match-line); }
+    :is(th, td):not(:first-child) { text-align: center; }
+    thead th { font-size: 12px; line-height: 16px; }
+    tbody td { font-size: 14px; line-height: 20px; }
+    .md3md-muted { font: 400 12px/16px Roboto, sans-serif; }
+    tbody tr:last-child > * { border-bottom: 0; }
+  }
+  .md3md-vrs-explanation { margin: 0; font-size: 12px; line-height: 16px; }
+
+  #hltv-md3-match-betting[data-expanded="true"] {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) 48px;
+    align-items: center;
+    & > header { grid-area: 1 / 1 / 2 / -1; display: grid; grid-template-columns: subgrid; }
+    .md3-result-disclosure-toggle { grid-column: 3; }
+    & > .md3-result-section-body { grid-area: 1 / 2; justify-self: end; z-index: 1; }
+    .md3md-analytics-link { overflow-wrap: anywhere; }
+  }
+  .md3md-related-group { gap: 8px; }
+  .md3md-related-heading { margin: 0; font-size: 16px; line-height: 24px; }
+  .md3md-related-group p { margin: 0; font-size: 12px; line-height: 16px; }
+  .md3md-related-list { gap: 8px; }
+  .md3md-related .md3n-match-card {
+    padding: 12px;
+    gap: 4px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--md-sys-color-surface-container-low);
+    &:is(:hover, :focus-visible) { background: var(--md-sys-color-surface-container-high); }
+    .md3n-match-team { font-size: 14px; line-height: 20px; }
+    :is(.md3n-match-event, .md3n-match-time, .md3md-related-meta) { font-size: 12px; line-height: 16px; }
+  }
+
+  #hltv-md3-match-comments {
+    padding: 12px 16px !important;
+    border-color: var(--match-line);
+    gap: 8px;
+    .md3-discussion-header { justify-content: flex-start; gap: 8px; }
+    .md3-discussion-title { flex: none; margin: 0; font-size: 16px !important; line-height: 24px; font-weight: 600; }
+    .md3-discussion-conversations { gap: 0; }
+    .md3-discussion-conversation { padding: 0; border: 0; border-radius: 0; background: transparent; }
+    .md3-discussion-conversation + .md3-discussion-conversation { border-top: 1px solid var(--match-line); }
+    .md3-discussion-box { padding: 12px 0 !important; }
+    .md3-discussion-parent { max-width: 80ch; }
+    .md3-discussion-body { max-width: 80ch; padding: 4px 0 8px !important; line-height: 20px !important; }
+    .md3-discussion-replies { border-top: 0; border-inline-start-color: var(--match-line); margin-bottom: 8px; }
+    @media (max-width: 700px) { padding: 8px 12px !important; }
+  }
+}

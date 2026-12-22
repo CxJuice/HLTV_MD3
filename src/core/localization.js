@@ -40,6 +40,12 @@ function translateLabel(text) {
     if ((m = text.match(/^(.+?)(:|…|\.{3}| \([\d,]+\)| [·•] [\d,]+)$/))) {
       const base = label(m[1]);
       if (base) result = base + (m[2] === ':' ? '：' : m[2]);
+    } else if ((m = text.match(/^Show all (\d+) matches$/))) {
+      result = '查看全部 ' + m[1] + ' 场比赛';
+    } else if ((m = text.match(/^(\d+) W · (\d+) L$/))) {
+      result = m[1] + ' 胜 · ' + m[2] + ' 负';
+    } else if ((m = text.match(/^Watch on (.+) ↗$/))) {
+      result = '前往 ' + m[1] + ' 观看 ↗';
     } else if ((m = text.match(/^([\d,]+) possibilit(?:y|ies)$/i))) {
       result = m[1] + ' 次机会';
     } else if ((m = text.match(/^(\d{4}) rankings$/i))) {
@@ -81,7 +87,20 @@ function translateLabel(text) {
     } else if ((m = text.match(/^All photos of players for (.+)$/))) {
       result = m[1] + ' 选手的全部照片';
     } else if ((m = text.match(/^Best of ([135]) \((LAN|Online)\)(.*)$/i))) {
-      result = label('Best of ' + m[1]) + '（' + label(m[2]) + '）' + m[3].replace('3rd place decider match', '季军争夺战');
+      const stage = m[3].replace(/^\s*\*\s*/, '');
+      result = label('Best of ' + m[1]) + '（' + label(m[2]) + '）' + (stage ? ' · ' + chineseLabel(stage) : '');
+    } else if ((m = text.match(/^Group ([A-H]) (lower|upper) bracket round (\d+)$/i))) {
+      result = m[1] + ' 组' + label(m[2] + ' bracket') + '第 ' + m[3] + ' 轮';
+    } else if ((m = text.match(/^(.+) starts · (\d+%)$/i))) {
+      result = m[1] + ' 先手 · ' + m[2];
+    } else if ((m = text.match(/^(.+) (removes|picks|removed|picked) ([\w-]+)$/i))) {
+      result = m[1] + (/^pick/i.test(m[2]) ? ' 选择 ' : ' 禁用 ') + m[3];
+    } else if ((m = text.match(/^([\w-]+) (?:is |was )?left over$/i))) {
+      result = m[1] + ' 留作决胜图';
+    } else if ((m = text.match(/^(.+) played in (\d+%) of simulations$/i))) {
+      result = '有 ' + m[2] + ' 的模拟结果为 ' + m[1].replace(/, | and /g, '、');
+    } else if ((m = text.match(/^Stage (\d+) (group [A-H] .+ match)$/i))) {
+      result = '第 ' + m[1] + ' 阶段 · ' + chineseLabel(m[2]);
     } else if ((m = text.match(/^Account · (.+?)( · Unread)?$/))) {
       result = '账号 · ' + m[1] + (m[2] ? ' · 未读' : '');
     } else if ((m = text.match(/^(Round|Map|Day|Page|Stage|Group|Season) #?(\d+|[A-H])$/i))) {
@@ -130,8 +149,8 @@ const preserve = [
   '.md3-discussion-body', '.md3-discussion-author', '.md3-discussion-quote-text', '.md3-discussion-quote-author',
   '.md3-article-author', '.md3-article-summary', '.md3-article-body p:not(.md3a-related-story)',
   '.news-vote-option-name', '.prediction-footer li', '.leaderboard-row .player',
-  '[class*="-nickname"]', '[class*="-username"]', '[class*="-player-name"]', '[class*="-team-name"]',
-  'a[href*="/player/"]:not(.md3n-player-card,.md3p-team-player-card)', 'a[href*="/team/"]', '#popupsettings .nav-popup-header a.right',
+  '[class*="-nickname"]', '[class*="-username"]', '[class*="-player-name"]', '[class*="-team-name"]:not(.md3md-map-team-name)',
+  'a[href*="/player/"]:not(.md3n-player-card,.md3p-team-player-card)', 'a[href*="/team/"]:not(.md3md-team)', '#popupsettings .nav-popup-header a.right',
   '.md3p-title', '.md3p-real-name', '.md3p-team-player-identity', '.md3-account-name',
   '.md3n-player-name', '.md3-discussion-parent', '.forum-middle', '.authorAnchor'
 ].join(',');
@@ -168,6 +187,9 @@ function localize(node, key, value, enabled, write) {
   if (enabled && last?.output === value) return;
   const source = last?.output === value ? last.source : value;
   let output = enabled ? chineseLabel(source) : source;
+  if (enabled && key === 'text' && source.endsWith(' stats') && node.parentElement?.matches('.md3md-compare-links a')) {
+    output = source.slice(0, -6) + ' 的数据';
+  }
   if (enabled && source === 'Ranked' && key === 'text' && node.parentElement?.classList.contains('md3m-filter-section-title')) {
     output = '排名状态';
   }

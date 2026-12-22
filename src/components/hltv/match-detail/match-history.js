@@ -22,10 +22,17 @@ function buildMatchHistory(source, badges) {
     grid.replaceChildren();
     native.querySelector("[data-past-matches-" + mode + "]")?.querySelectorAll(".past-matches-box").forEach((team) => {
       const panel = createElement("section", "md3md-history-team");
-      panel.append(matchIdentity(team, ".past-matches-headline a", "md3md-stats-team md3md-text-link"));
+      const heading = createElement("header", "md3md-history-heading");
+      heading.append(matchIdentity(team, ".past-matches-headline a", "md3md-stats-team md3md-text-link"));
+      panel.append(heading);
       const list = createElement("div", "md3md-history-list");
       const rows = Array.from(team.querySelectorAll("tr")).filter(row =>
         row.querySelector(".past-matches-team a[href]") && row.querySelector(".past-matches-score a[href]"));
+      const wins = rows.filter(row => row.querySelector(".past-matches-score a.won")).length;
+      const losses = rows.filter(row => row.querySelector(".past-matches-score a.lost")).length;
+      if (rows.length && wins + losses === rows.length) {
+        heading.append(createElement("span", "md3md-history-record", wins + " W · " + losses + " L"));
+      }
       let expanded = false;
       const renderRows = () => {
         list.replaceChildren();

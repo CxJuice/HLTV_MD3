@@ -112,10 +112,18 @@ function buildMatchMedia(source) {
     box.append(button, createElement("span", "md3md-muted", "Playback starts only when you choose to play."));
     target.replaceChildren(box);
   };
+  let activeChannel = null;
   const renderReplay = (play = false) => {
     const replay = replays[selection];
     if (!replay) return;
-    if (!replay.embed || player.clientWidth > 0 && player.clientWidth < 400) {
+    if (watch && !play) {
+      activeChannel?.setAttribute("aria-pressed", "false");
+      activeChannel = null;
+      player.replaceChildren();
+      return;
+    }
+    const width = player.clientWidth || replayPanel.clientWidth;
+    if (!replay.embed || width > 0 && width < 400) {
       const box = createElement("div", "md3md-media-launch md3md-replay-narrow");
       box.append(createElement("p", "", replay.label));
       const link = createButton({ variant: "text", label: "Watch on " + replay.provider + " ↗", className: "md3-result-action md3md-replay-external", onClick: null, href: replay.external });
@@ -124,7 +132,7 @@ function buildMatchMedia(source) {
       box.append(link);
       player.replaceChildren(box);
     } else if (play) player.replaceChildren(frame(replay.embed, replay.label + (watch ? " — live stream" : " — match replay")));
-    else launch(player, watch ? "Watch " + replay.label : "Play match replay", () => renderReplay(true));
+    else launch(player, "Play match replay", () => renderReplay(true));
   };
   const renderHighlights = () => launch(highlightPanel, "Load Allstar Highlights", () => {
     const url = new URL(highlightSourceUrl);
@@ -150,10 +158,15 @@ function buildMatchMedia(source) {
       const flag = itemFlag(replay);
       if (flag) link.prepend(flag);
       const play = createButton({variant:"text", label:"Watch", ariaLabel:"Watch " + replay.label + " on " + replay.provider, onClick: () => {
+        if (activeChannel === play) return renderReplay();
+        activeChannel?.setAttribute("aria-pressed", "false");
+        activeChannel = play;
+        play.setAttribute("aria-pressed", "true");
         selection = index;
         renderReplay(true);
         player.scrollIntoView({block:"center"});
       }});
+      play.setAttribute("aria-pressed", "false");
       row.append(link,play);
       links.append(row);
     } else links.append(link);
@@ -180,7 +193,7 @@ function buildMatchMedia(source) {
     replayPanel.hidden = mode !== "replay";
     highlightPanel.hidden = mode !== "highlights";
     player.querySelector("iframe")?.remove();
-    if (replays.some((replay) => replay.embed)) renderReplay();
+    if (watch || replays.some((replay) => replay.embed)) renderReplay();
     if (nativeHighlights) renderHighlights();
   };
   if (!modes.length) {
@@ -201,7 +214,7 @@ function buildMatchMedia(source) {
     if (!event.detail.open) activate(activeMode);
   });
   const sizes = new PageResizeObserver(() => {
-    if (player.querySelector("iframe") && player.clientWidth < 400) renderReplay();
+    if (player.querySelector("iframe") && player.clientWidth > 0 && player.clientWidth < 400) renderReplay(watch);
   });
   sizes.observe(player);
   const theme = new PageMutationObserver(() => {

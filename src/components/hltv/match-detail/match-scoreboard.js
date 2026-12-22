@@ -71,6 +71,14 @@ function buildMatchScoreboard(source) {
       mount.classList.add("scorebot");
     }
     header.querySelector("h2").textContent = "Live Demo & scoreboard";
+    const activeMap = createElement("span", "md3md-current-map");
+    const syncMap = () => {
+      const name = sourceBoard.className.match(/(?:^|\s)live-map-de_([a-z0-9_]+)\b/i)?.[1];
+      activeMap.textContent = name ? name[0].toUpperCase() + name.slice(1) : "";
+    };
+    syncMap();
+    new PageMutationObserver(syncMap).observe(sourceBoard, { attributes: true, attributeFilter: ["class"] });
+    header.append(activeMap);
     const original = new URL(window.location.href);
     original.searchParams.set("hltv-md3-source","1");
     original.hash = "scoreboardElement";
@@ -81,7 +89,7 @@ function buildMatchScoreboard(source) {
     header.append(link);
     section.dataset.md3TransientDisclosure = "true";
     mount.append(host);
-    section.append(header, mount);
+    section.append(header, createElement("p", "md3md-awaiting-feed", "Waiting for live data"), mount);
     fitLiveMap(mount);
     // Picture-in-picture and fullscreen can be portalled outside the page root.
     const markPortals = () => {

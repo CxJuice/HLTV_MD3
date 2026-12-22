@@ -1,0 +1,13 @@
+/* reCAPTCHA mounts its challenge outside the login stack. Only expose the
+   active provider frame and its wrapper while the native dialog is open. */
+html[data-hltv-md3] body:has(#overlay[data-hltv-md3-login]) > div:has(> div > iframe:is(
+  [src^="https://www.google.com/recaptcha/api2/bframe"],
+  [src^="https://www.recaptcha.net/recaptcha/api2/bframe"]
+)):not([style*="visibility: hidden"], [style*="visibility:hidden"]) {
+  z-index: 2147483601 !important;
+  &, & > div, & > div > iframe {
+    visibility: visible !important;
+    pointer-events: auto !important;
+    opacity: 1 !important;
+  }
+}

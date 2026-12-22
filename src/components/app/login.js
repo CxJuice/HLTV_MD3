@@ -1,4 +1,6 @@
 import { bilingual } from '../../core/language.js';
+import { installUserscriptStyle } from "../../core/styles.js";
+import loginChallenge from "../../layout/login-challenge.css";
 import { createNativeButton } from "../actions/native-button.js";
 import { createElement } from "../foundation/element.js";
 import { openOriginal } from "../../core/original-view.js";
@@ -8,6 +10,7 @@ const dialogs = ".login-dialog, .forgot-password-dialog";
 const retryKey = "hltv-md3-login-retry";
 let pending;
 let activeDialog;
+let challengeStyle;
 
 // A rejected dynamic import stays rejected in this document. Reload on
 // explicit retry, carrying only a one-shot request to open the dialog.
@@ -111,12 +114,22 @@ export function syncLoginOverlay() {
       delete overlay.dataset.hltvMd3Login;
       delete overlay.dataset.hltvMd3Ui;
     }
+    challengeStyle?.remove();
+    challengeStyle = null;
     if (activeDialog) document.querySelector(".md3-nav-login")?.focus({ preventScroll: true });
     activeDialog = null;
     return false;
   }
   pending?.();
   if (dialog !== activeDialog) {
+    // The provider wrapper has no stable class. Keep its broad div:has()
+    // selector out of normal browsing so unrelated UI changes stay cheap.
+    if (!challengeStyle?.isConnected) {
+      const style = document.createElement("style");
+      style.id = "hltv-md3-login-challenge-style";
+      style.textContent = loginChallenge;
+      challengeStyle = installUserscriptStyle(style);
+    }
     activeDialog = dialog;
     overlay.dataset.hltvMd3Login = "true";
     overlay.dataset.hltvMd3Ui = "true";

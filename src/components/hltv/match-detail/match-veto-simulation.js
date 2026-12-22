@@ -8,6 +8,41 @@ import { buildMatchMapCard } from './match-map-card.js';
 
 const text = node => node?.textContent.replace(/\s+/g, ' ').trim() || '';
 
+function caption(title, metric) {
+  const header = createElement('div', 'md3md-simulation-caption');
+  header.append(createElement('h4', '', title), createElement('span', '', metric));
+  return header;
+}
+
+// Both predicted and confirmed vetoes use the same actions, in different tenses.
+function buildVetoStep(label, index, image = null, confidence = null) {
+  const row = createElement('li', confidence === null ? 'md3md-veto-item' : 'md3md-simulation-step');
+  const number = createElement('span', 'md3md-veto-number', String(index + 1));
+  number.setAttribute('aria-hidden', 'true');
+  row.append(number);
+  const action = label.match(/^(.+) (removes|removed|bans|banned|picks|picked) (.+)$/i);
+  const remaining = label.match(/^(.+?) (?:is |was )?left over$/i);
+  const team = createElement('span', 'md3md-veto-team');
+  if (image) appendDataImage(team, image, 'md3md-simulation-team-logo', '');
+  if (action || remaining) {
+    const kind = remaining ? 'remaining' : /^pick/i.test(action[2]) ? 'pick' : 'ban';
+    row.dataset.action = kind;
+    if (action) {
+      team.append(createElement('span', '', action[1]));
+      team.setAttribute('translate', 'no');
+    }
+    const badge = createElement('span', 'md3md-veto-action', {pick:'Pick', ban:'Ban', remaining:'Left over'}[kind]);
+    const map = createElement('strong', 'md3md-veto-map', remaining ? remaining[1] : action[3]);
+    map.setAttribute('translate', 'no');
+    row.append(team, badge, map);
+  } else {
+    team.append(createElement('span', '', label));
+    row.append(team);
+  }
+  if (confidence !== null) row.append(createElement('strong', 'md3md-simulation-chance', confidence));
+  return row;
+}
+
 function buildMatchVetoSimulation(source, realMaps, state = {}) {
   const native = source.querySelector('.simulated-veto');
   if (!native) return null;
@@ -17,7 +52,11 @@ function buildMatchVetoSimulation(source, realMaps, state = {}) {
     const control = key == null ? null : source.querySelector(`#simulated-veto-alt-${key}`);
     const label = control && source.querySelector(`label[for="${control.id}"]`);
     const maps = key == null ? [] : Array.from(source.querySelectorAll(`.simulated-veto-alt--${key} .mapholder`));
-    return { branch, maps, control, label:text(label) || `Option ${index + 1}` };
+    const team = label?.querySelector("img[alt]")?.alt;
+    let title = text(label);
+    if (team && /^starts\b/i.test(title)) title = team + " " + title;
+    if (/^(2nd|3rd)$/i.test(title)) title += " most likely";
+    return { branch, maps, control, label: title || `Option ${index + 1}` };
   });
   if (!options.length || options.some(option => !option.branch.querySelector('.simulated-veto-step'))) return null;
   const root = createElement('section', 'md3md-simulation');
@@ -31,9 +70,10 @@ function buildMatchVetoSimulation(source, realMaps, state = {}) {
     enabled = value;
     state.enabled = enabled;
     panel.hidden = !enabled;
+    tabs.hidden = !enabled;
     realMaps.hidden = enabled;
   };
-  heading.append(createLabeledSwitch({ label:'Simulated', selected:enabled, onChange:setEnabled, className:'md3md-simulation-toggle' }));
+  const toggle = createLabeledSwitch({ label:'Simulated', selected:enabled, onChange:setEnabled, className:'md3md-simulation-toggle' });
   root.append(heading, panel);
   const panelId = nextComponentId('md3md-veto-panel');
   const active = Math.min(options.length - 1, state.selectedIndex ?? Math.max(0, options.findIndex(option => option.control?.checked)));
@@ -48,38 +88,36 @@ function buildMatchVetoSimulation(source, realMaps, state = {}) {
     state.selectedIndex = index;
     body.setAttribute('aria-labelledby', items[index].id);
     const steps = createElement('ol', 'md3md-simulation-steps');
-    Array.from(option.branch.querySelectorAll('.simulated-veto-step')).forEach(step => {
-      const row = createElement('li', 'md3md-simulation-step');
-      const copy = createElement('span', 'md3md-simulation-step-copy');
+    option.branch.querySelectorAll('.simulated-veto-step').forEach((step, position) => {
       const original = step.firstElementChild;
-      if (original) {
-        // Copy only readable text and team emblems; omit native SVG marks,
-        // hidden tooltips and duplicated responsive labels.
-        const clone = original.cloneNode(true);
-        clone.querySelectorAll('.simulated-veto-team-logo').forEach(logo => logo.remove());
-        const image = sourceImage(original, '.simulated-veto-team-logo img', 32);
-        if (image) appendDataImage(copy, image, 'md3md-simulation-team-logo', '');
-        copy.append(createElement('span', '', text(clone).replace(/^\d+\.\s*/, '')));
-      }
-      row.append(copy, createElement('strong', 'md3md-simulation-chance', text(step.querySelector('.simulated-veto-step-chance'))));
-      steps.append(row);
+      if (!original) return;
+      const image = sourceImage(original, '.simulated-veto-team-logo img', 32);
+      const copy = original.cloneNode(true);
+      copy.querySelectorAll('.simulated-veto-team-logo, svg, .simulated-veto-tooltip').forEach(node => node.remove());
+      const label = text(copy).replace(/^\d+\.\s*/, '');
+      steps.append(buildVetoStep(label, position, image, text(step.querySelector('.simulated-veto-step-chance'))));
     });
     const columns = createElement('div', 'md3md-simulation-columns');
     const veto = createElement('div', 'md3md-simulation-veto');
-    veto.append(createElement('span', 'md3md-simulation-caption', 'Confidence'), steps);
+    veto.append(caption('Veto order', 'Confidence'), steps);
     const summary = text(option.branch.querySelector('.simulated-veto-maps-line'));
-    if (summary) veto.append(createElement('p', 'md3md-simulation-summary', summary));
     columns.append(veto);
+    let summaryParent = veto;
     if (option.maps.length) {
+      const forecast = createElement('div', 'md3md-simulation-forecast');
       const grid = createElement('div', 'md3md-map-grid md3md-simulation-maps');
       grid.setAttribute('aria-label', `${option.label} predicted maps`);
       option.maps.forEach(map => grid.append(buildMatchMapCard(map)));
-      columns.append(grid);
+      forecast.append(caption('Predicted maps', 'Play probability'), grid);
+      columns.append(forecast);
+      summaryParent = forecast;
     }
+    if (summary) summaryParent.append(createElement('p', 'md3md-simulation-summary', summary));
     body.replaceChildren(columns);
   };
   const tabs = createTabs({ label:'Veto scenarios', items, onSelect:render, className:'md3-result-tabs md3md-simulation-tabs' });
-  panel.append(tabs, body);
+  heading.append(tabs, toggle);
+  panel.append(body);
   const chancesSource = native.querySelector('.simulated-veto-chances');
   if (chancesSource) {
     const details = createElement('details', 'md3md-simulation-probabilities');
@@ -95,7 +133,7 @@ function buildMatchVetoSimulation(source, realMaps, state = {}) {
     details.append(list);
     // Tooltip wrappers are not displayed as one undifferentiated format string.
     const explanations = Array.from(native.querySelectorAll('.simulated-veto-tooltip')).map(text);
-    if (explanations.length) details.append(createElement('p', 'md3md-simulation-help', explanations.join(' ')));
+    for (const line of explanations) details.append(createElement('p', 'md3md-simulation-help', line));
     panel.append(details);
   }
   render(active);
@@ -103,4 +141,4 @@ function buildMatchVetoSimulation(source, realMaps, state = {}) {
   return root;
 }
 
-export { buildMatchVetoSimulation };
+export { buildMatchVetoSimulation, buildVetoStep };

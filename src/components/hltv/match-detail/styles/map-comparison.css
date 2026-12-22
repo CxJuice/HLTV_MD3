@@ -4,7 +4,7 @@
   grid-template-columns: minmax(0, 1fr);
   --left-team: var(--md-sys-color-primary);
   --right-team: #b65b19;
-  --map-width: clamp(92px, 12cqi, 126px);
+  --map-width: clamp(80px, 10cqi, 96px);
   #hltv-md3-match-detail-root &.md3md-card { padding-block: 8px; gap: 6px; }
 
   & > .md3md-map-header.md3-result-section-header {
@@ -139,7 +139,7 @@
     isolation: isolate;
     display: grid;
     place-items: center;
-    min-height: 30px;
+    min-height: 26px;
     overflow: hidden;
     border-radius: 7px;
     font: 700 14px/1.25 Roboto, Arial, sans-serif;
@@ -180,7 +180,7 @@ html[lang="zh-CN"] #hltv-md3-match-map-comparison .md3md-map-summary { flex-basi
     .md3md-map-summary { gap: 5px; }
     .md3md-map-summary b { min-width: 0; }
     .md3md-map-team-link { font-size: 14px; gap: 6px; }
-    .md3md-map-teams-heading, .md3md-map-row { padding-inline: 8px; --map-width: clamp(78px, 24cqi, 114px); }
+    .md3md-map-teams-heading, .md3md-map-row { padding-inline: 8px; --map-width: clamp(72px, 20cqi, 84px); }
     .md3md-map-label { font-size: 13px; }
   }
 }

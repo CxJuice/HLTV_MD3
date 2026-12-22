@@ -3,14 +3,17 @@ import { createCard } from '../../containment/card.js';
 import { attachExpansion } from '../../containment/expansion.js';
 import { PageMutationObserver, PageResourceScope, resourcesState, pageFrame, pageListen } from '../../../core/resources.js';
 import { buildMatchMapCard } from './match-map-card.js';
-import { buildMatchVetoSimulation } from './match-veto-simulation.js';
+import { buildMatchVetoSimulation, buildVetoStep } from './match-veto-simulation.js';
 import { collectMatchMaps } from './match-maps-model.js';
 
-function buildMatchMaps(source) {
+function buildMatchMaps(source, onMapsChange) {
   if (!source) return null;
   const section = createCard({ tag:'section', className:'md3md-card md3md-maps' });
   section.id = 'hltv-md3-match-maps';
-  section.append(createElement('h2', 'md3md-card-title', 'Maps'));
+  const header = createElement('header', 'md3md-card-header');
+  const format = createElement('p', 'md3md-format');
+  header.append(createElement('h2', 'md3md-card-title', 'Maps'), format);
+  section.append(header);
   const content = createElement('div', 'md3md-map-content');
   section.append(content);
   const owner = resourcesState.activePageScope;
@@ -31,6 +34,7 @@ function buildMatchMaps(source) {
     else if (previous.nativeEnabled !== data.nativeEnabled) state.enabled = !data.confirmed && data.nativeEnabled;
     if (!previous || previous.nativeOption !== data.nativeOption) state.selectedIndex = data.nativeOption;
     previous = data;
+    onMapsChange?.(data);
     const vetoOpen = content.querySelector('.md3md-veto')?.dataset.expanded === 'true';
     const focused = content.contains(document.activeElement) ? document.activeElement : null;
     const focusTab = focused?.closest('[role="tab"]')?.textContent.trim();
@@ -42,7 +46,8 @@ function buildMatchMaps(source) {
     resourcesState.activePageScope = childScope;
     try {
       const fragment = document.createDocumentFragment();
-      if (data.format) fragment.append(createElement('p', 'md3md-format', data.format));
+      format.textContent = data.format;
+      format.hidden = !data.format;
       const real = createElement('div', 'md3md-real-maps');
       if (data.confirmed) real.append(createElement('p', 'md3md-map-confirmed', 'Confirmed maps'));
       const grid = createElement('div', 'md3md-map-grid');
@@ -50,7 +55,7 @@ function buildMatchMaps(source) {
       if (grid.childElementCount) real.append(grid);
       if (data.vetoes.length) {
         const list = createElement('ol', 'md3md-veto-list');
-        data.vetoes.forEach(label => list.append(createElement('li', 'md3md-veto-item', label)));
+        data.vetoes.forEach((label, index) => list.append(buildVetoStep(label, index)));
         const veto = createElement('section', 'md3md-veto');
         veto.id = 'hltv-md3-match-veto';
         veto.append(createElement('h3', 'md3md-card-title', 'Map veto'), list);
