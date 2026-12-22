@@ -2,12 +2,12 @@ import { bilingual } from './language.js';
 // An original-view URL is a request, not proof that the visitor agreed.
 // Carry consent across one same-tab navigation only, including the exact query and hash.
 const consentKey = "hltv-md3-original-once";
-const warning = () => bilingual("The theme and filters will be disabled. Ads or betting content may appear. ", "插件样式和内容过滤将不生效，可能显示广告或菠菜内容。");
+const warning = () => "The theme and filters will be disabled. Ads or betting content may appear.";
 
 export function openOriginal(destination, beforeLeave) {
   const url = new URL(destination, window.location.href);
   if (url.origin !== window.location.origin) return;
-  if (!window.confirm(bilingual("Open the original HLTV page in this tab? ", "将在当前标签页打开 HLTV 原始页面。") + warning() + bilingual("Continue?", "确定继续吗？"))) return;
+  if (!window.confirm([bilingual("Open the original HLTV page in this tab?", "将在当前标签页打开 HLTV 原始页面。"), warning(), bilingual("Continue?", "确定继续吗？")].join("\n"))) return;
   url.searchParams.set("hltv-md3-source", "1");
   beforeLeave?.();
   try {

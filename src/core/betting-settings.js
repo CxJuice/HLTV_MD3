@@ -51,8 +51,9 @@ export function prepareBettingPage(root, route) {
   if (!dedicated && !thread) return;
   ensureBettingStyles();
   root.setAttribute('data-md3-betting-page', '');
+  root.translate = false;
   const notice = createElement('section', 'md3-betting-notice');
-  notice.lang = 'zh-CN';
+  notice.lang = 'en';
   notice.append(createElement('h1', '', 'Betting content hidden'),
     createElement('p', '', 'Enable “Show betting content” in plugin settings to view this page.'),
     dataAnchor('/matches', '', 'View matches'));

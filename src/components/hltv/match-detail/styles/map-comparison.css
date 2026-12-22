@@ -1,0 +1,209 @@
+#hltv-md3-match-map-comparison {
+  container: map-comparison / inline-size;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  --left-team: var(--md-sys-color-primary);
+  --right-team: #b65b19;
+  --map-width: clamp(92px, 12cqi, 126px);
+  #hltv-md3-match-detail-root &.md3md-card { padding-block: 8px; gap: 6px; }
+
+  & > .md3md-map-header.md3-result-section-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "title note tabs toggle";
+    gap: 4px 12px;
+    min-height: 40px;
+    align-items: center;
+  }
+  .md3md-map-header .md3md-card-title {
+    grid-area: title;
+    font: 600 18px/24px Roboto, Arial, sans-serif !important;
+    white-space: nowrap;
+  }
+  .md3md-map-note {
+    grid-area: note;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 13px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .md3-result-disclosure-toggle { grid-area: toggle; }
+  &[data-expanded="false"] {
+    .md3md-map-header { grid-template-areas: "title . . toggle"; }
+    .md3md-map-tabs, .md3md-map-note { display: none; }
+  }
+  .md3md-map-tabs {
+    grid-area: tabs;
+    display: block;
+    width: 246px;
+    max-width: 100%;
+    min-width: 0;
+    padding: 3px;
+    box-sizing: border-box;
+    border-radius: 24px;
+    background: var(--md-sys-color-surface-container);
+    --md-tabs-container-color: transparent;
+    --md-secondary-tab-container-color: transparent;
+    --md-secondary-tab-active-indicator-height: 0;
+    --md-secondary-tab-container-height: 32px;
+    --md-secondary-tab-label-text-font: inherit;
+    --md-secondary-tab-label-text-size: 14px;
+    --md-secondary-tab-label-text-weight: 600;
+    --md-secondary-tab-active-label-text-color: var(--md-sys-color-on-primary);
+    --md-secondary-tab-active-hover-label-text-color: var(--md-sys-color-on-primary);
+    --md-secondary-tab-active-focus-label-text-color: var(--md-sys-color-on-primary);
+    --md-secondary-tab-active-pressed-label-text-color: var(--md-sys-color-on-primary);
+  }
+  .md3md-map-tabs::part(divider) { display: none; }
+  .md3md-map-tabs md-secondary-tab { min-width: 0; border-radius: 20px; overflow: hidden; }
+  .md3md-map-tabs md-secondary-tab[aria-selected="true"] { --md-secondary-tab-container-color: var(--md-sys-color-primary); }
+  &.md3-result-disclosure > .md3-result-section-body { gap: 2px; }
+  .md3md-map-row, .md3md-map-teams-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--map-width) minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(10px, 1.5cqi, 20px);
+    padding: 5px 12px;
+    text-align: center;
+    border: 0;
+  }
+  .md3md-map-teams-heading {
+    background: var(--md-sys-color-surface-container-low);
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .md3md-map-team-link, .md3md-map-value {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+    color: var(--md-sys-color-on-surface) !important;
+    text-decoration: none !important;
+    text-align: left;
+    --team: var(--left-team);
+    &:last-child { flex-direction: row-reverse; text-align: right; --team: var(--right-team); }
+  }
+  .md3md-map-team-link {
+    font-size: 15px;
+    font-weight: 700;
+    &::before { content: ""; width: 4px; height: 18px; border-radius: 4px; flex: none; background: var(--team); }
+    &:hover { text-decoration: underline !important; }
+  }
+  .md3md-map-team-name { display: block; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .md3md-map-crest { width: 22px; height: 22px; object-fit: contain; flex: none; }
+  .md3md-map-row {
+    font-variant-numeric: tabular-nums;
+    & + .md3md-map-row { border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 52%, transparent); }
+    &:hover { background: var(--md-sys-color-surface-container-low); }
+  }
+  .md3md-map-summary {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex: 0 0 144px;
+    font-size: 16px;
+    line-height: 1.3;
+    b { min-width: 46px; }
+    small { font-size: 12px; font-weight: 400; color: var(--md-sys-color-on-surface-variant); }
+  }
+  .md3md-map-value:last-child .md3md-map-summary { flex-direction: row-reverse; }
+  .md3md-map-value { min-height: 30px; }
+  a.md3md-map-value:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  .md3md-map-track {
+    flex: 1;
+    height: 7px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--team) 13%, var(--md-sys-color-surface));
+    &::before {
+      content: "";
+      display: block;
+      width: var(--rate, 0%);
+      height: 100%;
+      border-radius: inherit;
+      background: var(--team);
+    }
+  }
+  .md3md-map-value:first-child .md3md-map-track::before { margin-left: auto; }
+  .is-unrated {
+    color: var(--md-sys-color-on-surface-variant) !important;
+    .md3md-map-track { height: 0; border-top: 2px dashed var(--md-sys-color-outline-variant); border-radius: 0; background: none; }
+  }
+  .md3md-map-label {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-height: 30px;
+    overflow: hidden;
+    border-radius: 7px;
+    font: 700 14px/1.25 Roboto, Arial, sans-serif;
+    color: #fff;
+    text-shadow: 0 1px 4px #0009;
+    --terrain: #426079;
+    background:
+      repeating-radial-gradient(ellipse 68% 115% at 0% 115%, transparent 0 8px, #ffffff14 9px 10px, transparent 11px 15px),
+      linear-gradient(115deg,var(--terrain),#203040);
+    &[data-map="ancient"], &[data-map="cache"] { --terrain: #466c58; }
+    &[data-map="dust2"], &[data-map="anubis"] { --terrain: #936637; }
+    &[data-map="inferno"], &[data-map="mirage"] { --terrain: #8d5145; }
+  }
+  .md3md-map-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(.53);
+  }
+}
+html[data-hltv-md3-theme="dark"] #hltv-md3-match-map-comparison { --right-team: #ffb575; }
+html[lang="zh-CN"] #hltv-md3-match-map-comparison .md3md-map-summary { flex-basis: 114px; }
+@container map-comparison (max-width: 690px) {
+  #hltv-md3-match-map-comparison[data-expanded="true"] > .md3md-map-header {
+    grid-template-columns: minmax(0, 1fr) min(56%, 235px) auto;
+    grid-template-areas: "title tabs toggle" "note note note";
+    gap: 3px 5px;
+    .md3md-map-tabs { width: 100%; --md-secondary-tab-label-text-size: 12px; }
+    .md3md-map-note { font-size: 12px; }
+  }
+  #hltv-md3-match-map-comparison {
+    .md3md-map-value { display: grid; gap: 4px; align-content: center; }
+    .md3md-map-track { height: 5px; }
+    .is-unrated .md3md-map-track { height: 3px; }
+    .md3md-map-summary { gap: 5px; }
+    .md3md-map-summary b { min-width: 0; }
+    .md3md-map-team-link { font-size: 14px; gap: 6px; }
+    .md3md-map-teams-heading, .md3md-map-row { padding-inline: 8px; --map-width: clamp(78px, 24cqi, 114px); }
+    .md3md-map-label { font-size: 13px; }
+  }
+}
+@container map-comparison (max-width: 470px) {
+  html[lang="en"] #hltv-md3-match-map-comparison .md3md-map-summary { display: block; }
+}
+@container map-comparison (max-width: 400px) {
+  #hltv-md3-match-map-comparison {
+    .md3md-map-header .md3md-card-title { font-size: 16px !important; }
+    .md3md-map-teams-heading, .md3md-map-row { padding-inline: 5px; column-gap: 8px; }
+    .md3md-map-summary small { font-size: 11px; }
+    .md3md-map-crest { display: none; }
+    .md3md-map-team-link { font-size: 13px; }
+    .md3md-map-tabs md-secondary-tab { padding-inline: 0; }
+  }
+}
+@container map-comparison (max-width: 300px) {
+  #hltv-md3-match-map-comparison {
+    .md3md-map-summary { display: block; }
+    .md3md-map-teams-heading { --map-width: 54px; }
+  }
+  #hltv-md3-match-map-comparison[data-expanded="true"] > .md3md-map-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title toggle" "tabs tabs" "note note";
+  }
+}

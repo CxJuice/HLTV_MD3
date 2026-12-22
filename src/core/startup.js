@@ -208,6 +208,7 @@ function commitStartupPageRender() {
   const route = normalizeRoutePath(location.pathname);
   const root = document.getElementById(pageBuilderRootId(route));
   if (root?.dataset.hltvMd3Route !== route) return;
+  if (route === "/forums/search" && new URLSearchParams(location.search).get("forum") === "betting") root.translate = false;
   prepareBettingPage(root, route);
   root.dataset.hltvMd3RenderKey = startupPageKey();
   startupState.startupPaintSignature = "";

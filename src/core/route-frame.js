@@ -1,4 +1,5 @@
 import { VM_SPA } from "./config.js";
+import { isSecurityChallenge } from "./security-challenge.js";
 
 // A live session needs its own HLTV scripts, window, sockets and load events.
 // Never copy those scripts into the SPA or expose a partially themed document.
@@ -18,7 +19,7 @@ export function requestParentRoute(url, replace) {
 
 function waitForTheme(frame, signal) {
   return new Promise((resolve, reject) => {
-    let tick;
+    let tick, checkedDocument;
     const timer = window.setTimeout(() => finish(new Error("Route timed out")), 30000);
     function abort() { finish(new Error("Route cancelled")); }
     function finish(error, result) {
@@ -32,6 +33,12 @@ function waitForTheme(frame, signal) {
       const doc = frame.contentDocument;
       if (!doc) return finish(new Error("Route not accessible"));
       const state = doc.documentElement?.dataset;
+      if (state?.hltvMd3SurfaceState === "challenge") return finish(null, null);
+      // A challenge may load without the userscript running inside the frame.
+      if (doc !== checkedDocument && doc.readyState !== "loading") {
+        checkedDocument = doc;
+        if (isSecurityChallenge(doc)) return finish(null, null);
+      }
       if (state?.hltvMd3Native === "true" || state?.hltvMd3Original === "pending" ||
           state?.hltvMd3SurfaceState === "error" || doc.getElementById("hltv-md3-prepaint-error")) {
         return finish(new Error("Route requires a separate document"));
@@ -87,11 +94,13 @@ export async function prepareRouteFrame(url, controller, onRequest, onReload, on
   frame.src = url.href;
   document.documentElement.append(frame);
   const doc = await waitForTheme(frame, signal);
+  if (!doc) return { challenge: true };
   // A control such as a native filter may reload just the frame.
   frame.addEventListener("load", async () => {
     if (!frame.inert || signal.aborted) return;
     try {
       const next = await waitForTheme(frame, signal);
+      if (!next) return onFailure(frame.contentDocument?.URL);
       onReload(next);
       reveal(next);
     } catch {

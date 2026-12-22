@@ -9,7 +9,7 @@ import { applyTheme } from './core/theme.js';
 import { installTeamLogoContrast } from './components/media/team-logo.js';
 import { installBettingVisibility } from './core/betting-settings.js';
 import { installFlagVisibility } from './core/flag-settings.js';
-import { isSecurityChallenge } from './core/security-challenge.js';
+import { revealSecurityChallenge } from './core/security-challenge.js';
 function startHltvMaterial3() {
   if (!document.documentElement) {
     const observer = new MutationObserver(() => {
@@ -20,6 +20,7 @@ function startHltvMaterial3() {
     observer.observe(document, { childList: true, subtree: true });
     return;
   }
+  if (revealSecurityChallenge()) return;
   const params = new URLSearchParams(location.search);
   const originalView = params.get("hltv-md3-source") === "1";
   const native = originalView || usesNativeLayout(new URL(location.href));
@@ -106,28 +107,20 @@ function startHltvMaterial3() {
   if (document.documentElement.hasAttribute("data-hltv-md3-engine")) return;
   document.documentElement.dataset.hltvMd3Engine = SCRIPT_VERSION;
   window.addEventListener("pageshow", (event) => {
-    if (!event.persisted) return;
+    if (!event.persisted || revealSecurityChallenge()) return;
     startupState.startupNavigationTarget = startupPageKey();
     if (routeRootIsReadyForStartupCover()) releaseStartupCover();
     else beginStartupCover();
   });
   beginStartupCover();
-  let challengeDetected = false;
-  const revealSecurityChallenge = () => {
-    if (challengeDetected || !isSecurityChallenge(document)) return challengeDetected;
-    challengeDetected = true;
-    document.documentElement.dataset.hltvMd3Native = 'true';
-    document.documentElement.classList.remove('hltv-md3-startup-pending');
-    document.getElementById('hltv-md3-startup-cover')?.remove();
-    document.getElementById('hltv-md3-prepaint-error')?.remove();
-    if (startupState.startupCoverTimeout) window.clearTimeout(startupState.startupCoverTimeout);
-    startupState.startupCoverTimeout = 0;
-    if (document.body?.style.backgroundColor === 'var(--md-sys-color-surface)') document.body.style.removeProperty('background-color');
-    if (document.body?.style.backgroundImage === 'none') document.body.style.removeProperty('background-image');
-    return true;
-  };
   const installWhenReady = () => {
-    if (revealSecurityChallenge()) return;
+    if (revealSecurityChallenge()) {
+      window.clearTimeout(startupState.startupCoverTimeout);
+      startupState.startupCoverTimeout = 0;
+      if (document.body?.style.backgroundColor === 'var(--md-sys-color-surface)') document.body.style.removeProperty('background-color');
+      if (document.body?.style.backgroundImage === 'none') document.body.style.removeProperty('background-image');
+      return;
+    }
     try {
       install();
     } catch (error) {

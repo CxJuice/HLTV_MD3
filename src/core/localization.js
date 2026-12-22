@@ -40,6 +40,8 @@ function translateLabel(text) {
     if ((m = text.match(/^(.+?)(:|…|\.{3}| \([\d,]+\)| [·•] [\d,]+)$/))) {
       const base = label(m[1]);
       if (base) result = base + (m[2] === ':' ? '：' : m[2]);
+    } else if ((m = text.match(/^([\d,]+) possibilit(?:y|ies)$/i))) {
+      result = m[1] + ' 次机会';
     } else if ((m = text.match(/^(\d{4}) rankings$/i))) {
       result = m[1] + ' 年排名';
     } else if ((m = text.match(/^([\d,]+) ((?:latest |recent |starred )?[a-z]+)( ago)?$/i))) {
@@ -55,8 +57,15 @@ function translateLabel(text) {
       result = label(m[1]) + ' ' + m[2] + ' 条回复';
     } else if ((m = text.match(/^won with ([\d.]+%) of the votes$/i))) {
       result = '以 ' + m[1] + ' 的得票率胜出';
+    } else if ((m = text.match(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) - (\d{4})-(\d{2})-(\d{2})$/i))) {
+      result = m[2] + '年' + Number(m[3]) + '月' + Number(m[4]) + '日 ' + label(m[1]);
     } else if ((m = text.match(/^Matches for you · (.+)$/i))) {
       result = '推荐比赛 · ' + m[1];
+    } else if ((m = text.match(/^Group ([A-H]) (Winners' Match|Elimination Match|Decider Match)$/i))) {
+      result = m[1].toUpperCase() + ' 组' + label(m[2]);
+    } else if ((m = text.match(/^(?:(Upper Bracket|Lower Bracket) )?(Opening Round|Quarter-final|Semi-final|Final|Round of (\d+)|Round (\d+))(?: #(\d+))?$/i)) && (m[1] || m[5])) {
+      const round = m[3] ? m[3] + ' 强赛' : m[4] ? '第 ' + m[4] + ' 轮' : label(m[2]);
+      result = (m[1] ? label(m[1]) : '') + round + (m[5] ? ' · 第 ' + m[5] + ' 场' : '');
     } else if ((m = text.match(/^(Results|Matches) for ([A-Za-z]+) (\d{1,2})(?:st|nd|rd|th)?(?:,? (\d{4}))?$/)) && isMonth(m[2])) {
       result = (m[4] ? m[4] + '年' : '') + label(m[2]) + Number(m[3]) + '日' + label(m[1]);
     } else if ((m = text.match(/^([\d,]+ [-–] [\d,]+) of ([\d,]+)$/))) {
@@ -107,6 +116,17 @@ const surfaces = '[data-hltv-md3-ui="true"],[id^="hltv-md3-"][id$="-root"],#hltv
 const preserve = [
   '#hltv-md3-theme-settings', 'script', 'style', 'svg', 'code', 'pre', 'textarea',
   '[contenteditable]:not([contenteditable="false"])', '[translate="no"]', 'option:not([value])',
+  // Preserve the complete betting surface, including generic labels such as
+  // "Analytics" and "Overview" that should still be translated elsewhere.
+  '[data-md3-betting-page]', '[data-md3-betting]', '#hltv-md3-match-betting',
+  '.md3m-event-name', '.md3m-analytics', '.match-analytics-btn', '.bc-betting-site', '.betting-section',
+  '.betting-container', '.betting-odds', '.odds-container', '.odds-table', '.bonus-code-block',
+  '.bettingCat', '.betCat', '[data-category="bettingCat"]', '[data-category="betCat"]',
+  '[class^="live-odds-"]', '[class*=" live-odds-"]',
+  '[href="#betting"]', '[href="#hltv-md3-match-betting"]',
+  '[href*="/betting/" i]', '[href$="/betting" i]', '[href*="/betting?" i]', '[href*="/betting#" i]',
+  '[href*="/casino-hub" i]', '[href$="/casino" i]', '[href*="/casino/" i]',
+  '[href*="/odds/" i]', '[href$="/odds" i]', '[href*="/apostas" i]', '[href*="/forums/search?forum=betting" i]',
   '.md3-discussion-body', '.md3-discussion-author', '.md3-discussion-quote-text', '.md3-discussion-quote-author',
   '.md3-article-author', '.md3-article-summary', '.md3-article-body p:not(.md3a-related-story)',
   '.news-vote-option-name', '.prediction-footer li', '.leaderboard-row .player',
@@ -148,6 +168,9 @@ function localize(node, key, value, enabled, write) {
   if (enabled && last?.output === value) return;
   const source = last?.output === value ? last.source : value;
   let output = enabled ? chineseLabel(source) : source;
+  if (enabled && source === 'Ranked' && key === 'text' && node.parentElement?.classList.contains('md3m-filter-section-title')) {
+    output = '排名状态';
+  }
   if (enabled && output === source && key === 'text' && source.length > 40 &&
       node.parentElement?.closest('.prediction-header-section p')) {
     const copy = predictionCopy(source.trim().replace(/\s+/g, ' '));

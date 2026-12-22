@@ -16,26 +16,42 @@ function buildMatchCard(source) {
   const eventId = source.dataset.eventId || source.querySelector(".match-event")?.dataset.eventId;
   const headline = eventId && source.closest(".contentCol")?.querySelector('.event-headline-wrapper[data-event-id="' + CSS.escape(eventId) + '"]');
   const eventHref = headline?.querySelector("a.event-headline[href]")?.getAttribute("href");
-  event.append(eventHref?.startsWith("/events/") ? dataAnchor(eventHref, "md3m-event-name", data.event) : createElement("span", "md3m-event-name", data.event));
-  if (data.stage) event.append(createElement("span", "md3m-stage", data.stage));
+  const eventName = eventHref?.startsWith("/events/") ? dataAnchor(eventHref, "md3m-event-name", data.event) : createElement("span", "md3m-event-name", data.event);
+  eventName.title = data.event;
+  event.append(eventName);
   const fantasy = headline?.querySelector('a.matches-fantasy-cta[href^="/fantasy/"]');
-  if (fantasy) event.append(dataAnchor(fantasy.getAttribute("href"), "md3m-fantasy", fantasy.textContent.trim() || "Fantasy"));
+  const prefix = data.event + " - ";
+  const fixture = data.placeholder.startsWith(prefix) ? data.placeholder.slice(prefix.length).trim() || data.placeholder : data.placeholder;
+  const showStage = data.stage && (data.teams.length === 2 || data.stage.toLowerCase() !== fixture.toLowerCase());
+  if (showStage || data.stars || fantasy) {
+    const meta = createElement("div", "md3m-event-meta");
+    if (showStage) meta.append(createElement("span", "md3m-stage", data.stage));
+    if (data.stars) meta.append(createElement("span", "md3m-rating", "★".repeat(Math.min(data.stars, 5))));
+    if (fantasy) meta.append(dataAnchor(fantasy.getAttribute("href"), "md3m-fantasy", fantasy.textContent.trim() || "Fantasy"));
+    event.append(meta);
+  }
   const link = dataAnchor(data.href, "md3m-match-link");
   const status = createStatus({tag:"div",className:"md3m-status",label:undefined,kind:"status"});
   status.append(createElement("span", "md3m-status-primary" + (data.live ? " is-live" : ""), data.live ? "LIVE" : data.state || "TBD"));
   if (data.format) status.append(createElement("span", "md3m-status-secondary", data.format.toUpperCase()));
   const teams = createElement("div", "md3m-teams");
-  if (data.teams.length < 2) teams.append(createElement("span", "md3m-fixture-title", data.placeholder));
-  data.teams.forEach((team, index) => {
+  teams.classList.toggle("is-pair", data.teams.length === 2);
+  if (data.teams.length < 2) {
+    const title = createElement("span", "md3m-fixture-title", fixture);
+    title.title = data.placeholder;
+    teams.append(title);
+  }
+  data.teams.forEach((team) => {
     const row = createElement("span", "md3m-team-row");
     if (team.image) appendDataImage(row, team.image, "md3m-team-logo", "");
-    row.append(createElement("span", "md3m-team-name", team.name || "TBD"));
+    const name = createElement("span", "md3m-team-name", team.name || "TBD");
+    name.title = name.textContent;
+    row.append(name);
     if (team.score) row.append(createElement("span", "md3m-team-score", team.score));
     teams.append(row);
   });
   link.append(status, teams);
   const actions = createElement("div", "md3m-actions");
-  if (data.stars) actions.append(createElement("span", "md3m-rating", "★".repeat(Math.min(data.stars, 5))));
   const appendActionIcon = (element, path) => {
     const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     icon.setAttribute("viewBox", "0 0 24 24");

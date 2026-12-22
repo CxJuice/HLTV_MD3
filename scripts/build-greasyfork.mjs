@@ -64,6 +64,8 @@ const resources = {
           key === 'src/layout/account.css' ||
           key === 'src/components/hltv/top20/styles/predictions.css' ||
           key === 'src/components/hltv/match-detail/styles/comparison-picker.css' ||
+          key === 'src/components/hltv/match-detail/styles/map-comparison.css' ||
+          key === 'src/components/hltv/matches/styles/schedule.css' ||
           key === 'src/components/hltv/match-detail/styles/live-panel-layout.css' ||
           key === 'src/components/hltv/news/styles/match-result.css' ||
           key === 'src/components/hltv/news/styles/article-modules.css') return;

@@ -5,6 +5,7 @@ import liveScoreboardCss from "./styles/live-scoreboard.css";
 import livePanelLayoutCss from "./styles/live-panel-layout.css";
 import lineupsCss from "./styles/lineups.css";
 import comparisonPickerCss from "./styles/comparison-picker.css";
+import mapComparisonCss from "./styles/map-comparison.css";
 import simulationCss from './styles/veto-simulation.css';
 import { installUserscriptStyle } from "../../../core/styles.js";
 function installMatchTimelineStyles() {
@@ -18,7 +19,7 @@ function installMatchDetailStyles() {
   if (document.getElementById("hltv-md3-match-detail-styles")) return;
   const style = document.createElement("style");
   style.id = "hltv-md3-match-detail-styles";
-  style.textContent = [css1, liveScoreboardCss, livePanelLayoutCss, lineupsCss, comparisonPickerCss].join("\n");
+  style.textContent = [css1, liveScoreboardCss, livePanelLayoutCss, lineupsCss, comparisonPickerCss, mapComparisonCss].join("\n");
   installUserscriptStyle(style);
 }
 export {

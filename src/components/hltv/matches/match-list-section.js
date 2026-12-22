@@ -2,6 +2,9 @@ import { matchesByCurrentFilters } from "./by-current-filters.js";
 import { createElement } from "../../foundation/element.js";
 import { buildMatchCard } from "./match-card.js";
 import { pageState } from "../../../core/page-state.js";
+export function matchCountLabel(total) {
+  return total + (total === 1 ? " match" : " matches");
+}
 function buildMatchListSection(title, sourceRows, className, dateForRow) {
   const filtered = matchesByCurrentFilters(sourceRows, dateForRow);
   if (!filtered.length) return null;
@@ -18,7 +21,7 @@ function buildMatchListSection(title, sourceRows, className, dateForRow) {
     }
   });
   if (!list.childElementCount) return null;
-  section.append(list);
+  section.append(createElement("span", "md3m-match-count", matchCountLabel(list.childElementCount)), list);
   return section;
 }
 export {

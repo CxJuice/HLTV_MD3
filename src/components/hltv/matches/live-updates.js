@@ -2,6 +2,7 @@ import { PageMutationObserver, pageFrame } from "../../../core/resources.js";
 import { matchDataCache, pageState } from "../../../core/page-state.js";
 import { buildMatchesSchedule } from "./schedule.js";
 import { buildMatchCard } from "./match-card.js";
+import { matchCountLabel } from "./match-list-section.js";
 import { collectMatchData } from "./model.js";
 
 // Keep the existing controls, images and focus when only the score changes.
@@ -82,7 +83,11 @@ function installMatchesLiveUpdates(source) {
         visibleCards.forEach((card) => {
           const fresh = buildMatchCard(match);
           if (!fresh) {
+            const list = card.parentElement;
             card.remove();
+            if (list.childElementCount) {
+              list.parentElement.querySelector(".md3m-match-count").textContent = matchCountLabel(list.childElementCount);
+            } else list.parentElement.remove();
             return;
           }
           card.replaceWith(fresh);

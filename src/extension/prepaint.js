@@ -3,7 +3,7 @@ import { bilingual } from '../core/language.js';
 // Do not import the theme, external resources or custom elements here.
 import { RENDER_GATE_STYLES } from "../core/render-gate.js";
 import { consumeOriginalConsent, openOriginal, originalWarning } from "../core/original-view.js";
-import { isSecurityChallenge } from "../core/security-challenge.js";
+import { revealSecurityChallenge } from "../core/security-challenge.js";
 import { SCRIPT_VERSION } from "../core/config.js";
 import { usesNativeLayout } from "../core/native-routes.js";
 
@@ -73,12 +73,14 @@ function protect(root) {
 
   const url = new URL(window.location.href);
   const approved = consumeOriginalConsent();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", revealSecurityChallenge, { once: true });
+  else if (revealSecurityChallenge()) return;
   const unfiltered = url.searchParams.get("hltv-md3-source") === "1";
   const nativeLayout = usesNativeLayout(url);
   if (unfiltered || nativeLayout) {
     if (unfiltered && approved) return allowOriginal();
     root.dataset.hltvMd3Original = "pending";
-    const hint = unfiltered ? originalWarning() : bilingual("This interactive page uses the original HLTV interface and may show ads or betting content.", "此交互页面使用 HLTV 原站界面，可能包含广告或菠菜内容。");
+    const hint = unfiltered ? originalWarning() : "This interactive page uses the original HLTV interface and may show ads or betting content.";
     showPanel(bilingual("Open the original HLTV page?", "是否打开 HLTV 原始页面？"), hint, [
       [nativeLayout ? bilingual("Back to home", "返回首页") : bilingual("Use Material 3", "使用 Material 3"), () => {
         url.searchParams.delete("hltv-md3-source");
@@ -107,16 +109,6 @@ function protect(root) {
       [bilingual("View original page", "查看原始页面"), () => openOriginal(window.location.href)]
     ]);
   }
-
-  function checkChallenge() {
-    if (!isSecurityChallenge(document)) return;
-    root.dataset.hltvMd3Native = "true";
-    root.classList.remove("hltv-md3-startup-pending");
-    document.getElementById(coverId)?.remove();
-    document.getElementById(errorId)?.remove();
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", checkChallenge, { once: true });
-  else checkChallenge();
 
   document.addEventListener(failureEvent, recover, { once: true });
   if (failed) recover();

@@ -1,4 +1,5 @@
 import { showLoadFailure } from "./load-failure.js";
+import { isSecurityChallenge } from "./security-challenge.js";
 import { createNativeButton } from "../components/actions/native-button.js";
 import css0 from "../styles/core/navigation/installEventNavigationStyles.css";
 import { createElement } from "../components/foundation/element.js";
@@ -358,8 +359,7 @@ function applyBodyAttributes(attributes) {
   Array.from(document.body.attributes).forEach((attribute) => document.body.removeAttribute(attribute.name));
   attributes.forEach(([name, value]) => document.body.setAttribute(name, value));
 }
-function prepareNavigationSource(html, url) {
-  const parsed = new DOMParser().parseFromString(html, "text/html");
+function prepareNavigationSource(parsed, url) {
   if (!parsed.querySelector(".colCon, .contentCol, .widthControl")) throw new Error("The destination did not return an HLTV content page.");
   const title = parsed.title || "HLTV";
   // Keep inert heatmap coordinates for the stats renderer, never executable scripts.
@@ -745,11 +745,21 @@ async function renderRuntimeRoute(transaction, destination) {
     pageHistory.replaceState(window.history.state, "", doc.URL);
     document.title = doc.title;
   };
-  const fail = () => {
-    if (isCurrent() && !navigationState.spaNavigation) void navigateSameDocument(navigationState.spaCommittedUrl, { history: "replace" });
+  const fail = challengeUrl => {
+    if (!isCurrent() || navigationState.spaNavigation) return;
+    if (challengeUrl && canNavigateSameDocument(new URL(challengeUrl))) {
+      nativeLocation.replace(challengeUrl);
+      return;
+    }
+    void navigateSameDocument(navigationState.spaCommittedUrl, { history: "replace" });
   };
   const next = await prepareRouteFrame(destination, transaction.controller, request, sync, fail);
   if (navigationState.spaNavigation !== transaction) return false;
+  if (next.challenge) {
+    transaction.controller.abort();
+    loadDestinationDocument(transaction, destination.href);
+    return true;
+  }
   const committed = new URL(next.doc.URL);
   if (!canNavigateSameDocument(committed)) throw new Error("Unexpected route destination");
   next.show();
@@ -807,19 +817,28 @@ async function navigateSameDocument(value, options = {}) {
   try {
     if (VM_SPA && needsSiteRuntime(url)) return await renderRuntimeRoute(transaction, url);
     const response = await fetch(url.href, { credentials: "same-origin", signal: transaction.controller.signal, headers: { Accept: "text/html" } });
-    if (!response.ok) {
-      // Verification needs a document load. Wait for Retry and keep the theme enabled.
-      transaction.retryInDocument = response.headers.get("cf-mitigated") === "challenge" ||
-        (transaction.eventTabNavigation && (response.status === 401 || response.status === 403));
-      throw new Error("HLTV returned HTTP " + response.status + ".");
+    // A challenge needs a top-level browser navigation, even on a successful HTTP response.
+    if (response.headers.get("cf-mitigated") === "challenge") {
+      loadDestinationDocument(transaction, url.href);
+      return true;
     }
-    if (!/text\/html/i.test(response.headers.get("content-type") || "")) throw new Error("HLTV returned an unsupported response.");
     const destination = new URL(response.url || url.href);
     destination.hash = url.hash;
     if (!canNavigateSameDocument(destination)) throw new Error("The destination redirected outside supported HLTV pages.");
-    const source = prepareNavigationSource(await response.text(), destination);
+    const html = /text\/html/i.test(response.headers.get("content-type") || "") ? await response.text() : null;
     if (navigationState.spaNavigation !== transaction || transaction.controller.signal.aborted) return false;
     window.clearTimeout(timeout);
+    const parsed = html === null ? null : new DOMParser().parseFromString(html, "text/html");
+    if (parsed && isSecurityChallenge(parsed, destination.hostname)) {
+      loadDestinationDocument(transaction, destination.href);
+      return true;
+    }
+    if (!response.ok) {
+      transaction.retryInDocument = transaction.eventTabNavigation && (response.status === 401 || response.status === 403);
+      throw new Error("HLTV returned HTTP " + response.status + ".");
+    }
+    if (!parsed) throw new Error("HLTV returned an unsupported response.");
+    const source = prepareNavigationSource(parsed, destination);
     if (!source) {
       if (VM_SPA) return await renderRuntimeRoute(transaction, destination);
       loadDestinationDocument(transaction, destination.href);
