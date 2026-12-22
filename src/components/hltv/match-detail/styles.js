@@ -15,7 +15,7 @@ function installMatchTimelineStyles() {
   const style = createElement("style");
   style.id = "hltv-md3-match-timeline-styles";
   style.textContent = css0 + '\n' + simulationCss;
-  document.head.append(style);
+  installUserscriptStyle(style);
 }
 function installMatchDetailStyles() {
   if (document.getElementById("hltv-md3-match-detail-styles")) return;

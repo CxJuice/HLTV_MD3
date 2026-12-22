@@ -1,0 +1,154 @@
+html[data-hltv-md3] {
+  --md3-script-height: 1;
+  --md-sys-typescale-font-family: var(--md3-font);
+  --md-ref-typeface-brand: var(--md3-font);
+  --md-ref-typeface-plain: var(--md3-font);
+  font-family: var(--md3-font);
+}
+html[data-hltv-md3-language='zh-CN'] { --md3-script-height: 1.07; }
+html[data-hltv-md3] :is(#hltv-md3-match-detail-root, #hltv-md3-match-stats-root) {
+  --md-sys-typescale-label-large-font: var(--md3-font);
+}
+
+/* Older page sheets include !important font shorthands. Only replace the
+   family inside rebuilt UI, leaving icon fonts and code samples intact. */
+@layer md3-typography {
+  html[data-hltv-md3] body,
+  :is([data-hltv-md3-ui="true"], [id^="hltv-md3-"][id$="-root"], #hltv-md3-theme-settings,
+      #hltv-md3-appbar, #hltv-md3-navigation-bar, footer.md3f-mounted, .md3-discussion) {
+    font-family: var(--md3-font) !important;
+    font-size: var(--md-sys-typescale-body-medium-size) !important;
+    font-weight: var(--md3-body-weight) !important;
+    & :where(:not(.fa, .fas, .far, .fab, [class*="fa-"], [class*="material-symbol"], .material-icons,
+        svg, svg *, pre, pre *, code, code *, kbd, samp, .md3-theme-samples small)) {
+      font-family: var(--md3-font) !important;
+    }
+  }
+  /* Reserve stronger weights for a primary number, lead story or selection. */
+  html[data-hltv-md3] :is(.md3md-timeline-link[aria-current], .md3-nav-link[aria-current="page"],
+      .stats-top-menu-item.selected, [role="tab"][aria-selected="true"], .md3md-map-team.is-winner .md3md-map-score) {
+    font-weight: 600 !important;
+  }
+  html[data-hltv-md3] :is(.md3md-series-score, .md3md-series-score strong, .md3-article-title,
+      .md3-event-tab-context-title, .md3n-home-hero-title) {
+    font-weight: 500 !important;
+  }
+  html[data-hltv-md3] .md3md-series-score .md3md-positive { font-weight: 600 !important; }
+  html[data-hltv-md3] .md3md-series-score { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @container match-hero (width < 560px) {
+    html[data-hltv-md3] .md3md-series-score {
+      font-size: var(--md-sys-typescale-headline-medium-size) !important;
+      line-height: var(--md-sys-typescale-headline-medium-line-height) !important;
+    }
+  }
+  html[data-hltv-md3] :is(.md3n-home-card-description, .md3m-status-secondary,
+      .md3md-series-format, .md3md-date, .md3md-team-region, .md3md-format, .md3md-timeline-title,
+      .md3-settings-hint, .md3-settings-version, .md3-settings-row-copy span, .md3-theme-note) {
+    color: var(--md-sys-color-on-surface-variant) !important;
+  }
+  html[data-hltv-md3] :is(.md3md-timeline, .md3md-event-context, .md3-filter-panel, .md3m-calendar-card,
+      aside.md3n-home-stack .md3n-module:not(.md3n-featured-list), .md3-settings-section) {
+    background-color: var(--md-sys-color-surface-container-low) !important;
+    border-color: transparent !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+  }
+  html[data-hltv-md3] .md3-filter-panel .md3-filter-group {
+    background-color: var(--md-sys-color-surface-container-high) !important;
+    border-radius: 12px !important;
+  }
+  html[data-hltv-md3] :is(.md3md-card:not(.md3md-event-context), .md3ed-card, .md3r-day-section,
+      .md3r-featured-module, .md3p-data-card, .md3r-list-card) {
+    border-radius: 16px !important;
+    border-color: var(--md-sys-color-outline-variant) !important;
+  }
+  #hltv-md3-theme-settings .md3-settings-section {
+    padding: 24px !important;
+    border: 0 !important;
+  }
+  #hltv-md3-theme-settings .md3-settings-appearance { gap: 16px !important; }
+  #hltv-md3-theme-settings .md3-settings-section h3 {
+    color: var(--md-sys-color-primary) !important;
+    margin-top: 8px !important;
+  }
+}
+html[data-hltv-md3] :is(table, .md3m-time, .md3md-score, .md3-font-preview) {
+  font-variant-numeric: tabular-nums;
+}
+
+#hltv-md3-theme-settings .md3-font-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 16px;
+}
+.md3-font-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.md3-font-field { position: relative; flex: 1 1 200px; min-width: 0; }
+#hltv-md3-theme-settings .md3-font-settings md-outlined-select {
+  min-width: 0;
+  width: 100%;
+  --md-outlined-select-text-field-container-shape: 12px;
+}
+.md3-font-field::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 2px);
+  right: 18px;
+  border: 5px solid transparent;
+  border-top-color: var(--md-sys-color-on-surface-variant);
+  pointer-events: none;
+}
+.md3-font-field > span {
+  position: absolute;
+  inset: 0 auto auto 12px;
+  transform: translateY(-50%);
+  padding: 0 4px;
+  color: var(--md-sys-color-on-surface-variant);
+  background: var(--md-sys-color-surface-container-low);
+  pointer-events: none;
+}
+#hltv-md3-theme-settings .md3-font-family {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 56px;
+  border-radius: 12px;
+  padding: 0 42px 0 16px;
+  border: 1px solid var(--md-sys-color-outline);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-large-size);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.md3-font-field:focus-within > span { color: var(--md-sys-color-primary); }
+#hltv-md3-theme-settings .md3-font-family:focus { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+#hltv-md3-theme-settings .md3-font-load {
+  min-height: 40px;
+  border: 0;
+  padding: 0 16px;
+  border-radius: 24px;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: 500;
+  cursor: pointer;
+}
+#hltv-md3-theme-settings .md3-font-load:hover { box-shadow: inset 0 0 0 1px var(--md-sys-color-outline); }
+.md3-font-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.md3-font-preview small {
+  width: 100%;
+  color: var(--md-sys-color-on-surface-variant);
+}

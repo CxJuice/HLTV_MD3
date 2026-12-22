@@ -7,7 +7,7 @@ import { applyStreamVisibility } from './stream-settings.js';
 import { configureBrowserTranslation, protectInterface } from './browser-translation.js';
 
 import { PAGE_ROOT_IDS } from "./page-state.js";
-import { normalizeRoutePath, pageBuilderRootId } from "./routes.js";
+import { normalizeRoutePath, pageBuilderRootId, statsTabPath } from "./routes.js";
 const startupState = {};
 const STARTUP_COVER_ID = "hltv-md3-startup-cover";
 const STARTUP_COVER_STYLE_ID = "hltv-md3-startup-cover-style";
@@ -289,8 +289,14 @@ function installStartupRouteGuard() {
     // HLTV owns statistics filters. Its history update can arrive after the section
     // swap, with no MD3 navigation and no new page root to release a second cover.
     const stats = /^\/stats(?:\/|$)/.test(location.pathname) ? document.querySelector(".md3ts-mounted > .md3ts-root") : null;
-    if (stats?.dataset.hltvMd3RenderKey && stats.dataset.hltvMd3Route === normalizeRoutePath(location.pathname) &&
-        stats.dataset.hltvMd3RenderKey !== startupPageKey()) {
+    const route = normalizeRoutePath(location.pathname);
+    // Adding or removing a player swaps the comparison in place and also
+    // changes the path. Only accept that transition within the mounted view.
+    if (stats?.dataset.hltvMd3RenderKey && stats.dataset.hltvMd3RenderKey !== startupPageKey() &&
+        (stats.dataset.hltvMd3Route === route ||
+         (statsTabPath(route) === "/stats/players/compare" && statsTabPath(stats.dataset.hltvMd3Route) === "/stats/players/compare" &&
+          stats.querySelector(":scope > .stats-player-compare")))) {
+      if (stats.dataset.hltvMd3Route !== route) stats.dataset.hltvMd3Route = route;
       navigationState.spaCommittedUrl = location.href;
       startupState.startupNavigationTarget = startupPageKey();
       commitStartupPageRender();

@@ -3,6 +3,12 @@ import { dataAnchor } from "../../navigation/link.js";
 import { appendDataImage } from "../../media/image.js";
 import { sourceImage, sourceText } from "../../../data/source.js";
 import { safeProfileHref } from "./model.js";
+import { skinLabel } from "./skin-label.js";
+
+const wearNames = new Map([
+  ["FN", "Factory New"], ["MW", "Minimal Wear"], ["FT", "Field-Tested"],
+  ["WW", "Well-Worn"], ["BS", "Battle-Scarred"]
+]);
 
 function loadoutHref(link) {
   const href = safeProfileHref(link.getAttribute("href"));
@@ -15,12 +21,25 @@ function loadoutItem(link) {
   const href = loadoutHref(link);
   const card = createElement("div", "md3p-loadout-item");
   const skin = href ? dataAnchor(href, "md3p-loadout-skin") : createElement("div", "md3p-loadout-skin");
-  const name = sourceText(link, [".skin-title"]) || link.textContent.trim();
-  const wear = sourceText(link, [".wear"]);
-  appendDataImage(skin, sourceImage(link, ".skin-img", 240), "md3p-loadout-art", "");
-  skin.append(createElement("strong", "", [name, wear].filter(Boolean).join(" · ")));
-  card.append(skin);
   const wrapper = link.closest(".skins-wrapper");
+  const rarity = Array.from(wrapper?.classList || []).find(name => name.startsWith("rarity-"));
+  if (rarity) card.dataset.rarity = rarity.slice(7);
+  const { weapon, finish } = skinLabel(href ? new URL(href).pathname : "",
+    sourceText(link, [".skin-title"]), sourceText(link, [".skin-phase"]));
+  const art = createElement("div", "md3p-loadout-preview");
+  const picture = sourceImage(link, ".skin-img", 280);
+  appendDataImage(art, picture, "md3p-loadout-art", "");
+  const tags = createElement("div", "md3p-loadout-tags");
+  const special = sourceText(link, [".tags-container .tag-st", ".tags-container .tag-souvenir"]);
+  if (special) tags.append(createElement("span", "md3p-loadout-special", special === "SV" ? "Souvenir" : special === "ST" ? "StatTrak™" : special));
+  const wear = sourceText(link, [".wear"]);
+  if (wear) tags.append(createElement("span", "md3p-loadout-wear", wearNames.get(wear) || wear));
+  const copy = createElement("div", "md3p-loadout-copy");
+  copy.translate = false;
+  if (weapon) copy.append(createElement("span", "md3p-loadout-weapon", weapon));
+  copy.append(createElement("strong", "md3p-loadout-name", finish || picture?.alt || link.title || "Skin"));
+  skin.append(art, copy, tags);
+  card.append(skin);
   const stickers = createElement("div", "md3p-loadout-stickers");
   for (const item of wrapper?.querySelectorAll(":scope > .skin-stickers a[href]") || []) {
     const target = loadoutHref(item);
@@ -39,10 +58,12 @@ function buildPlayerLoadout(source) {
   const section = createElement("section", "md3p-data-card md3p-data-card-wide md3p-loadout");
   section.id = "hltv-md3-player-loadout";
   const title = sourceText(source, [".skins-inventory-header h2"]) || "Inventory";
-  section.append(createElement("h3", "md3p-data-heading", title));
+  const header = createElement("header", "md3p-loadout-header");
+  header.append(createElement("h3", "md3p-data-heading", title));
   const browse = source.querySelector(".skins-inventory-header a[href]");
   const href = browse && loadoutHref(browse);
-  if (href) section.append(dataAnchor(href, "md3p-loadout-browse", browse.textContent.trim()));
+  if (href) header.append(dataAnchor(href, "md3p-loadout-browse", browse.textContent.trim()));
+  section.append(header);
   for (const [selector, label] of [[".skins-slider-section", "Inventory"], [".skins-weapon-column.ct", "CT loadout"], [".skins-weapon-column.t", "T loadout"]]) {
     const grid = createElement("div", "md3p-loadout-grid");
     for (const link of source.querySelectorAll(selector + " a.skin-top[href]")) {
@@ -50,8 +71,10 @@ function buildPlayerLoadout(source) {
     }
     if (!grid.childElementCount) continue;
     const group = createElement("details", "md3p-loadout-group");
-    group.open = label === "Inventory";
-    group.append(createElement("summary", "", label + " (" + grid.childElementCount + ")"), grid);
+    group.open = !section.querySelector(".md3p-loadout-group");
+    const summary = createElement("summary");
+    summary.append(createElement("span", "", label), createElement("span", "md3p-loadout-count", String(grid.childElementCount)));
+    group.append(summary, grid);
     section.append(group);
   }
   return section.querySelector(".md3p-loadout-group") ? section : null;

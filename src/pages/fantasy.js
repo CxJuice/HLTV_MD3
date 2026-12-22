@@ -49,7 +49,8 @@ function rebuildFantasyPage(refresh = false) {
     const card = buildFantasyInformation(item);
     if (card && card.childElementCount > 1) information.append(card);
   });
-  root.replaceChildren(dashboard);
+  const title = createElement("h1", "md3fant-page-title", "Fantasy");
+  root.replaceChildren(title, dashboard);
   if (information.childElementCount) root.append(information);
   if (!root.isConnected) source.append(root);
   installFantasyStyles();

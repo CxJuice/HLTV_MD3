@@ -1,0 +1,94 @@
+/* Shared by the stats index, team, lineup and player views. */
+html[data-hltv-md3] :is(#hltv-md3-team-stats-root,.md3ts-root) {
+  > button.md3ts-toggle {
+    display: flex; position: relative; align-items: center; gap: 10px; width: 100%;
+    margin: 0 0 12px; min-height: 48px!important; padding: 0 18px!important;
+    border: 1px solid var(--line)!important; border-radius: 16px!important; background: var(--sheet)!important;
+    color: var(--ink)!important; font-size: var(--md-sys-typescale-title-small-size)!important;
+    font-weight: 550; cursor: pointer; box-sizing: border-box; text-align: start;
+    &::after { margin-inline-start: auto; margin-inline-end: 4px; width: 7px; height: 7px; }
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    > svg { color: var(--accent); }
+  }
+  .md3ts-toggle > svg, .md3ts-search-icon {
+    width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round;
+  }
+  .md3ts-tool-summary { display: flex; gap: 6px; min-width: 0; overflow: hidden; }
+  .md3ts-tool-summary > span {
+    display: flex; gap: 4px; align-items: center; border-radius: 8px; padding: 3px 8px;
+    font-size: var(--md-sys-typescale-label-medium-size); background: var(--selected);
+    color: var(--md-sys-color-on-secondary-container); white-space: nowrap;
+  }
+  .md3ts-toggle[aria-expanded=true] .md3ts-tool-summary { display: none; }
+  > button.md3ts-toggle[hidden] { display: none!important; }
+  > button.md3ts-toggle:has(+ .md3ts-tools:not([hidden])) {
+    margin: 0; border-radius: 16px 16px 0 0!important;
+    background: var(--soft)!important;
+  }
+  > .md3ts-toggle + .md3ts-tools { margin: -1px 0 12px; }
+  > .md3ts-toggle + .md3ts-tools #stats-sidebar { border-radius: 0 0 16px 16px; padding: 12px 16px; }
+  .md3so-search .search-input-con, .md3sl-search { position: relative; display: flex; align-items: center; }
+  .md3ts-search-icon { pointer-events: none; position: absolute; inset-inline-start: 13px; z-index: 1; color: var(--muted); }
+  :is(.md3so-nav-link,.md3ts-advanced summary,.stats-table-padding-button,.stats-filter-chip-toggle) { position: relative; }
+  md-ripple { border-radius: inherit; pointer-events: none; }
+  :is(#stats-sidebar input.navsearchinput, input.md3sl-query, .compare-card input.player-search-input) {
+    box-sizing: border-box!important; height: 40px!important; min-height: 40px!important;
+    background: var(--sheet)!important; color: var(--ink)!important; padding: 0 16px!important;
+    margin: 0!important; border: 1px solid var(--md-sys-color-outline)!important;
+    border-radius: 20px!important; font: inherit; font-size: var(--md-sys-typescale-body-medium-size)!important;
+    line-height: 20px!important; box-shadow: none!important;
+    &::placeholder { color: var(--muted); opacity: 1; }
+    &:focus { outline: 2px solid var(--accent)!important; outline-offset: -2px; }
+  }
+  :is(#stats-sidebar .md3so-search input.navsearchinput,.md3sl-search input.md3sl-query) { padding-inline-start: 40px!important; }
+  .stats-filter-chip > .stats-filter-chip-options, #stats-sidebar .md3so-options {
+    box-sizing: border-box; padding: 8px 0!important; margin: 0!important;
+    background: var(--md-sys-color-surface-container)!important; color: var(--ink);
+    border: 0!important; border-radius: 8px!important; box-shadow: 0 2px 6px #0003, 0 1px 2px #0002;
+    overscroll-behavior: contain; overflow-y: auto;
+  }
+  .stats-filter-chip-options:not(.grid) > .stats-filter-chip-option,
+  #stats-sidebar .md3so-options .sidebar-single-line-item {
+    display: flex; align-items: center; box-sizing: border-box; gap: 12px;
+    min-height: 44px; padding: 8px 16px!important; line-height: 20px;
+    border-radius: 0!important; text-decoration: none;
+  }
+  .stats-min-maps-chip .stats-filter-chip-options { width: min(304px, calc(100vw - 32px)); }
+  .stats-min-maps-hint { padding: 6px 16px 10px; color: var(--muted); line-height: 20px; }
+  .stats-min-maps-option { justify-content: space-between; }
+  .stats-min-maps-option-label { display: flex; gap: 4px; flex-wrap: wrap; align-items: baseline; }
+  .stats-min-maps-option-rows { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  :is(.stats-min-maps-option-rows,.stats-min-maps-option-tag,.stats-min-maps-hint,.stats-min-maps-other-max) {
+    font-size: var(--md-sys-typescale-body-small-size)!important; font-weight: 400; color: var(--muted);
+  }
+  .stats-min-maps-other {
+    display: flex; align-items: center; gap: 8px; padding: 12px 16px 4px; margin: 4px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .stats-min-maps-other input.stats-min-maps-input {
+    box-sizing: border-box; width: 80px!important; height: 40px!important;
+    min-height: 40px!important; padding: 0 8px!important; margin: 0!important;
+  }
+  .stats-min-maps-other-max { margin-inline-start: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-hltv-md3] .md3ts-root {
+    :is(.md3so-options:not([hidden]),.stats-filter-chip-options:not(.hidden)) {
+      animation: md3-filter-enter 200ms var(--md-sys-motion-easing-emphasized-decelerate)!important;
+    }
+    .md3ts-advanced[open] > .stats-filter-advanced {
+      animation: md3-filter-enter 200ms var(--md-sys-motion-easing-emphasized-decelerate);
+      transform-origin: top left;
+    }
+    :is(.stats-filter-chip-toggle,.md3so-filter-group,.md3ts-toggle,.md3ts-advanced summary)::after {
+      transition: transform var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard)!important;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .md3ts-root md-ripple { display: none!important; }
+}
+@keyframes md3-filter-enter {
+  from { opacity: 0; transform: scale(.96, .88); }
+  to { opacity: 1; transform: none; }
+}

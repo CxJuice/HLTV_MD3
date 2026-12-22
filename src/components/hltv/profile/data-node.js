@@ -88,6 +88,12 @@ function renderProfileDataNode(source, budget, depth = 0, hiddenAncestor = false
     return value ? document.createTextNode(value) : null;
   }
   if (!(source instanceof Element) || hiddenAncestor || source.hidden || source.classList.contains("hidden") || isHiddenThemeVariant(source) || source.getAttribute("aria-hidden") === "true") return null;
+  if (source.matches('#scroll-to-top-button') && source.closest('.bc-betting-site-text')) {
+    const button = createNativeButton({ className: 'md3b-scroll-top', label: 'Back to top' });
+    button.type = 'button';
+    button.addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+    return button;
+  }
   // Keep vendor rows out of the generic fallback for unrecognized loadout layouts.
   if (source.matches("#skins-loadout :is(.skin-bottom,.skin-site-wrapper,.skin-site-price,.skins-site-logo)")) return null;
   // HLTV splits highlighted terms and even individual spaces into separate spans.

@@ -36,12 +36,11 @@ import { rebuildPlayerArchive } from "../pages/player-archive.js";
 import { rebuildForumHome } from "../pages/forums.js";
 import { rebuildStatsOverview, rebuildStatsDataPage } from "../pages/stats.js";
 import { rebuildStatsTeamPage } from "../pages/stats-team.js";
-import { rebuildStatsPlayerPage } from "../pages/stats-player.js";
+import { mountStatsIndex, rebuildStatsPlayerPage } from "../pages/stats-player.js";
 import { rebuildStatsMatchPage } from "../pages/stats-match.js";
 import { rebuildMajorPage } from "../pages/major.js";
 import { rebuildFantasyPage } from "../pages/fantasy.js";
 import { rebuildGalleryArchive, rebuildGalleryPhotoView, rebuildGalleryAlbum } from "../pages/gallery.js";
-import { rebuildStatsLeaderboards } from "../pages/stats-leaderboards.js";
 import { rebuildGenericContentPage } from "../pages/generic.js";
 function hasCurrentPageRoot() {
   const route = normalizeRoutePath(location.pathname);
@@ -128,7 +127,7 @@ function pageBuilders() {
     galleryView: rebuildGalleryPhotoView,
     galleryAlbum: rebuildGalleryAlbum,
     article: rebuildArticleContent,
-    statsLeaderboards: rebuildStatsLeaderboards,
+    statsLeaderboards: mountStatsIndex,
     generic: rebuildGenericContentPage
   };
 }

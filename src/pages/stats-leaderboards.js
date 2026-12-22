@@ -1,29 +1,19 @@
-import { createFilterLayout, createFilterPanel, createFilterField } from '../components/selection/filters.js';
+import { createFilterPanel, createFilterField } from '../components/selection/filters.js';
 import {createListItem} from "../components/collections/list-item.js";
 import { location } from "../core/navigation.js";
 import { installStatsLeaderboardsStyles } from "../components/hltv/stats-leaderboards/styles.js";
 import { createElement } from "../components/foundation/element.js";
-import { createActionLink } from "../components/actions/button.js";
 import { sourceText, sourceImage } from "../data/source.js";
 import { createNativeControl } from "../components/inputs/native-control.js";
 import { dataAnchor } from "../components/navigation/link.js";
 import { createCard } from "../components/containment/card.js";
 import { createList } from "../components/collections/list.js";
 import { appendDataImage } from "../components/media/image.js";
-import { installStructuralStyles } from "../layout/structural.js";
-function rebuildStatsLeaderboards() {
-  if (!location.pathname.startsWith("/stats/leaderboards")) return;
-  const grid = document.querySelector(".colCon");
-  const source = document.querySelector(".contentCol .stats-section.stats-event-leaders");
-  const sourceColumns = source?.querySelector(".columns");
-  if (!grid || !source || !sourceColumns || document.getElementById("hltv-md3-leaderboards-root")) return;
+
+function decorateLeaderboards(source) {
   installStatsLeaderboardsStyles();
-  const root = createElement("main", "md3lb-root");
-  root.id = "hltv-md3-leaderboards-root";
-  root.setAttribute("aria-label", "Player statistics leaderboards");
-  const header = createElement("header", "md3lb-header");
-  const title = createElement("h1", "md3lb-title", "Player leaderboards");
-  header.append(title, createActionLink("/stats", "md3lb-overview-link", "Statistics overview", { primary: false, compact: false }));
+  const sourceColumns = source.querySelector(".columns");
+  if (!sourceColumns) return;
   const sourceMenu = source.querySelector(".stats-top-menu");
   const filtersCard = createFilterPanel({ tag: "section", className: "md3lb-filters" });
   filtersCard.append(createElement("h2", "md3lb-section-title", "Refine results"));
@@ -84,10 +74,10 @@ function rebuildStatsLeaderboards() {
       metricHeader.append(metricLink ? dataAnchor(metricLink.getAttribute("href"), "md3lb-card-title", headingSource.textContent.trim()) : createElement("h2", "md3lb-card-title", headingSource.textContent.trim()));
       metric.append(metricHeader);
       const list = createList({ tag: "ol", className: "md3lb-list" });
-      Array.from(listSource.querySelectorAll(":scope > .leader, :scope > .stats-row.runner-up")).slice(0, 5).forEach((leaderSource, index) => {
+      Array.from(listSource.querySelectorAll(":scope > .leader, :scope > .stats-row.runner-up")).forEach((leaderSource, index) => {
         const playerLink = leaderSource.querySelector('.leader-player .leader-name a[href], a[href*="/stats/players/"]');
         if (!playerLink) return;
-        const player = dataAnchor(playerLink.getAttribute("href"), "md3lb-player");
+        const player = createElement("div", "md3lb-player");
         player.append(createElement("span", "md3lb-rank", String(index + 1)));
         const avatar = sourceImage(leaderSource, ".leader-picture", 60);
         if (avatar) appendDataImage(player, avatar, "md3lb-avatar", avatar.alt || "");
@@ -102,7 +92,7 @@ function rebuildStatsLeaderboards() {
         const teamLink = leaderSource.querySelector('.leader-team a[href], a[href*="/stats/teams/"]');
         const team = teamLink ? dataAnchor(teamLink.getAttribute("href"), "md3lb-team", teamLink.textContent.trim()) : null;
         const teamLogo = sourceImage(leaderSource, ".team-logo:not(.night-only)", 32);
-        const nameLine = createElement("span", "md3lb-name-line");
+        const nameLine = dataAnchor(playerLink.getAttribute("href"), "md3lb-name-line");
         if (flag) appendDataImage(nameLine, flag, "md3lb-flag", flag.alt || "");
         nameLine.append(name);
         copy.append(nameLine);
@@ -121,11 +111,18 @@ function rebuildStatsLeaderboards() {
       leaderboardGrid.append(metric);
     });
   });
-  root.append(header, filterGrid.childElementCount ? createFilterLayout(leaderboardGrid, filtersCard) : leaderboardGrid);
-  grid.classList.add("md3-leaderboards-mounted");
-  grid.append(root);
-  installStructuralStyles();
+  // Leave unfamiliar or empty native views intact.
+  if (leaderboardGrid.childElementCount && leaderboardGrid.querySelector(".md3lb-player")) {
+    if (leaderboardGrid.childElementCount === 1) {
+      leaderboardGrid.classList.add("md3lb-detail");
+      const back = source.querySelector("a[href^='/stats/leaderboards?']");
+      const href = back?.getAttribute("href") || "/stats/leaderboards" + location.search;
+      leaderboardGrid.querySelector(".md3lb-card-header").append(dataAnchor(href, "md3lb-back", "Leaderboards"));
+    }
+    sourceColumns.replaceWith(leaderboardGrid);
+    if (filterGrid.childElementCount && !source.querySelector(".stats-filter-menu")) sourceMenu.replaceWith(filtersCard);
+  }
 }
 export {
-  rebuildStatsLeaderboards
+  decorateLeaderboards
 };

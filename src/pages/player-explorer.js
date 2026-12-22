@@ -137,6 +137,13 @@ function rebuildPlayerExplorerPage() {
   });
   const filterTitle = filterSource.querySelector(".sidebar-headline");
   if (filterTitle) filterTitle.textContent = "Advanced filters";
+  filterSource.querySelectorAll('.filter-age-input').forEach((input, index) => {
+    if (input.labels?.length || input.hasAttribute('aria-label') || input.hasAttribute('aria-labelledby')) return;
+    const label = input.parentElement?.querySelector(':scope > .text-ellipsis');
+    if (!label?.textContent.trim()) return;
+    label.id ||= `md3pe-age-label-${index}`;
+    input.setAttribute('aria-labelledby', label.id);
+  });
   filterCard.append(filterSource);
   if (readMiniGames().has("/game/timeline")) {
     actions.prepend(createActionLink("/game/timeline", "md3pe-game-action", "Play Timeline", { compact: true }));

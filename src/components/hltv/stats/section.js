@@ -1,59 +1,16 @@
 import { createElement } from "../../foundation/element.js";
-import { pageFrame, pageListen, PageMutationObserver } from "../../../core/resources.js";
+import { PageMutationObserver } from "../../../core/resources.js";
 import { installUserscriptStyle } from "../../../core/styles.js";
+import { supportFilterMenus, installToolsToggle, decorateFilterControls } from "./filter-controls.js";
 import styles from "../team-stats/team-stats.css";
-
-// Native handlers normally own these menus. If they did not respond to a click,
-// expose the original option links, including every active query parameter.
-function supportFilterMenus(root) {
-  let fallback;
-  let pending;
-  function close() {
-    if (!fallback) return;
-    fallback.menu.classList.add("hidden");
-    fallback.button.setAttribute("aria-expanded", "false");
-    fallback = null;
-  }
-  pageListen(document, "keydown", event => {
-    if (event.key !== "Escape") return;
-    // A fast Escape can dismiss the native menu before the fallback frame runs.
-    pending = null;
-    if (!fallback) return;
-    fallback.button.focus();
-    close();
-  }, true);
-  pageListen(document, "click", event => {
-    pending = null;
-    const button = event.target.closest?.(".stats-filter-chip-toggle");
-    if (fallback?.menu.contains(event.target)) return;
-    const closing = button && button === fallback?.button;
-    close();
-    if (!button || closing || !root.contains(button)) return;
-    const menu = button.parentElement.querySelector(".stats-filter-chip-options");
-    if (!menu?.classList.contains("hidden")) return;
-    const request = { button, menu };
-    pending = request;
-    pageFrame(() => {
-      if (pending !== request) return;
-      pending = null;
-      if (!menu.isConnected || !menu.classList.contains("hidden") || button.getAttribute("aria-expanded") === "true") return;
-      close();
-      fallback = request;
-      menu.classList.remove("hidden");
-      button.setAttribute("aria-expanded", "true");
-      menu.style.left = "0";
-      const box = menu.getBoundingClientRect();
-      const shift = Math.min(0, document.documentElement.clientWidth - 12 - box.right);
-      menu.style.left = Math.max(12 - box.left, shift) + "px";
-    });
-  }, true);
-}
+import controlStyles from "./filter-controls.css";
 
 function decorateSection(root, source, label, header, decorate) {
   const tools = root.querySelector(":scope > .md3ts-tools");
   const hero = header(source, tools);
-  root.querySelector(":scope > .md3ts-hero")?.remove();
-  root.prepend(hero);
+  const previous = root.querySelector(":scope > .md3ts-hero");
+  if (previous) previous.replaceWith(hero);
+  else root.prepend(hero);
   const tabs = source.querySelector(":scope > .stats-top-menu");
   tabs?.setAttribute("role", "navigation");
   tabs?.setAttribute("aria-label", label);
@@ -62,7 +19,11 @@ function decorateSection(root, source, label, header, decorate) {
   const title = advanced?.querySelector(".stats-filter-advanced-title");
   if (title) {
     const details = createElement("details", "md3ts-advanced");
-    details.open = Boolean(advanced.querySelector(".stats-filter-chip.active, .stats-filter-chip-option.selected[data-chip-active]"));
+    // HLTV also marks the default Everyone role active. Only inspect the
+    // displayed role, since every dropdown contains the Everyone option.
+    details.open = Boolean(advanced.querySelector(
+      ".stats-filter-chip.active:not(:has(> .stats-filter-chip-toggle .role-pill--everyone)), .stats-filter-chip-option.selected[data-chip-active]"
+    ));
     // An earlier collapsed preference must not hide an active opponent or side.
     if (details.open) details.dataset.md3TransientDisclosure = "";
     const summary = createElement("summary");
@@ -74,6 +35,7 @@ function decorateSection(root, source, label, header, decorate) {
     details.append(summary, advanced);
   }
   decorate(source);
+  decorateFilterControls(root);
   for (const button of source.querySelectorAll(".stats-table-padding-button")) {
     const density = button.classList.contains("stats-table-small-padding") ? "Compact" :
       button.classList.contains("stats-table-large-padding") ? "Comfortable" : "Default";
@@ -103,7 +65,7 @@ export function mountStatsSection(rootId, label, header, decorate) {
   const source = document.querySelector(".colCon > .contentCol > .stats-section");
   const columns = source?.closest(".colCon");
   if (!columns || columns.querySelector(".md3ts-root")) return;
-  const style = createElement("style", "", styles);
+  const style = createElement("style", "", styles + "\n" + controlStyles);
   style.id = "hltv-md3-team-stats-styles";
   installUserscriptStyle(style);
   const root = source.parentElement;
@@ -117,6 +79,7 @@ export function mountStatsSection(rootId, label, header, decorate) {
     tools.hidden = true;
     tools.append(sidebar);
     source.before(tools);
+    installToolsToggle(tools);
   }
   // Keep the original nodes and the direct contentCol > .stats-section relationship.
   // HLTV replaces just the section and sidebar when a filter is applied.
@@ -124,10 +87,22 @@ export function mountStatsSection(rootId, label, header, decorate) {
   columns.classList.add("md3ts-mounted");
   decorateSection(root, source, label, header, decorate);
   let current = source;
-  new PageMutationObserver(() => {
+  const tools = root.querySelector(":scope > .md3ts-tools");
+  let currentSidebar = sidebar;
+  const observer = new PageMutationObserver(() => {
     const next = root.querySelector(":scope > .stats-section");
-    if (!next || next === current) return;
-    current = next;
-    decorateSection(root, next, label, header, decorate);
-  }).observe(root, { childList: true });
+    if (!next) return;
+    const nextSidebar = tools?.querySelector("#stats-sidebar");
+    if (next !== current) {
+      current = next;
+      decorateSection(root, next, label, header, decorate);
+    } else if (nextSidebar && nextSidebar !== currentSidebar) {
+      // Out-of-band sidebar swaps may arrive separately from the table.
+      root.querySelector(":scope > .md3ts-hero")?.replaceWith(header(next, tools));
+      decorateFilterControls(root);
+    }
+    currentSidebar = nextSidebar;
+  });
+  observer.observe(root, { childList: true });
+  if (tools) observer.observe(tools, { childList: true });
 }

@@ -113,7 +113,11 @@ function installDisclosurePersistence() {
     if (!root || !node.matches("details") && !["true", "false"].includes(expansionValue(node))) return;
     const legacyKey = node.dataset.md3DisclosureStorageKey || disclosureStorageKey(node, root);
     // Points, rank and roster names change. Remember the team, not its summary.
-    const key = node.dataset.md3RosterTeam ? JSON.stringify([root.id, "roster", node.dataset.md3RosterTeam]) : legacyKey;
+    let key = node.dataset.md3RosterTeam ? JSON.stringify([root.id, "roster", node.dataset.md3RosterTeam]) : legacyKey;
+    // The same tools panel survives switches between different statistics roots.
+    if (node.matches(".md3ts-toggle") && root.classList.contains("md3so-index")) {
+      key = JSON.stringify(["stats-index", "md3ts-toggle"]);
+    }
     bound.set(node, key);
     node.dataset.md3DisclosureKey = key;
     const states = readDisclosureStates();

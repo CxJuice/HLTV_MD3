@@ -4,6 +4,7 @@ import loginLayout from "./login.css";
 import accountLayout from "./account.css";
 import appBarLayout from "./app-bar.css";
 import motionLayout from "./motion.css";
+import sortIndicators from "../components/collections/sort-indicators.css";
 import { installUserscriptStyle } from "../core/styles.js";
 import { installPageTypographyStyles } from "./typography.js";
 function installStructuralStyles() {
@@ -113,7 +114,8 @@ function installStructuralStyles() {
     appBarLayout,
     accountLayout,
     loginLayout,
-    motionLayout
+    motionLayout,
+    sortIndicators
   ].join("\n");
   installUserscriptStyle(style);
   installPageTypographyStyles();

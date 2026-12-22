@@ -6,6 +6,7 @@ import { createNativeButton } from '../actions/native-button.js';
 import { createButton } from '../actions/button.js';
 import { createTextField } from '../inputs/text-field.js';
 import { createSelect } from '../inputs/select.js';
+import { createFontSettings } from './font-settings.js';
 import { installUserscriptStyle } from '../../core/styles.js';
 import { resourcesState } from '../../core/resources.js';
 import { currentTheme, currentThemeColor, currentThemeColors, previewTheme, clearThemePreview, saveThemePreferences } from '../../core/theme.js';
@@ -105,7 +106,9 @@ function openThemeSettings(opener = document.activeElement) {
   });
   const preferences = createElement('div', 'md3-theme-pair');
   preferences.append(locale, mode);
-  appearance.append(preferences, createElement('h3', '', bilingual('Theme colors', '主题配色')));
+  const fonts = createFontSettings();
+  appearance.append(preferences, createElement('h3', '', bilingual('Typography', '字体与排版')),
+    fonts.panel, createElement('h3', '', bilingual('Theme colors', '主题配色')));
   const presets = createElement('div', 'md3-theme-presets'); presets.setAttribute('aria-label', bilingual('Color presets', '预设主题色'));
   for (const [label, color] of [[bilingual('Blue', '蓝色'), DEFAULT_THEME_COLOR], [bilingual('Purple', '紫色'), '#6750a4'], [bilingual('Green', '绿色'), '#008b63'], [bilingual('Orange', '橙色'), '#b85b00'], [bilingual('Rose', '玫红'), '#bd3868'], [bilingual('Teal', '青色'), '#006f84']]) {
     const swatch = createNativeButton({ className: 'md3-theme-swatch', ariaLabel: label });
@@ -147,7 +150,7 @@ function openThemeSettings(opener = document.activeElement) {
   };
   const flags = readFlagSettings();
   const hideFlags = addModuleSwitch(appearance, bilingual('Hide flags', '隐藏国旗'), bilingual('Hide country and region flags, including national team flags.', '隐藏全站国旗和地区旗帜，包括国家队的国旗。'), flags.hidden);
-  const teamLogos = addModuleSwitch(appearance, bilingual('Use team logos', '使用队标替换国旗'), bilingual('Use club logos in matches and results. Keep national team flags.', '在赛程和赛果中使用俱乐部队标，不会替换国家队的国旗。'), flags.logos);
+  const teamLogos = addModuleSwitch(appearance, bilingual('Use team logos', '使用队标替换国旗'), bilingual('Use club logos in matches, results and team statistics. Keep national team flags.', '在赛程、赛果和战队统计中使用俱乐部队标，保留国家队国旗。'), flags.logos);
   const bettingSwitch = addModuleSwitch(appearance, 'Show betting content', 'Show betting tabs, odds, analysis and related forum links.', readBettingVisibility());
   bettingSwitch.parentElement.lang = 'en';
   bettingSwitch.parentElement.translate = false;
@@ -230,6 +233,7 @@ function openThemeSettings(opener = document.activeElement) {
     saveBettingVisibility(bettingSwitch.selected);
     saveStreamVisibility({ player: playerSwitch.selected, directory: directorySwitch.selected });
     saveFooterVisibility({ shop: shopSwitch.selected, app: appSwitch.selected, links: linksSwitch.selected });
+    fonts.save();
     saveLanguage(locale.value);
     leave();
   };
@@ -246,6 +250,7 @@ function openThemeSettings(opener = document.activeElement) {
     }
     mode.value = 'system';
     locale.value = 'auto';
+    fonts.reset();
     for (const control of [hideFlags, teamLogos]) setSwitchSelected(control, false);
     for (const control of [bettingSwitch, playerSwitch, directorySwitch, shopSwitch, appSwitch, linksSwitch]) {
       setSwitchSelected(control, true);
@@ -257,7 +262,7 @@ function openThemeSettings(opener = document.activeElement) {
   save.addEventListener('click', saveSettings);
   form.addEventListener('submit', event => { event.preventDefault(); saveSettings(); });
   page.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !event.defaultPrevented && !mode.open && !locale.open) leave();
+    if (event.key === 'Escape' && !event.defaultPrevented && !mode.open && !locale.open && !fonts.open) leave();
   });
   if (push) {
     pageHistory.pushState({ ...window.history.state, hltvMd3SettingsEntry: true, hltvMd3ReturnScroll: origin.scroll }, '', settingsHash);

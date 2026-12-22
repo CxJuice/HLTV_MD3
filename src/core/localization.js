@@ -4,7 +4,7 @@ import { labels } from './zh-cn.js';
 const lookup = new Map(Object.entries(labels).map(([key, value]) => [key.toLowerCase(), value]));
 const names = {
   match: '场比赛', result: '条赛果', event: '项赛事', player: '名选手', team: '支战队',
-  map: '张地图', round: '个回合', story: '篇新闻', photo: '张照片', comment: '条评论',
+  map: '张地图', round: '个回合', row: ' 行', story: '篇新闻', photo: '张照片', comment: '条评论',
   reply: '条回复', point: '分', year: '年', month: '个月', week: '周', day: '天',
   hour: '小时', minute: '分钟', second: '秒', viewer: '名观众', stream: '个直播',
   discussion: '条讨论', 'latest move': '条转会', 'recent match': '场近期比赛', 'starred match': '场星级比赛'
@@ -37,9 +37,30 @@ function translateLabel(text) {
   let result = label(text);
   let m;
   if (!result) {
-    if ((m = text.match(/^(.+?)(:|…|\.{3}| \([\d,]+\)| [·•] [\d,]+)$/))) {
+    if ((m = text.match(/^max (\d+)$/i))) {
+      result = '最多 ' + m[1];
+    } else if ((m = text.match(/^Based on ([\d,]+) maps?$/i))) {
+      result = '基于 ' + m[1] + ' 张地图';
+    } else if ((m = text.match(/^1 on ([1-5])( clutches)?$/i))) {
+      result = '1 对 ' + m[1] + (m[2] ? ' 残局' : '');
+    } else if ((m = text.match(/^Map stats for (.+)$/i))) {
+      result = m[1] + ' 地图数据';
+    } else if ((m = text.match(/^Heatmap based on ([\d,]+) kills?\.?$/i))) {
+      result = '热力图基于 ' + m[1] + ' 次击杀';
+    } else if ((m = text.match(/^(.+?)(:|…|\.{3}| \([\d,]+\)| [·•] [\d,]+)$/))) {
       const base = label(m[1]);
       if (base) result = base + (m[2] === ':' ? '：' : m[2]);
+    } else if ((m = text.match(/^(\d+) results? selected\.$/))) {
+      result = '已确定 ' + m[1] + ' 场赛果';
+    } else if ((m = text.match(/^(Win|Loss) → (\d+:\d+)$/))) {
+      result = label(m[1]) + ' → ' + m[2];
+    } else if ((m = text.match(/^(\d+:\d+) · (Advance|Eliminated)$/))) {
+      result = m[1] + ' · ' + label(m[2]);
+    } else if ((m = text.match(/^vs top (\d+) opponents$/i))) {
+      result = '对阵前 ' + m[1] + ' 名';
+    } else if ((m = text.match(/^(\d{1,2}) ([A-Za-z]{3,4}) – (\d{1,2}) ([A-Za-z]{3,4}) (\d{4})$/)) &&
+        isMonth(m[2].slice(0, 3)) && isMonth(m[4].slice(0, 3))) {
+      result = m[5] + '年' + label(m[2].slice(0, 3)) + m[1] + '日 – ' + label(m[4].slice(0, 3)) + m[3] + '日';
     } else if ((m = text.match(/^Starts in (\d+)d (\d+)h (\d+)m$/))) {
       result = '距开赛 ' + m[1] + ' 天 ' + m[2] + ' 小时 ' + m[3] + ' 分';
     } else if ((m = text.match(/^Show all (\d+) matches$/))) {
@@ -63,6 +84,8 @@ function translateLabel(text) {
       result = '（' + m[1] + ' 张地图）';
     } else if ((m = text.match(/^Show (\d+) more$/))) {
       result = '再显示 ' + m[1] + ' 条';
+    } else if ((m = text.match(/^(\d+) of (\d+) rows$/))) {
+      result = m[1] + ' / ' + m[2] + ' 行';
     } else if ((m = text.match(/^(\d+) of (\d+) comments$/))) {
       result = '已显示 ' + m[1] + ' / ' + m[2] + ' 条评论';
     } else if ((m = text.match(/^(\d+) shown · (\d+) of (\d+) loaded$/))) {
@@ -158,7 +181,7 @@ const preserve = [
   '.md3-article-author', '.md3-article-summary', '.md3-article-body p:not(.md3a-related-story)',
   '.news-vote-option-name', '.prediction-footer li', '.leaderboard-row .player',
   '[class*="-nickname"]', '[class*="-username"]', '[class*="-player-name"]', '[class*="-team-name"]:not(.md3md-map-team-name)',
-  'a[href*="/player/"]:not(.md3n-player-card,.md3p-team-player-card)', 'a[href*="/team/"]:not(.md3md-team)', '#popupsettings .nav-popup-header a.right',
+  'a[href*="/player/"]:not(.md3n-player-card,.md3p-team-player-card,.md3ts-profile)', 'a[href*="/team/"]:not(.md3md-team,.stats-top-menu-item)', '#popupsettings .nav-popup-header a.right',
   '.md3p-title', '.md3p-real-name', '.md3p-team-player-identity', '.md3-account-name',
   '.md3n-player-name', '.md3-discussion-parent', '.forum-middle', '.authorAnchor'
 ].join(',');
@@ -185,6 +208,8 @@ function predictionCopy(text) {
   return null;
 }
 const originals = new WeakMap();
+const ratingLabels = new Map([['Good', '优秀'], ['Okay', '一般'], ['Poor', '偏低'], ['Avg.', '平均']]);
+const valveEventLabels = new Map([['Both', '全部赛事'], ['Ranked', '排名赛'], ['Unranked', '非排名赛']]);
 
 // Track the actual source per node, including whitespace and casing. A live
 // scoreboard or a React update can replace it between language switches.
@@ -195,6 +220,30 @@ function localize(node, key, value, enabled, write) {
   if (enabled && last?.output === value) return;
   const source = last?.output === value ? last.source : value;
   let output = enabled ? chineseLabel(source) : source;
+  if (enabled && key === 'text' && /^Round \d+$/.test(source) && node.parentElement?.classList.contains('md3ed-swiss-round-title')) {
+    output = '第' + source.slice(6) + '轮';
+  }
+  if (enabled && key === 'text' && ratingLabels.has(source.trim()) && node.parentElement?.closest('.player-summary-stat-box')) {
+    output = source.replace(source.trim(), ratingLabels.get(source.trim()));
+  }
+  if (enabled && key === 'text' && source.trim() === 'Both' && node.parentElement?.closest('.stats-filter-chip:has([data-chip-value="CS2"]), .filter-column-content:has(> a[href*="csVersion=CS2"])')) {
+    output = source.replace('Both', '全部版本');
+  }
+  if (enabled && key === 'text' && valveEventLabels.has(source.trim()) && node.parentElement?.closest('.md3so-valve')) {
+    output = source.replace(source.trim(), valveEventLabels.get(source.trim()));
+  }
+  if (enabled && key === 'text' && /^\s*Top \d+\s*$/.test(source) && node.parentElement?.closest('.stats-filter-chip, #stats-sidebar')) {
+    output = source.replace('Top ', '前 ');
+  }
+  if (enabled && key === 'text' && (source === 'Event' || source === 'Match type') && node.parentElement?.classList.contains('stats-filter-chip-label')) {
+    output = source === 'Event' ? '赛事类型' : '比赛阶段';
+  }
+  if (enabled && key === 'text' && (source === 'From' || source === 'To') && node.parentElement?.closest('.stats-time-field')) {
+    output = source === 'From' ? '开始日期' : '结束日期';
+  }
+  if (enabled && key === 'text' && /^\s*\d+ years?\s*$/.test(source) && node.parentElement?.classList.contains('player-summary-stat-box-left-player-age')) {
+    output = source.replace(/ years?/, '岁');
+  }
   if (enabled && key === 'text' && source.endsWith(' stats') && node.parentElement?.matches('.md3md-compare-links a')) {
     output = source.slice(0, -6) + ' 的数据';
   }

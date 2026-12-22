@@ -16,15 +16,14 @@ import { createPillAction } from "../components/actions/button.js";
 import { appendDataImage } from "../components/media/image.js";
 import { renderProfileChart } from "../components/hltv/profile/chart.js";
 import { location } from "../core/navigation.js";
-import { mountStatsOverview } from "./stats-player.js";
-import { mountStatsListing } from "./stats-listing.js";
+import { mountStatsIndex } from "./stats-player.js";
 function rebuildStatsOverview() {
   const widthControl = document.querySelector(".bgPadding .widthControl");
   const source = widthControl?.querySelector(":scope > .colCon .contentCol .stats-section");
   const sourceLayout = widthControl?.querySelector(":scope > .colCon");
   if (!widthControl || !source || !sourceLayout || widthControl.querySelector("#hltv-md3-stats-root")) return;
-  if (source.querySelector(":scope > .stats-filters .stats-filter-chip-toggle")) {
-    mountStatsOverview();
+  if (sourceLayout.querySelector("#stats-sidebar") || source.querySelector(":scope > .stats-filters .stats-filter-chip-toggle")) {
+    mountStatsIndex();
     return;
   }
   const root = createElement("main", "md3-stats-root");
@@ -132,8 +131,9 @@ function rebuildStatsDataPage() {
   const sourceLayout = widthControl?.querySelector(":scope > .colCon");
   const source = sourceLayout?.querySelector(".contentCol .stats-section");
   if (!widthControl || !sourceLayout || !source || widthControl.querySelector("#hltv-md3-stats-listing-root")) return;
-  if (source.querySelector(":scope > .stats-filters .stats-filter-chip-toggle")) {
-    mountStatsListing();
+  if (sourceLayout.querySelector("#stats-sidebar") || source.matches(".stats-event-aces, .stats-event-clutches") ||
+      source.querySelector(":scope > .stats-filters .stats-filter-chip-toggle")) {
+    mountStatsIndex();
     return;
   }
   const root = createElement("main", "md3sl-root");

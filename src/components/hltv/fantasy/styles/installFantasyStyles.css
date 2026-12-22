@@ -6,6 +6,7 @@ html[data-hltv-md3] .colCon.md3fantasy-mounted{display:block!important;box-sizin
       html[data-hltv-md3] .fantasy .fantasy-frontpage>:not(#hltv-md3-fantasy-root){display:none!important}
       #hltv-md3-fantasy-root{box-sizing:border-box;width:100%;min-width:0;color:var(--md-sys-color-on-surface)}
       #hltv-md3-fantasy-root *{box-sizing:border-box}
+      #hltv-md3-fantasy-root .md3fant-page-title{margin:0 0 20px;color:var(--md-sys-color-on-surface);font-size:var(--md-sys-typescale-headline-medium-size);line-height:var(--md-sys-typescale-headline-medium-line-height);font-weight:var(--md-sys-typescale-headline-medium-weight)}
       #hltv-md3-fantasy-root .md3fant-dashboard{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);align-items:start;gap:18px}
       #hltv-md3-fantasy-root .md3fant-stack{display:grid;align-content:start;gap:18px;min-width:0}
       #hltv-md3-fantasy-root .md3fant-card{min-width:0;padding:20px;border:1px solid var(--md-sys-color-outline-variant);border-radius:24px;background:var(--md-sys-color-surface-container-lowest);box-shadow:none}

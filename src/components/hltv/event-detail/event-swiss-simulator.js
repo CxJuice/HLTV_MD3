@@ -63,14 +63,20 @@ function createSwissSimulator(host, trigger) {
     nativeEngine?.querySelectorAll(".stage-tab")[stageTabs.activeTabIndex]?.click();
   });
   const nameOf = (teamSource) => {
-    const image = teamSource.querySelector("img:not(.night-only)") || teamSource.querySelector("img");
-    if (!image) return "TBD";
-    try {
-      const name = teamNames.get(new URL(image.getAttribute("src"), location.href).pathname) || image.alt || image.title;
-      return name && name !== "?" ? name : "TBD";
-    } catch (_) {
-      return "TBD";
+    const text = sourceText(teamSource, [".team-name"]);
+    if (text && text !== "?") return text;
+    // Some stages have only one logo variant loaded, or a text-only team.
+    for (const image of teamSource.querySelectorAll("img")) {
+      const src = image.getAttribute("data-src") || image.getAttribute("src");
+      if (!src) continue;
+      try {
+        const name = teamNames.get(new URL(src, location.href).pathname);
+        if (name && name !== "?") return name;
+      } catch { /* Use the logo label if the source is unavailable. */ }
     }
+    const label = teamSource.querySelector("img[alt]:not([alt='']):not([alt='?'])")?.alt ||
+      teamSource.querySelector("img[title]")?.title;
+    return label && label !== "?" ? label : "TBD";
   };
   const imageOf = (source, name) => teamImages.get(name) ||
     sourceImage(source, "img:not(.night-only)", 32) || sourceImage(source, "img", 32);
@@ -171,7 +177,7 @@ function createSwissSimulator(host, trigger) {
       actions.append(button);
     }
     const playoffs = nativeEngine.querySelector(".stage-tab-content .slotted-bracket");
-    const { chart, selected } = playoffs ? buildSwissPlayoffView(playoffs, imageOf) : buildStageChart(nativeEngine);
+    const { chart, selected } = playoffs ? buildSwissPlayoffView(playoffs, imageOf, nameOf) : buildStageChart(nativeEngine);
     simScroll.replaceChildren(chart);
     if (!playoffs) installEventSwissArrows(chart);
     simScroll.scrollLeft = scrollLeft;

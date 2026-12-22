@@ -1,4 +1,5 @@
-import { setPortraitTeam, themePortrait } from "../components/media/player-portrait.js";
+import { themePortrait } from "../components/media/player-portrait.js";
+import { applyStatsColor } from "../components/hltv/stats/portraits.js";
 import { createElement } from "../components/foundation/element.js";
 import { dataAnchor } from "../components/navigation/link.js";
 import { teamMapRecord, mapScopeLabel } from "../components/hltv/team-stats/record.js";
@@ -33,7 +34,7 @@ function teamHeader(source, sidebar) {
   const logo = context?.querySelector("img.context-item-image:not(.night-only)") || context?.querySelector("img");
   const name = context?.querySelector(".context-item-name")?.textContent.trim() || logo?.alt ||
     team?.[2]?.replace(/-/g, " ") || "Team";
-  if (!lineup) setPortraitTeam(source, context, logo);
+  if (team && source.querySelector(".teammate")) applyStatsColor(source, path, logo);
   const hero = createElement("header", "md3ts-hero");
   const identity = createElement("div", "md3ts-identity");
   const mark = createElement("div", "md3ts-mark", name.slice(0, 1).toUpperCase());
@@ -61,17 +62,7 @@ function teamHeader(source, sidebar) {
     profile.className = "md3ts-profile";
     copy.append(profile);
   }
-  if (sidebar) {
-    const toggle = createElement("button", "md3ts-toggle", "Stats tools");
-    toggle.type = "button";
-    toggle.setAttribute("aria-controls", sidebar.id);
-    toggle.setAttribute("aria-expanded", String(!sidebar.hidden));
-    toggle.addEventListener("click", () => {
-      sidebar.hidden = !sidebar.hidden;
-      toggle.setAttribute("aria-expanded", String(!sidebar.hidden));
-    });
-    copy.append(toggle);
-  }
+
   const vs = Array.from(source.querySelectorAll(".stats-filter-chip.active .stats-filter-chip-value"))
     .find(item => /^vs\s/i.test(item.textContent.trim()));
   if (vs) copy.append(createElement("div", "md3ts-opponent", vs.textContent.trim()));
@@ -110,7 +101,7 @@ function teamHeader(source, sidebar) {
   return hero;
 }
 
-function decorateLineups(source) {
+export function decorateLineups(source) {
   for (const grid of source.querySelectorAll(".grid:has(> .teammate)")) {
     const cards = grid.querySelectorAll(":scope > .teammate:not(.no-height)");
     const heading = grid.previousElementSibling;

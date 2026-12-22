@@ -15,7 +15,7 @@ export function createSwissChoice({ name, image, source, selected, disabled, lab
   return choice;
 }
 
-export function buildSwissPlayoffView(source, imageOf) {
+export function buildSwissPlayoffView(source, imageOf, nameOf) {
   const chart = createElement("div", "md3ed-sim-playoffs");
   let selected = 0;
   source.querySelectorAll(".slotted-bracket-tier .round").forEach((roundSource, roundIndex) => {
@@ -27,7 +27,7 @@ export function buildSwissPlayoffView(source, imageOf) {
       const teams = [...slot.querySelectorAll(".match > .team")];
       const disabled = slot.classList.contains("teams-undecided") || teams.some((team) => team.classList.contains("team-tbd"));
       teams.forEach((team, index) => {
-        const name = sourceText(team, [".team-name"]) || "TBD";
+        const name = team.classList.contains("team-tbd") ? "TBD" : nameOf(team);
         const predicted = team.classList.contains("predicted-winner");
         const winner = predicted || team.classList.contains("winner");
         if (winner) selected += 1;

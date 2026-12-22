@@ -1,7 +1,6 @@
-:is(#hltv-md3-player-stats-root,#hltv-md3-stats-root,#hltv-md3-stats-listing-root).md3ts-root {
+:is(#hltv-md3-player-stats-root,#hltv-md3-stats-root,.md3so-index).md3ts-root {
   .md3sp-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
   .md3ts-copy{margin-right:auto}
-  .md3ts-toggle{margin:0;min-height:36px!important;padding:0 14px!important;border:0!important;border-radius:18px!important;background:var(--selected)!important;color:var(--md-sys-color-on-secondary-container)!important}
   .md3ts-profile{display:inline-flex;align-items:center;gap:5px;min-height:36px}
   .md3sp-content>.standard-box,.compare-card,.compare-box,.columns .standard-box{border-radius:16px;background:var(--sheet);border:1px solid var(--line);color:var(--ink)}
   .stats-top-menu>.tabs{display:grid;grid-template-columns:repeat(var(--tab-count),minmax(0,1fr));margin:6px 0;width:100%;height:auto;gap:4px;padding:5px;border:1px solid var(--line);border-radius:22px;background:var(--sheet);overflow:visible}
@@ -36,19 +35,15 @@
   .top-x-box{overflow:hidden}
   /* The comparison filters share one left rail on desktop. Keep each player
      and their menus together when the native section updates in place. */
-  .compare-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;background:transparent;border:0;padding:0}
+  .stats-player-compare > .compare-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:16px;align-items:start;background:transparent;border:0;padding:0}
   .compare-card{width:auto;margin:0;min-width:0;padding:14px;gap:12px}
   .compare-card-picture{border-radius:12px;object-fit:cover}
   .compare-card-nick{white-space:normal;overflow-wrap:anywhere}
   .compare-card-remove,.compare-card-add{color:var(--muted)}
   .compare-card-remove:hover{color:var(--accent);text-decoration:underline}
   .compare-card .search-typeahead,.compare-card .player-search-input{width:100%;min-width:0;box-sizing:border-box}
-  .compare-card .stats-filter-menu>.stats-filter-chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
-  .compare-card .stats-filter-chip:last-child:nth-child(odd){grid-column:1/-1}
-  .compare-card .stats-filter-chip-toggle{box-sizing:border-box;height:100%;padding:7px 10px;gap:3px;text-align:start}
-  .compare-card .stats-filter-chip-value{display:flex;align-items:center;justify-content:space-between;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
-  .compare-card .stats-filter-chip-value::after{content:"";flex:none;box-sizing:border-box;width:7px;height:7px;margin:-3px 2px 0 8px;background:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-  .compare-card .stats-filter-chip-toggle[aria-expanded=true] .stats-filter-chip-value::after{transform:rotate(225deg);margin-top:3px}
+  .compare-card .search-typeahead{flex:1}
+  .compare-card .twitter-typeahead{width:100%}
   .compare-card .stats-filter-chip-options{max-width:min(320px,calc(100vw - 32px))}
   .compare-section-header{flex-wrap:wrap;margin-bottom:10px}
   .compare-section-header .standard-headline{margin:0;opacity:1}
@@ -66,10 +61,6 @@
     .md3sp-header{padding:12px 20px}
     .md3sp-header h1{font-size:28px;margin-bottom:2px}
     .stats-filter-menu>.stats-filter-chips:has(>.stats-min-maps-chip){grid-template-columns:repeat(6,minmax(0,1fr)) minmax(170px,1.2fr)}
-    >.stats-player-compare:has(>.compare-cards .stats-filter-chip-toggle){--filter-width:clamp(306px,26vw,350px)}
-  }
-  @media(min-width:700px) and (max-width:1000px){
-    .compare-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   @media(max-width:1000px){
     .stats-top-menu>.tabs.context-tabs,.stats-top-menu>.tabs:has(:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}

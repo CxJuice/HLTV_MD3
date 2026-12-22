@@ -6,9 +6,63 @@
 
   .md3md-content, .md3md-main, .md3md-overview { gap: 12px; }
   .md3md-content, .md3md-main { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 801px) {
+    .md3md-timeline {
+      box-sizing: border-box;
+      padding: 8px;
+      border: 1px solid var(--match-line);
+      border-radius: 18px;
+      background: var(--md-sys-color-surface-container-lowest);
+    }
+    .md3md-timeline-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 7px 12px 11px;
+      color: var(--md-sys-color-on-surface);
+      font-weight: 600;
+    }
+    .md3md-timeline-title::after { content: ""; flex: 1; height: 1px; background: var(--match-line); }
+  }
   .md3md-timeline-list { gap: 2px; }
-  .md3md-timeline-link { min-height: 40px; padding-block: 8px; }
-  .md3md-timeline-list::before { top: 20px; bottom: 20px; }
+  .md3md-timeline-list::before, .md3md-timeline-link::before { content: none; }
+  .md3md-timeline-list > li { padding: 0; }
+  .md3md-timeline-link {
+    min-height: 40px;
+    gap: 11px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    text-decoration: none !important;
+    color: var(--md-sys-color-on-surface-variant) !important;
+  }
+  .md3md-timeline-link > svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .md3md-timeline-link:hover { background: var(--md-sys-color-surface-container); }
+  .md3md-timeline-link[aria-current] {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container) !important;
+    font-weight: 600;
+  }
+  .md3md-timeline-link[aria-current] > svg { color: var(--md-sys-color-primary); stroke-width: 2.2; }
+  .md3md-timeline-link[href="#match-stats"] > svg { stroke-width: 3; }
+  html[data-hltv-md3-language="en"] & .md3md-timeline-link {
+    gap: 9px;
+    padding-inline: 10px 8px;
+    font-size: 13px !important;
+    text-wrap: balance;
+  }
+  .md3md-timeline-link > span { font: inherit !important; }
+  @media (prefers-reduced-motion: no-preference) {
+    .md3md-timeline-link { transition: background-color 160ms ease-out, color 160ms ease-out; }
+  }
   .md3md-hero, .md3md-card {
     border-radius: 18px !important;
     border-color: var(--match-line) !important;

@@ -1,38 +1,10 @@
 import { createElement } from "../components/foundation/element.js";
-import { dataAnchor } from "../components/navigation/link.js";
 import { createNativeControl } from "../components/inputs/native-control.js";
+import { createNativeButton } from "../components/actions/native-button.js";
+import { PageMutationObserver } from "../core/resources.js";
 import { installUserscriptStyle } from "../core/styles.js";
-import { safeStatsPageHref } from "../components/hltv/stats/model.js";
-import { decorateStats, mountStatistics, statsHeader } from "./stats-player.js";
+import { createStatsTeamLogos } from "../components/hltv/stats/team-logos.js";
 import styles from "../components/hltv/stats/listing.css";
-
-function listingHeader(source, tools) {
-  const main = createElement("nav", "md3sl-sections");
-  const sub = createElement("nav", "md3sl-categories");
-  main.setAttribute("aria-label", "Statistics sections");
-  sub.setAttribute("aria-label", "Statistics categories");
-  let current;
-  let parent;
-  for (const item of tools?.querySelectorAll(".sidebar-first-level .sidebar-single-line-item[href]") || []) {
-    const href = item.getAttribute("href");
-    if (!safeStatsPageHref(href)) continue;
-    const link = dataAnchor(href, "", item.textContent.trim());
-    const nested = item.querySelector(".sub-tab");
-    if (!nested) parent = link;
-    if (item.classList.contains("selected")) {
-      current = parent;
-      link.setAttribute("aria-current", "page");
-      parent?.classList.add("is-current");
-    }
-    (nested ? sub : main).append(link);
-  }
-  const map = source.querySelector(".stats-match-heatmap > .standard-headline");
-  const label = map?.textContent.trim() || current?.textContent.trim();
-  const hero = statsHeader(source, tools, label || "Statistics");
-  if (main.childElementCount) hero.querySelector(".md3ts-copy").after(main);
-  if (sub.childElementCount) hero.append(sub);
-  return hero;
-}
 
 // Filter the original rows in place. Native sorting, tooltips and result
 // links remain attached even when a name is outside the first 40 results.
@@ -42,11 +14,14 @@ function addTableSearch(source) {
   if (!table || !heading) return;
   const rows = Array.from(table.tBodies).flatMap(body => Array.from(body.rows));
   if (!rows.length) return;
-  const entries = rows.map(row => ({
-    row,
-    text: [row.textContent, ...Array.from(row.querySelectorAll("img[alt]"), image => image.alt)]
-      .join(" ").toLocaleLowerCase()
-  }));
+  // Do not stack another pager on top of HLTV's server-side pagination.
+  const paged = rows.length > 250 && table.tBodies.length === 1 && !source.querySelector(".pagination-component");
+  const index = new WeakMap();
+  function searchable(row) {
+    if (!index.has(row)) index.set(row, [row.textContent, ...Array.from(row.querySelectorAll("img[alt]"), image => image.alt)]
+      .join(" ").toLocaleLowerCase());
+    return index.get(row);
+  }
   const toolbar = createElement("div", "md3sl-find");
   const search = createNativeControl({ tag: "input", className: "md3sl-query" });
   search.type = "search";
@@ -54,20 +29,66 @@ function addTableSearch(source) {
   search.setAttribute("aria-label", "Search loaded statistics");
   const status = createElement("span", "md3sl-count", rows.length + " rows");
   status.setAttribute("role", "status");
-  search.addEventListener("input", () => {
+  const controls = [];
+  let offset = 0;
+  let limit = 100;
+  function update() {
     const query = search.value.trim().toLocaleLowerCase();
     let count = 0;
-    for (const { row, text } of entries) {
-      const match = !query || text.includes(query);
-      row.classList.toggle("md3sl-filtered", !match);
+    // Use the current DOM order, including hidden rows reordered by HLTV.
+    for (const row of paged ? Array.from(table.tBodies[0].rows) : rows) {
+      const match = !query || searchable(row).includes(query);
+      row.classList.toggle("md3sl-filtered", !match || (paged && (count < offset || count >= offset + limit)));
       if (match) count++;
     }
-    status.textContent = query ? count + " of " + rows.length : rows.length + " rows";
-  });
-  toolbar.append(status, search);
+    const text = paged && count > limit ? (offset + 1) + " – " + Math.min(offset + limit, count) + " of " + count :
+      (query ? count + " of " : "") + rows.length + " rows";
+    status.textContent = text;
+    for (const { bar, prev, next, size } of controls) {
+      bar.hidden = count <= 100;
+      prev.disabled = !offset;
+      next.disabled = offset + limit >= count;
+      size.value = String(limit);
+    }
+  }
+  search.addEventListener("input", () => { offset = 0; update(); });
+  if (paged) {
+    for (const bottom of [false, true]) {
+      const bar = createElement("div", "md3sl-pager");
+      const size = createNativeControl({ tag: "select" });
+      size.setAttribute("aria-label", "Rows per page");
+      for (const value of [100, 250, rows.length]) {
+        const option = createElement("option", "", value === rows.length ? "Show all" : String(value));
+        option.value = String(value);
+        size.append(option);
+      }
+      const prev = createNativeButton({ label: "‹" });
+      const next = createNativeButton({ label: "›" });
+      prev.setAttribute("aria-label", "Previous page");
+      next.setAttribute("aria-label", "Next page");
+      function change(start) {
+        offset = Math.max(0, start);
+        update();
+        if (bottom) heading.scrollIntoView({ block: "start" });
+      }
+      size.addEventListener("change", () => { limit = Number(size.value); change(0); });
+      prev.addEventListener("click", () => change(offset - limit));
+      next.addEventListener("click", () => change(offset + limit));
+      bar.append(size, prev, next);
+      controls.push({ bar, prev, next, size });
+      if (bottom) table.after(bar);
+      else toolbar.append(bar);
+    }
+    new PageMutationObserver(() => { offset = 0; update(); }).observe(table.tBodies[0], { childList: true });
+    update();
+  }
+  const field = createElement("label", "md3sl-search");
+  field.append(search);
+  toolbar.append(field);
   const buttons = heading.querySelector(".stats-table-padding-buttons, .stats-table-padding-buttons-pagination");
   if (buttons) buttons.before(toolbar);
   else heading.append(toolbar);
+  toolbar.before(status);
   heading.classList.add("md3sl-heading");
 }
 
@@ -105,7 +126,6 @@ function guardLegacyCalculator(source) {
 }
 
 function decorateListing(source) {
-  decorateStats(source);
   addTableSearch(source);
   guardLegacyCalculator(source);
   for (const div of source.querySelectorAll(".sub-navigation-link[data-target]")) {
@@ -128,9 +148,13 @@ function decorateListing(source) {
   }
 }
 
-export function mountStatsListing() {
-  mountStatistics("hltv-md3-stats-listing-root", "Statistics", listingHeader, decorateListing);
+export function createListingDecorator() {
+  const teamLogos = createStatsTeamLogos();
   const style = createElement("style", "", styles);
   style.id = "hltv-md3-stats-listing-styles";
   installUserscriptStyle(style);
+  return source => {
+    decorateListing(source);
+    teamLogos(source);
+  };
 }

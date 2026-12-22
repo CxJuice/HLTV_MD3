@@ -38,7 +38,23 @@ const library = await esbuild.build({
 
 // Preserve per-page stylesheet loading and ordering. The single cached JSON
 // resource contains plain CSS strings, never executable code.
-const sheets = new Map();
+// Only use the immutable @resource for byte-identical styles. Inline all
+// changed or newly added CSS so existing installs can keep the same library.
+async function loadPublishedStyles() {
+  const { url, sha256 } = published['styles.json'];
+  const cache = path.join(directory, 'styles.json');
+  const digest = text => createHash('sha256').update(text).digest('hex');
+  const cached = await readFile(cache, 'utf8').catch(() => null);
+  if (cached && digest(cached) === sha256) return cached;
+  const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
+  if (!response.ok) throw new Error('Cannot load pinned CSS: HTTP ' + response.status);
+  const text = await response.text();
+  if (digest(text) !== sha256) throw new Error('Pinned Greasy Fork CSS failed verification');
+  return text;
+}
+const publishedStyles = await loadPublishedStyles();
+const sheets = JSON.parse(publishedStyles);
+let sharedCount = 0;
 const resources = {
   name: 'greasyfork-resources',
   setup(build) {
@@ -58,28 +74,11 @@ const resources = {
     });
     build.onLoad({ filter: /\.css$/ }, async ({ path: file }) => {
       const key = path.relative(root, file).split(path.sep).join('/');
-      // Bundle new layouts as text until the next shared stylesheet release.
-      if (key === 'src/layout/login.css' ||
-          key === 'src/layout/login-challenge.css' ||
-          key === 'src/layout/motion.css' ||
-          key === 'src/styles/localization.css' ||
-          key === 'src/layout/account.css' ||
-          key === 'src/components/hltv/top20/styles/predictions.css' ||
-          key === 'src/components/hltv/match-detail/styles/comparison-picker.css' ||
-          key === 'src/components/hltv/match-detail/styles/map-comparison.css' ||
-          key === 'src/components/hltv/match-detail/styles/match-layout.css' ||
-          key === 'src/components/hltv/match-detail/styles/match-sections.css' ||
-          key === 'src/components/hltv/matches/styles/schedule.css' ||
-          key === 'src/components/hltv/match-detail/styles/live-panel-layout.css' ||
-          key === 'src/components/hltv/news/styles/match-result.css' ||
-          key === 'src/components/hltv/news/styles/article-modules.css') return;
-      const css = await readFile(file, 'utf8');
-      // Keep the published JSON compatible with existing installations, but
-      // never depend on it for the first paint or the error panel.
-      if (key !== 'src/styles/prepaint.css') sheets.set(key, css);
-      if (key === 'src/styles/render-gate.css' || key === 'src/styles/prepaint.css') {
+      const css = (await readFile(file, 'utf8')).replaceAll('\r\n', '\n');
+      if (key === 'src/styles/render-gate.css' || key === 'src/styles/prepaint.css' || sheets[key] !== css) {
         return { contents: css, loader: 'text' };
       }
+      sharedCount++;
       return { contents: 'import readStyle from "hltv-styles"; export default readStyle(' + JSON.stringify(key) + ');' };
     });
   },
@@ -88,7 +87,7 @@ const { code } = await bundle({ plugins: [resources], buildCommand: 'build:greas
 const assets = {
   // Greasy Fork serves library files with LF line endings.
   'material.js': library.outputFiles[0].text.replaceAll('\r\n', '\n'),
-  'styles.json': JSON.stringify(Object.fromEntries([...sheets.keys()].sort().map(key => [key, sheets.get(key)])), null, 2) + '\n',
+  'styles.json': publishedStyles,
 };
 await mkdir(directory, { recursive: true });
 for (const [name, contents] of Object.entries(assets)) {
@@ -117,11 +116,11 @@ const script = code.replace('// ==/UserScript==', [
 parse(script, { ecmaVersion: 'latest' });
 if (/^\/\/ @noframes/m.test(script) || !script.includes('window.frameElement?.dataset.hltvMd3RouteFrame') ||
     !script.includes('renderRuntimeRoute(')) throw new Error('Missing guarded SPA navigation');
-if (!sheets.size || !script.includes('GM_getResourceText("hltvStyles")') || !script.includes('HLTVMD3Material')) {
+if (!sharedCount || !script.includes('GM_getResourceText("hltvStyles")') || !script.includes('HLTVMD3Material')) {
   throw new Error('Missing Greasy Fork dependencies.');
 }
 if (Buffer.byteLength(script) > 2 ** 21 || script.split('\n').some(line => line.length > 5000 && line.includes('function'))) {
-  throw new Error('Review the Greasy Fork build for oversized or minified code.');
+  throw new Error('Review the Greasy Fork build for oversized or minified code: ' + Buffer.byteLength(script));
 }
 const filename = 'HLTV-Material-3-GreasyFork-' + pkg.version + '.user.js';
 await writeFile(path.join(directory, filename), script);

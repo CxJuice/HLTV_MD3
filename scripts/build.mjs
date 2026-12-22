@@ -114,7 +114,7 @@ ${await licenseFooter()}`;
 }
 
 export async function outputs() {
-  const { code, metafile } = await bundle();
+  const { code, metafile } = await bundle({ routeFrames: true });
   const prepaintCss = (await Promise.all(['render-gate', 'prepaint'].map(name =>
     fs.readFile(path.join(root, 'src/styles', name + '.css'), 'utf8')))).join('\n');
   const prepaintJs = (await esbuild.build({
@@ -132,12 +132,20 @@ export async function outputs() {
     content_scripts: [{
       matches: ['https://www.hltv.org/*', 'https://hltv.org/*'],
       css: ['prepaint.css'],
-      js: ['prepaint.js', 'theme.js'],
+      js: ['prepaint.js'],
+      world: 'MAIN',
+      run_at: 'document_start',
+      all_frames: false,
+    }, {
+      // The bundle checks routeScope before installing its own render gate.
+      // Never apply the manifest's unconditional prepaint CSS to embeds.
+      matches: ['https://www.hltv.org/*', 'https://hltv.org/*'],
+      js: ['theme.js'],
       // Material Web registers custom elements in the document's registry.
       // Chrome exposes no customElements registry in isolated content scripts.
       world: 'MAIN',
       run_at: 'document_start',
-      all_frames: false,
+      all_frames: true,
     }],
   };
   const companion = {

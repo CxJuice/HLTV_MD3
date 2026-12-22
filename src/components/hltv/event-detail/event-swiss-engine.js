@@ -92,8 +92,12 @@ export function createSwissEngine(host, trigger, { onUpdate, onUnavailable }) {
       attemptAt = performance.now();
       deadline = attemptAt + 12000;
       if (originalEmbed) observer.observe(originalEmbed, { subtree: true, childList: true });
-      observer.observe(embed, { subtree: true, childList: true });
-      host.append(mount);
+      // The dedicated Major page already owns a live embed. A second mount
+      // would run two independent simulators with different stage selections.
+      if (!originalEmbed) {
+        observer.observe(embed, { subtree: true, childList: true });
+        host.append(mount);
+      }
       probe();
     },
   };

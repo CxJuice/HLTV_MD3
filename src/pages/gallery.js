@@ -8,7 +8,7 @@ import { createCard } from "../components/containment/card.js";
 import { createPillAction } from "../components/actions/button.js";
 import { createNativeControl } from "../components/inputs/native-control.js";
 import { buildArchiveFilters } from "../components/selection/archive-filters.js";
-import { location } from "../core/navigation.js";
+import { buildEventTabContext, buildEventTabNavigation, location } from "../core/navigation.js";
 import { pageFrame, pageListen } from "../core/resources.js";
 function rebuildGalleryArchive() {
   const grid = document.querySelector(".colCon");
@@ -147,16 +147,14 @@ function rebuildGalleryAlbum() {
     if (score.childElementCount) header.append(score);
   }
   main.append(header);
-  const sourceTabs = Array.from(eventHub?.querySelectorAll(".event-hub-link[href]") || []);
-  if (sourceTabs.length) {
-    const nav = createElement("nav", "md3ga-event-nav");
-    nav.setAttribute("aria-label", "Event sections");
-    sourceTabs.forEach((item) => {
-      const tab = dataAnchor(item.getAttribute("href"), "md3ga-event-nav-link", item.textContent.replace(/\s+/g, " ").trim());
-      if (item.classList.contains("active")) tab.setAttribute("aria-current", "true");
-      nav.append(tab);
-    });
-    main.append(nav);
+  const eventContext = buildEventTabContext(eventHub);
+  if (eventContext) {
+    root.append(eventContext);
+    header.classList.add("md3ga-album-info");
+    if (!match) copy.querySelector(".md3ga-eyebrow").remove();
+  } else {
+    const eventNav = buildEventTabNavigation(eventHub);
+    if (eventNav) root.append(eventNav);
   }
   const galleryHeader = createElement("header", "md3ga-gallery-heading");
   galleryHeader.append(createElement("h2", "md3ga-gallery-title", "Photos"));

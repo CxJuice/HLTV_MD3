@@ -1,0 +1,24 @@
+/* HLTV's .majorPage section spans 12 columns, even inside the simulator. */
+#hltv-md3-major-root .md3ed-swiss-simulator-panel :is(.md3ed-swiss-round,.md3ed-swiss-group) {
+  grid-column:auto;
+}
+#hltv-md3-major-root .md3ed-simulator-flow > .md3ed-swiss-round {
+  background:transparent;
+}
+:is(#hltv-md3-major-root,#hltv-md3-event-detail-root) {
+  .md3ed-sim-stage-tabs {
+    --md-secondary-tab-active-label-text-color:var(--md-sys-color-primary);
+    --md-secondary-tab-inactive-label-text-color:var(--md-sys-color-on-surface-variant);
+    --md-secondary-tab-active-indicator-color:var(--md-sys-color-primary);
+  }
+  .md3ed-sim-stage-tabs > [active] {
+    --md-secondary-tab-container-color:var(--md-sys-color-secondary-container);
+    --md-secondary-tab-active-label-text-color:var(--md-sys-color-on-secondary-container);
+  }
+  .md3ed-sim-playoffs {box-sizing:border-box}
+  .md3ed-sim-playoff-round {grid-template-rows:auto;grid-auto-rows:1fr}
+  .md3ed-sim-playoff-round > .md3ed-sim-match {align-self:center;width:100%;box-sizing:border-box}
+  .md3ed-sim-team, .md3ed-flow-team {min-width:0;overflow-wrap:anywhere}
+  .md3ed-swiss-simulator-panel .md3ed-flow-logo {object-fit:contain;flex:none}
+  .md3ed-swiss-simulator-panel .md3ed-swiss-round-title {color:var(--md-sys-color-on-surface)}
+}

@@ -1,18 +1,38 @@
 #hltv-md3-stats-listing-root.md3ts-root{
   /* Don't start thousands of short transitions while the theme is applied. */
   .stats-table,.stats-table *,.stats-table *::before,.stats-table *::after{transition:none!important;animation:none!important}
-  .md3sp-header{gap:10px;padding:12px 16px}
-  .md3sp-header h1{font-size:22px;margin:0}
-  :is(.md3sl-sections,.md3sl-categories){display:flex;flex-wrap:wrap;gap:3px;min-width:0}
-  .md3sl-categories{width:100%;border-top:1px solid var(--line);padding-top:8px}
-  :is(.md3sl-sections,.md3sl-categories) a{display:grid;place-items:center;min-height:34px;padding:5px 11px;border-radius:18px;font-weight:550;font-size:13px;color:var(--muted)}
-  .md3sl-categories a{flex:1}
-  :is(.md3sl-sections,.md3sl-categories) a:is(:hover,.is-current,[aria-current]){background:var(--selected);color:var(--md-sys-color-on-secondary-container);text-decoration:none}
   .md3sl-heading,.md3sl-find,.stats-table-padding-buttons-pagination{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
-  .md3sl-heading{margin:16px 0 10px}
+  .md3sl-heading{margin:16px 0 10px;justify-content:flex-start;opacity:1;color:var(--ink)}
+  .md3sl-heading.stats-role-headline>span:first-child{opacity:1;color:var(--ink)}
+  .md3sl-heading .md3sl-find{margin-inline-start:auto}
+  .md3sl-heading .stats-table-padding-buttons{
+    margin:0;float:none;gap:0;border:1px solid var(--line);border-radius:20px;
+    width:auto;height:40px;box-sizing:border-box;overflow:hidden;
+  }
+  .md3sl-heading .stats-table-padding-button {
+    width:42px;height:38px;border-radius:0;background-color:transparent!important;
+    & + .stats-table-padding-button {border-inline-start:1px solid var(--line)}
+    &.active {background-color:var(--selected)!important}
+    &:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+  }
   .md3sl-heading .standard-headline,.md3sl-heading .pagination-component{margin:0;padding:0}
+  .stats-section:has(.md3sl-find) .pagination-component:not(:has(.pagination-prev[href], .pagination-next[href])){display:none}
   .md3sl-find{margin-left:auto}
-  .md3sl-count{font-size:13px;color:var(--muted);font-weight:500}
+  .md3sl-heading{scroll-margin-top:84px}
+  .md3sl-pager:not([hidden]){display:flex;align-items:center;justify-content:flex-end;gap:6px}
+  .md3ts-scroll+.md3sl-pager{margin-top:10px}
+  .md3sl-pager :is(button,select){min-width:36px;min-height:36px;border:0;border-radius:18px;background:var(--soft);color:var(--ink);cursor:pointer}
+  .md3sl-pager select{padding:0 12px;font-size:14px}
+  .md3sl-pager button{font-size:22px;line-height:1}
+  .md3sl-pager button:disabled{opacity:.38;cursor:default}
+  .md3sl-pager :is(button,select):enabled:hover{background:var(--selected)}
+  .md3sl-heading .md3sl-count{
+    font-size:var(--md-sys-typescale-label-medium-size)!important;color:var(--muted);font-weight:500;
+    border-radius:12px;background:var(--soft);padding:3px 10px;line-height:18px;opacity:1;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .md3ts-scroll .stats-table td{font-variant-numeric:tabular-nums}
+  .md3ts-scroll .stats-table tr:hover td:not(.good,.bad,.above_average,.below_average){background-color:color-mix(in srgb,var(--accent) 6%,transparent)}
   input.md3sl-query{background:var(--sheet);border-radius:20px;height:38px;width:240px;max-width:100%;border:1px solid var(--line);color:var(--ink);font-size:14px;padding:6px 14px}
   .md3sl-query::placeholder{color:var(--muted)}
   .md3sl-filtered,.md3ts-scroll:has(>table.ftu.smartphone-only){display:none!important}
@@ -20,7 +40,10 @@
   .md3ts-scroll th[tabindex]{cursor:pointer}
   .md3ts-scroll th[tabindex]:hover{background:var(--selected);color:var(--ink)}
   .md3ts-scroll .stats-table .flag{margin-right:6px;vertical-align:middle}
-  .md3ts-scroll td.teamCol a{display:inline-flex;align-items:center;justify-content:center;min-width:26px;min-height:26px;vertical-align:middle}
+  .md3ts-scroll img.md3sl-team-logo{width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:8px}
+  .md3sl-team-logo:not(.ready),html:not([data-hltv-md3-team-logos]) & .md3sl-team-logo,
+  html[data-hltv-md3-team-logos] & .md3sl-team-logo.ready + .flag{display:none!important}
+  .md3ts-scroll td.teamCol a{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-width:26px;min-height:26px;vertical-align:middle}
   .md3ts-scroll td.teamCol img{width:22px;height:22px;object-fit:contain;margin:0}
   .md3ts-scroll .stats-table td:is(.good,.above_average,.ratingPositive){color:var(--accent)}
   .md3ts-scroll .stats-table td:is(.bad,.below_average,.ratingNegative){color:var(--md-sys-color-error)}
@@ -32,8 +55,8 @@
   .maps-navigation-desc{position:absolute;inset:auto 0 0;padding:18px 12px 10px;background:linear-gradient(transparent,#080d17ef);color:white;font-size:15px;font-weight:600}
   .maps-navigation-link:hover .maps-navigation-desc{background:#121622a8}
   .stats-match-heatmap{display:grid;grid-template-columns:minmax(0,638px) minmax(285px,1fr);align-items:start;gap:12px 22px}
-  .stats-match-heatmap>.standard-headline{display:none}
-  .stats-match-heatmap>.right{grid-column:1/-1;float:none;color:var(--muted)}
+  .stats-match-heatmap>.standard-headline{grid-column:1;margin:0;align-self:center;color:var(--ink);font-size:var(--md-sys-typescale-title-large-size)}
+  .stats-match-heatmap>.right{grid-column:2;float:none;align-self:center;color:var(--muted)}
   .stats-match-heatmap .heatmap-holder{grid-column:1;width:100%;max-width:638px;min-width:0;margin:0}
   .heatmap{background:#303b4b;border-radius:16px;overflow:hidden}
   .heatmap-picture{display:block;width:100%;height:auto}
@@ -77,9 +100,8 @@
   .matrix-calculator.counter-terrorist .matrix-calculator-header{background:#bfe4ff;color:#062d46}
   .matrix-calculator input{max-width:100%}
   @media(max-width:1000px){
-    .md3sl-sections{order:1;width:100%}
     .md3sl-categories{order:2}
-    :is(.md3sl-sections,.md3sl-categories) a{flex:1 0 20%;padding:4px;font-size:12px}
+    .md3sl-categories a{flex:1 0 20%;padding:4px;font-size:12px}
     .stats-match-heatmap,.maps-info{display:block}
     .stats-match-heatmap .heatmap-holder{margin:10px auto}
     .stats-match-heatmap .settings{margin-top:14px}

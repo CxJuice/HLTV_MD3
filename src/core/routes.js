@@ -35,6 +35,7 @@ const isStatsDataRoute = (path) => [
   "/stats/matches",
   "/stats/events",
   "/stats/maps",
+  "/stats/aces",
   "/stats/players/entrying",
   "/stats/players/trading",
   "/stats/players/opening",
@@ -46,7 +47,18 @@ const isStatsDataRoute = (path) => [
   "/stats/players/pistols",
   "/stats/teams/ftu",
   "/stats/teams/pistols"
-].includes(normalizeRoutePath(path)) || /^\/stats\/maps\/map\/\d+(?:\/[^/]+)?$/.test(normalizeRoutePath(path));
+].includes(normalizeRoutePath(path)) || /^\/stats\/(?:maps\/map\/\d+(?:\/[^/]+)?|events\/clutches\/\d+(?:\/[^/]+){0,2})$/.test(normalizeRoutePath(path));
+
+// A tab can have its own renderer and still belong to the statistics index.
+function statsTabPath(path) {
+  const route = normalizeRoutePath(path);
+  if (route === "/stats") return route;
+  if (family("/stats/players/compare")(route)) return "/stats/players/compare";
+  if (family("/stats/leaderboards")(route)) return "/stats/leaderboards";
+  if (!isStatsDataRoute(route)) return "";
+  if (route.startsWith("/stats/events/clutches/")) return "/stats/events/clutches";
+  return route.split("/").slice(0, 3).join("/");
+}
 const page = (id, root, matches, builder, options) => Object.freeze({
   id,
   rootId: `hltv-md3-${root}-root`,
@@ -127,6 +139,7 @@ export {
   isProspectsRoute,
   isSkinsRoute,
   isStatsDataRoute,
+  statsTabPath,
   isStatsMatchRoute,
   isStatsTeamRoute,
   isTop20Route,

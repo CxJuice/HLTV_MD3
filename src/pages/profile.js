@@ -1,4 +1,5 @@
 import { setPortraitTeam } from "../components/media/player-portrait.js";
+import { rememberStatsColor } from "../components/hltv/stats/portraits.js";
 import { appendPlayerPortrait } from "../components/media/portrait-placeholder.js";
 import {createTabPanel} from "../components/navigation/tab-panel.js";
 import { buildProfileTabs } from "../components/hltv/profile/tabs.js";
@@ -36,6 +37,7 @@ function rebuildProfilePage() {
   const tabsSource = source.querySelector(".tab-wrapper .tab-holder");
   const sourceTabs = Array.from(tabsSource?.querySelectorAll(".tab[data-content-id]") || []);
   if (isTeam) {
+    rememberStatsColor(location.href, source);
     const head = source.querySelector(".profileTopBox");
     const logo = sourceImage(head, ".profile-team-container .teamlogo:not(.night-only)", 128) || sourceImage(head, ".profile-team-container img", 128);
     const country = sourceImage(head, ".team-country .flag", 40);
@@ -60,6 +62,8 @@ function rebuildProfilePage() {
     const teamLink = info?.querySelector('a[href^="/team/"]');
     const heroArt = createElement("div", "md3p-player-art md3-portrait-backdrop");
     const frame = source.querySelector(".playerContainer");
+    rememberStatsColor(location.href, frame);
+    rememberStatsColor(teamLink?.href, frame);
     setPortraitTeam(heroArt, frame, frame?.querySelector('img[src*="/teamlogo/"]') || teamLink?.querySelector("img"));
     appendPlayerPortrait(heroArt, portrait, "md3p-player-portrait", portrait?.alt || nickname);
     const identity = createElement("div", "md3p-identity");

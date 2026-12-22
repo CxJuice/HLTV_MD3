@@ -7,7 +7,7 @@ import { createElement } from "../components/foundation/element.js";
 import { dataAnchor } from "../components/navigation/link.js";
 import { sourceText, sourceImage } from "../data/source.js";
 import { appendDataImage } from "../components/media/image.js";
-import { isPlayerAwardsRoute, isPredictionRoute, isStatsTeamRoute, isEventOverviewRoute, pageBuilderRootId, normalizeRoutePath } from "./routes.js";
+import { isPlayerAwardsRoute, isPredictionRoute, statsTabPath, isStatsDataRoute, isStatsTeamRoute, isEventOverviewRoute, pageBuilderRootId, normalizeRoutePath, resolvePage } from "./routes.js";
 
 import { pageState } from "./page-state.js";
 import { majorState } from "../components/hltv/major/state.js";
@@ -35,7 +35,8 @@ import { markThemeUiRoots, startupState, startupPageKey, releaseStartupCover, be
 import { resourcesState, PageResourceScope } from "./resources.js";
 import { VM_SPA } from "./config.js";
 import { usesNativeLayout } from "./native-routes.js";
-import { prepareRouteFrame, requestParentRoute, routeOwner } from "./route-frame.js";
+import { notifyRouteOwner, prepareRouteFrame, requestParentRoute, routeOwner } from "./route-frame.js";
+import { isTabLink, statsTabPair, canSwapStats, restoreTabPosition } from "./tab-routing.js";
 import { installParsedPins, supportsParsedPins } from "../components/hltv/matches/parsed-pins.js";
 const navigationState = {};
 const nativeLocation = window.location;
@@ -80,7 +81,9 @@ const pageHistory = {
 };
 function needsSiteRuntime(url) {
   const path = normalizeRoutePath(url.pathname);
-  return isPlayerAwardsRoute(path) || isStatsTeamRoute(path) || isPredictionRoute(path) ||
+  // HLTV binds table sorting, map charts and comparison search on document load.
+  return isPlayerAwardsRoute(path) || isStatsDataRoute(path) || isStatsTeamRoute(path) || isPredictionRoute(path) ||
+    (path.startsWith("/stats/players/") && resolvePage(path).builder === "statsPlayer") ||
     ["/players/explore", "/game/timeline", "/live", "/calendar"].includes(path) ||
     /^\/(?:skins|major|fantasy|profile|groups|inbox)(?:\/|$)/.test(path);
 }
@@ -98,8 +101,11 @@ function eventTabRouteId(value) {
   }
   const eventPath = url.pathname.match(/^\/events\/(\d+)(?:\/[^/]+)?\/?$/);
   if (eventPath) return eventPath[1];
-  if (/^\/(?:results|stats)\/?$/.test(url.pathname)) {
-    const eventId = url.searchParams.get("event") || "";
+  const clutch = url.pathname.match(/^\/stats\/events\/clutches\/(\d+)(?:\/|$)/);
+  if (clutch) return clutch[1];
+  if (/^\/results\/?$/.test(url.pathname) || statsTabPath(url.pathname)) {
+    const ids = url.searchParams.getAll("event");
+    const eventId = ids.length === 1 ? ids[0] : "";
     return /^\d+$/.test(eventId) ? eventId : "";
   }
   return "";
@@ -139,15 +145,17 @@ function buildEventTabNavigation(source) {
   const currentUrl = new URL(location.href);
   const currentPath = currentUrl.pathname.replace(/\/+$/, "") || "/";
   const currentEventId = eventTabRouteId(currentUrl.href);
+  const selected = items.find(item => {
+    const target = new URL(item.getAttribute("href"), currentUrl);
+    const eventStats = statsTabPath(currentPath) && normalizeRoutePath(target.pathname) === "/stats" && currentEventId;
+    return target.origin === currentUrl.origin && (eventStats || (target.pathname.replace(/\/+$/, "") || "/") === currentPath) &&
+      (target.search === currentUrl.search || Boolean(currentEventId && target.searchParams.get("event") === currentEventId));
+  }) || items.find(item => item.classList.contains("active") || item.getAttribute("aria-current") === "page");
   items.forEach((item) => {
     const href = item.getAttribute("href");
     if (!href) return;
-    const target = new URL(href, currentUrl);
-    const targetPath = target.pathname.replace(/\/+$/, "") || "/";
-    const sameRoute = target.origin === currentUrl.origin && targetPath === currentPath && (target.search === currentUrl.search || Boolean(currentEventId && target.searchParams.get("event") === currentEventId));
-    const active = item.classList.contains("active") || item.getAttribute("aria-current") === "page" || sameRoute;
     const link = dataAnchor(href, "md3-event-tab-link", item.textContent.replace(/\s+/g, " ").trim());
-    if (active) {
+    if (item === selected) {
       link.classList.add("is-active");
       link.setAttribute("aria-current", "page");
     }
@@ -213,12 +221,14 @@ function buildEventOverviewSummary(source) {
   });
   return summary.childElementCount ? summary : null;
 }
-function showNavigationLoading() {
+function showNavigationLoading(tab = false) {
   if (!document.getElementById("hltv-md3-navigation-loading-style")) {
     const style = document.createElement("style");
     style.id = "hltv-md3-navigation-loading-style";
     style.textContent = `
         html.hltv-md3-route-loading,html[data-hltv-md3-framed="true"] { overflow:hidden!important; }
+        /* Only the visible document needs a scrollbar gutter. */
+        html[data-hltv-md3-framed="true"] { scrollbar-gutter:auto!important; }
         html[data-hltv-md3-framed="true"]:not(.hltv-md3-route-loading) body { display:none!important; }
         #hltv-md3-navigation-loading { position:fixed!important; inset:var(--md3-route-header-height,64px) 0 0!important;
           z-index:2147483646!important; margin:0!important; border:0!important; padding:32px;box-sizing:border-box;
@@ -251,6 +261,14 @@ function showNavigationLoading() {
         }
       `;
     document.documentElement.append(style);
+  }
+  if (tab) {
+    const progress = createElement("div");
+    progress.id = "hltv-md3-navigation-progress";
+    progress.setAttribute("role", "progressbar");
+    progress.setAttribute("aria-label", "Loading tab");
+    document.documentElement.append(progress);
+    return;
   }
   if (!navigationState.spaLoading) {
     navigationState.spaLoading = document.createElement("section");
@@ -361,7 +379,7 @@ function applyBodyAttributes(attributes) {
   Array.from(document.body.attributes).forEach((attribute) => document.body.removeAttribute(attribute.name));
   attributes.forEach(([name, value]) => document.body.setAttribute(name, value));
 }
-function prepareNavigationSource(parsed, url) {
+function prepareNavigationSource(parsed, url, statsPanel = false) {
   if (!parsed.querySelector(".colCon, .contentCol, .widthControl")) throw new Error("The destination did not return an HLTV content page.");
   const title = parsed.title || "HLTV";
   // Keep inert heatmap coordinates for the stats renderer, never executable scripts.
@@ -397,7 +415,7 @@ function prepareNavigationSource(parsed, url) {
   });
   // The native runtime formats its own timestamps. Do not rewrite a document
   // that will be discarded in favour of a live frame.
-  if (requiresDocumentLoad(parsed.body) || needsSiteRuntime(url)) return null;
+  if (requiresDocumentLoad(parsed.body) || (!statsPanel && needsSiteRuntime(url))) return null;
   // The builders copy image URLs into their own cards. Avoid fetching the
   // hidden source images as well, while respecting explicit loading priorities.
   for (const image of parsed.body.querySelectorAll('img:not([loading]):not([fetchpriority="high" i])')) {
@@ -734,11 +752,11 @@ async function renderRuntimeRoute(transaction, destination) {
   const options = transaction.options;
   transaction.phase = "frame";
   root.dataset.hltvMd3SpaPhase = "frame";
-  if (!root.classList.contains("hltv-md3-route-loading")) showNavigationLoading();
+  if (!transaction.tab && !root.classList.contains("hltv-md3-route-loading")) showNavigationLoading();
   const isCurrent = () => navigationState.frame?.controller === transaction.controller;
-  const request = (url, replace) => {
+  const request = (url, replace, tab) => {
     if (!isCurrent() || !canNavigateSameDocument(url)) return false;
-    void navigateSameDocument(url.href, { history: replace ? "replace" : "push" });
+    void navigateSameDocument(url.href, { history: replace ? "replace" : "push", tab });
     return true;
   };
   const sync = doc => {
@@ -757,7 +775,7 @@ async function renderRuntimeRoute(transaction, destination) {
   };
   const next = await prepareRouteFrame(destination, transaction.controller, request, sync, fail);
   if (navigationState.spaNavigation !== transaction) return false;
-  if (next.challenge) {
+  if (next.needsDocument) {
     transaction.controller.abort();
     loadDestinationDocument(transaction, destination.href);
     return true;
@@ -782,18 +800,25 @@ async function renderRuntimeRoute(transaction, destination) {
   delete root.dataset.hltvMd3NavigationTarget;
   navigationState.spaNavigation = null;
   closeNavigationLoading();
-  if (options.scroll) next.frame.contentWindow.scrollTo(...options.scroll);
+  if (transaction.tab) restoreTabPosition(next.frame.contentWindow, options.scroll, committed.href);
+  else if (options.scroll) next.frame.contentWindow.scrollTo(...options.scroll);
   next.frame.focus({ preventScroll: true });
   return true;
 }
 async function navigateSameDocument(value, options = {}) {
   const url = new URL(value, navigationState.spaCommittedUrl);
   if (!navigationState.spaRuntimeReady || !canNavigateSameDocument(url)) return false;
-  if (routeOwner()) return requestParentRoute(url, options.history === "replace");
+  const statsPair = statsTabPair(new URL(navigationState.spaCommittedUrl), url);
+  const panel = statsPair && !navigationState.frame && !document.body.dataset.hltvMd3SpaSource &&
+    document.querySelector(".md3ts-mounted > .md3ts-root");
+  const swap = panel && canSwapStats(panel);
+  if (routeOwner() && !swap) return requestParentRoute(url, options.history === "replace", options.tab);
   if (navigationState.spaNavigation) cancelSameDocumentNavigation();
   const viewport = navigationState.frame?.frame.contentDocument?.defaultView || window;
   if (options.history !== "pop") window.history.replaceState({ ...window.history.state, hltvMd3Scroll: [viewport.scrollX, viewport.scrollY], hltvMd3View: captureNavigationView() }, "", nativeLocation.href);
-  const eventTabNavigation = !navigationState.frame && isEventTabNavigation(navigationState.spaCommittedUrl, url.href);
+  const eventTabNavigation = isEventTabNavigation(navigationState.spaCommittedUrl, url.href);
+  const tab = options.tab || eventTabNavigation || swap || (statsPair && options.history === "pop");
+  if (tab && !options.scroll) options.scroll = [viewport.scrollX, viewport.scrollY];
   const transaction = {
     id: ++navigationState.spaSequence,
     url: url.href,
@@ -805,19 +830,20 @@ async function navigateSameDocument(value, options = {}) {
     addedHeadNodes: [],
     startedAt: performance.now(),
     eventTabNavigation,
+    tab,
     // Replacing the shared event header through View Transitions snapshots the
     // page at different heights on overview and data tabs. A direct SPA commit
     // keeps the header steady and avoids a loading curtain.
     useViewTransition: false
   };
   navigationState.spaNavigation = transaction;
-  if (!eventTabNavigation) showNavigationLoading();
+  showNavigationLoading(tab);
   const htmlRoot = document.documentElement;
   htmlRoot.dataset.hltvMd3SpaPhase = "fetch";
   htmlRoot.dataset.hltvMd3NavigationTarget = url.href;
   const timeout = window.setTimeout(() => transaction.controller.abort(new Error("The page request timed out.")), 3e4);
   try {
-    if (VM_SPA && needsSiteRuntime(url)) return await renderRuntimeRoute(transaction, url);
+    if (VM_SPA && !swap && (tab || needsSiteRuntime(url))) return await renderRuntimeRoute(transaction, url);
     const response = await fetch(url.href, { credentials: "same-origin", signal: transaction.controller.signal, headers: { Accept: "text/html" } });
     // A challenge needs a top-level browser navigation, even on a successful HTTP response.
     if (response.headers.get("cf-mitigated") === "challenge") {
@@ -840,7 +866,41 @@ async function navigateSameDocument(value, options = {}) {
       throw new Error("HLTV returned HTTP " + response.status + ".");
     }
     if (!parsed) throw new Error("HLTV returned an unsupported response.");
-    const source = prepareNavigationSource(parsed, destination);
+    const source = prepareNavigationSource(parsed, destination, swap);
+    if (swap) {
+      const next = source?.body.querySelector(".colCon > .contentCol > .stats-section");
+      const sidebar = source?.body.querySelector("#stats-sidebar");
+      const old = panel.querySelector(":scope > .stats-section");
+      const tools = panel.querySelector(":scope > .md3ts-tools > #stats-sidebar");
+      if (!next || !sidebar || !old || !tools || !panel.isConnected || destination.pathname !== url.pathname) {
+        if (routeOwner()) {
+          cancelSameDocumentNavigation();
+          return requestParentRoute(destination, options.history === "replace", true);
+        }
+        return await renderRuntimeRoute(transaction, destination);
+      }
+      // Reuse the same section observer as HLTV's in-place filter swaps.
+      // No body, app bar, session, or startup gate is recreated.
+      const hub = next.parentElement.querySelector(":scope > .event-hub");
+      if (hub) next.prepend(hub);
+      panel.querySelector(":scope > .event-hub")?.remove();
+      document.title = source.title;
+      commitRouteUrl(destination.href, options, null);
+      navigationState.spaCommittedUrl = destination.href;
+      panel.id = pageBuilderRootId(destination.pathname);
+      panel.dataset.hltvMd3Route = normalizeRoutePath(destination.pathname);
+      tools.replaceWith(sidebar);
+      old.replaceWith(next);
+      next.dispatchEvent(new CustomEvent("htmx:load", { bubbles: true, detail: { elt: next } }));
+      sidebar.dispatchEvent(new CustomEvent("htmx:load", { bubbles: true, detail: { elt: sidebar } }));
+      navigationState.spaNavigation = null;
+      htmlRoot.dataset.hltvMd3SpaPhase = "idle";
+      htmlRoot.dataset.hltvMd3SpaCommits = String(Number(htmlRoot.dataset.hltvMd3SpaCommits || 0) + 1);
+      delete htmlRoot.dataset.hltvMd3NavigationTarget;
+      closeNavigationLoading();
+      queueMicrotask(() => restoreTabPosition(window, options.scroll, destination.href));
+      return true;
+    }
     if (!source) {
       if (VM_SPA) return await renderRuntimeRoute(transaction, destination);
       loadDestinationDocument(transaction, destination.href);
@@ -914,6 +974,7 @@ async function navigateSameDocument(value, options = {}) {
 function installSameDocumentNavigation() {
   navigationState.spaRuntimeReady = true;
   document.documentElement.dataset.hltvMd3SpaDocument = spaDocumentId;
+  notifyRouteOwner();
   document.documentElement.dataset.hltvMd3SpaPhase = "idle";
   window.history.replaceState({ ...window.history.state, hltvMd3Spa: true }, "", nativeLocation.href);
   window.history.scrollRestoration = "manual";
@@ -922,7 +983,8 @@ function installSameDocumentNavigation() {
     const link = event.composedPath().find((node) => node instanceof HTMLAnchorElement && node.hasAttribute("href"));
     if (!link || link.closest("#overlay") || link.hasAttribute("download") || link.target && link.target !== "_self") return;
     const target = new URL(link.getAttribute("href"), navigationState.spaCommittedUrl);
-    if (!canNavigateSameDocument(target) || (link.hasAttribute("data-hltv-md3-native-navigation") && !(VM_SPA && needsSiteRuntime(target)))) {
+    const tab = isTabLink(link);
+    if (!canNavigateSameDocument(target) || (!tab && link.hasAttribute("data-hltv-md3-native-navigation") && !(VM_SPA && needsSiteRuntime(target)))) {
       if (routeOwner() && /^https?:$/.test(target.protocol)) link.target = "_top";
       return;
     }
@@ -934,7 +996,7 @@ function installSameDocumentNavigation() {
           pageHistory.pushState(window.history.state, "", target.href);
           syncProfileNavigationHash("");
         }
-        window.scrollTo(0, 0);
+        if (!tab) window.scrollTo(0, 0);
       } else if (target.hash !== new URL(navigationState.spaCommittedUrl).hash) {
         syncProfileNavigationHash(target.hash);
       }
@@ -944,7 +1006,7 @@ function installSameDocumentNavigation() {
     if (!VM_SPA && document.querySelector("#hltv-md3-match-scoreboard .md3md-native-scorebot")) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    void navigateSameDocument(target.href);
+    void navigateSameDocument(target.href, { tab });
   }, true);
   document.addEventListener("submit", (event) => {
     const form = event.target;
