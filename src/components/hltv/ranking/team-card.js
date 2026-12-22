@@ -46,6 +46,8 @@ function buildRankingTeamCard(source, targeted = false) {
   const card = createElement("article", "md3r-team-card");
   if (targeted) card.classList.add("is-target");
   const roster = createElement("details", "md3r-roster");
+  const teamId = teamLink.pathname.match(/^\/team\/(\d+)/)?.[1];
+  if (teamId) roster.dataset.md3RosterTeam = teamId;
   const identity = createElement("summary", "md3r-team-identity");
   identity.append(createElement("span", "md3r-rank", rank));
   if (logo) appendDataImage(identity, logo, "md3r-team-logo", "");

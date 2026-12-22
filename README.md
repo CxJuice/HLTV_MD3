@@ -10,6 +10,12 @@
 
 Go to **Plugin settings → Appearance → Language** to follow the browser or choose English or Simplified Chinese. Save to apply the change without reloading the page.
 
+## 设置与栏目状态
+
+从 2.16.165 起，暴力猴单文件版、Greasy Fork 版和完整版扩展在同一浏览器配置、同一 HLTV 站点下，通过站点本地存储共享界面设置和最近 500 条栏目展开记录。点击「保存」会写入设置，展开或收起栏目时会自动记录。脚本版也会在脚本管理器中保存一份。
+
+从旧版迁移时，请先原位更新保有设置的那份脚本，打开一次 HLTV 首页后再切换安装版本。新版会用当前脚本的旧设置补齐站点中缺少的项目。不同脚本无法直接读取彼此的私有存储。禁用或清除站点存储会影响跨版本共享。
+
 ## 在 Edge 中使用暴力猴
 
 只安装 `HLTV-Material-3-VM-版本号.user.js`。暴力猴使用默认 `auto` 即可，直接打开普通 HLTV 链接。请停用旧的 Prepaint 脚本、其他同类脚本及扩展，以免重复运行。双脚本版的 VM 主脚本可以原位更新。若曾手动覆盖运行时机，请恢复脚本默认值 `document-start`。

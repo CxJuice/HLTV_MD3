@@ -12,6 +12,13 @@ const persistentDisclosureControls = [
   ".md3ed-group-row-toggle",
   ".md3ed-lineup-toggle",
   ".md3md-history-more",
+  ".md3md-meetings-more",
+  ".md3r-regions",
+  ".md3f-rule-trigger",
+  ".md3ts-toggle",
+  ".md3p-team-sticker-action",
+  '[aria-controls="hltv-md3-team-briefing-body"]',
+  ".md3aw-about-toggle",
   ".md3n-stream-more",
   ".md3n-match-more",
   ".md3t-show-more",
@@ -21,21 +28,28 @@ const persistentDisclosureControls = [
   '.md3l-text-control[aria-controls="hltv-md3-live-chat"]',
   ".md3c-data-toggle"
 ].join(",");
+let lastSerialized;
+let lastStates;
 function readDisclosureStates() {
+  const serialized = readSetting(DISCLOSURE_STATE_KEY, "{}");
+  if (serialized === lastSerialized) return lastStates;
   try {
-    const data = JSON.parse(readSetting(DISCLOSURE_STATE_KEY, "{}"));
-    return data && typeof data === "object" && !Array.isArray(data) ? data : {};
+    const data = JSON.parse(serialized);
+    lastStates = data && typeof data === "object" && !Array.isArray(data) ? data : {};
   } catch (_) {
-    return {};
+    lastStates = {};
   }
+  lastSerialized = serialized;
+  return lastStates;
 }
 function saveDisclosureStates(entries) {
-  const states = readDisclosureStates();
+  const states = { ...readDisclosureStates() };
   entries.forEach(([key, value]) => {
     delete states[key];
     states[key] = Boolean(value);
   });
-  Object.keys(states).slice(0, Math.max(0, Object.keys(states).length - 500)).forEach((key) => delete states[key]);
+  const keys = Object.keys(states);
+  for (let i = 0; i < keys.length - 500; i++) delete states[keys[i]];
   writeSetting(DISCLOSURE_STATE_KEY, JSON.stringify(states));
 }
 function disclosureLabel(node) {
@@ -61,6 +75,9 @@ function disclosureIdentity(node) {
   return parts.filter(Boolean).join("|");
 }
 function disclosureStorageKey(control, root) {
+  if (control.matches(".md3r-regions,.md3f-rule-trigger")) {
+    return JSON.stringify([root.id, control.getAttribute("aria-controls")]);
+  }
   const context = [];
   for (let node = control.parentElement; node && node !== root; node = node.parentElement) {
     if (node.matches(".md3-mobile-filters")) continue;
@@ -72,20 +89,16 @@ function disclosureStorageKey(control, root) {
   return JSON.stringify([scope, ...context, own]);
 }
 function installDisclosurePersistence() {
+  // Migrate the complete panel map on upgrade, even if this route has no panels.
+  readDisclosureStates();
   const rootSelector = [...PAGE_ROOT_IDS, "hltv-md3-streams-root"].map((id) => "#" + id).join(",");
   const bound = /* @__PURE__ */ new WeakMap();
   const restoring = /* @__PURE__ */ new WeakSet();
   const expansionValue = (node) => node.getAttribute("aria-expanded") ?? node.ariaExpanded;
   const expanded = (node) => node.matches("details") ? node.open : expansionValue(node) === "true";
-  const bind = (node) => {
-    if (bound.has(node) || !node.isConnected || node.closest("[data-md3-transient-disclosure]")) return;
-    const root = node.closest(rootSelector);
-    if (!root || !node.matches("details") && !["true", "false"].includes(expansionValue(node))) return;
-    const key = node.dataset.md3DisclosureStorageKey || disclosureStorageKey(node, root);
-    bound.set(node, key);
-    node.dataset.md3DisclosureKey = key;
-    const value = readDisclosureStates()[key];
-    if (typeof value !== "boolean" || value === expanded(node)) return;
+  let buttonQueue = Promise.resolve();
+  const restore = (node, value) => {
+    if (!node.isConnected || expanded(node) === value) return;
     restoring.add(node);
     try {
       if (node.matches("details")) node.open = value;
@@ -93,6 +106,24 @@ function installDisclosurePersistence() {
     } finally {
       restoring.delete(node);
     }
+  };
+  const bind = (node) => {
+    if (bound.has(node) || !node.isConnected || node.closest("[data-md3-transient-disclosure]")) return;
+    const root = node.closest(rootSelector);
+    if (!root || !node.matches("details") && !["true", "false"].includes(expansionValue(node))) return;
+    const legacyKey = node.dataset.md3DisclosureStorageKey || disclosureStorageKey(node, root);
+    // Points, rank and roster names change. Remember the team, not its summary.
+    const key = node.dataset.md3RosterTeam ? JSON.stringify([root.id, "roster", node.dataset.md3RosterTeam]) : legacyKey;
+    bound.set(node, key);
+    node.dataset.md3DisclosureKey = key;
+    const states = readDisclosureStates();
+    const value = states[key] ?? states[legacyKey];
+    if (typeof value !== "boolean" || value === expanded(node)) return;
+    // Material Web suppresses consecutive button activations until the next
+    // microtask. Chain them so restoring one panel cannot cancel another.
+    if (node.dataset.md3Component === "button") {
+      buttonQueue = buttonQueue.then(() => restore(node, value));
+    } else restore(node, value);
   };
   const scan = (scope) => {
     if (!(scope instanceof Element) && scope !== document) return;

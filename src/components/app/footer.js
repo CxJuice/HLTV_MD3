@@ -5,8 +5,10 @@ import { renderProfileDataNode } from "../hltv/profile/data-node.js";
 
 import css0 from "../../styles/components/footer/installFooterStyles.css";
 import { installUserscriptStyle } from "../../core/styles.js";
-import { applyFooterVisibility } from "../../core/footer-settings.js";
+import { applyFooterVisibility, readFooterVisibility } from "../../core/footer-settings.js";
 function rebuildFooter() {
+  // Import existing manager preferences even on pages without a footer.
+  const visibility = readFooterVisibility();
   const footer = document.querySelector("footer.footer") || Array.from(document.querySelectorAll("footer")).find((element) => !element.closest('[data-hltv-md3-ui="true"]'));
   if (!footer || footer.querySelector("#hltv-md3-footer-root")) return;
   const root = createElement("div", "md3f-root");
@@ -47,7 +49,7 @@ function rebuildFooter() {
     root.append(button);
   }
   if (!root.childElementCount && !bettingNotice) return;
-  applyFooterVisibility(root);
+  applyFooterVisibility(root, visibility);
   installFooterStyles();
   footer.classList.add("md3f-mounted");
   footer.append(root);
