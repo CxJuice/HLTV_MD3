@@ -6,7 +6,6 @@ function usesNativeDocument(path) {
   const route = normalizeRoutePath(path);
   return /^\/(?:app|awards|game\/(?:duel|high-low|grid|mystery))$/.test(route)
     || /^\/(?:pickems|awardshow)(?:\/|$)/.test(route)
-    || /^\/valve-ranking\/teams\/event\/\d+$/.test(route)
     || /^\/fantasy\/\d+(?:\/|$)/.test(route)
     || /^\/sticker\/(?:design\/)?\d+(?:\/|$)/.test(route)
     // HLTV loads individual crates on demand and owns player inventory carousels.

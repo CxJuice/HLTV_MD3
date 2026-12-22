@@ -79,6 +79,7 @@ const PAGE_ROUTES = Object.freeze([
   page("skins", "skins", isSkinsRoute, "skins"),
   page("vrs-invites", "vrs-invites", exact("/valve-ranking/invites"), "vrsInvites"),
   page("world-ranking-details", "world-ranking-details", isWorldRankingDetailsRoute, "worldRankingDetails"),
+  page("valve-ranking-event", "ranking", pattern(/^\/valve-ranking\/teams\/event\/\d+$/), "valveRankingEvent"),
   page("valve-ranking-details", "valve-ranking-details", isValveRankingDetailsRoute, "valveRankingDetails"),
   page("valve-ranking", "ranking", isValveRankingTeamsRoute, "ranking", Object.freeze({ valveRanking: true })),
   page("top20", "top20", isTop20Route, "top20"),

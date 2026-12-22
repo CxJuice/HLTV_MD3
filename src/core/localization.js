@@ -1,5 +1,6 @@
 import { language, watchLanguage } from './language.js';
 import { labels } from './zh-cn.js';
+import { forecastChinese } from '../components/hltv/ranking/forecast-zh.js';
 
 const lookup = new Map(Object.entries(labels).map(([key, value]) => [key.toLowerCase(), value]));
 const names = {
@@ -181,7 +182,7 @@ const preserve = [
   '.md3-article-author', '.md3-article-summary', '.md3-article-body p:not(.md3a-related-story)',
   '.news-vote-option-name', '.prediction-footer li', '.leaderboard-row .player',
   '[class*="-nickname"]', '[class*="-username"]', '[class*="-player-name"]', '[class*="-team-name"]:not(.md3md-map-team-name)',
-  'a[href*="/player/"]:not(.md3n-player-card,.md3p-team-player-card,.md3ts-profile)', 'a[href*="/team/"]:not(.md3md-team,.stats-top-menu-item)', '#popupsettings .nav-popup-header a.right',
+  'a[href*="/player/"]:not(.md3n-player-card,.md3p-team-player-card,.md3ts-profile)', 'a[href*="/team/"]:not(.md3md-team,.stats-top-menu-item,.vrs-mover)', '#popupsettings .nav-popup-header a.right',
   '.md3p-title', '.md3p-real-name', '.md3p-team-player-identity', '.md3-account-name',
   '.md3n-player-name', '.md3-discussion-parent', '.forum-middle', '.authorAnchor'
 ].join(',');
@@ -213,13 +214,17 @@ const valveEventLabels = new Map([['Both', '全部赛事'], ['Ranked', '排名�
 
 // Track the actual source per node, including whitespace and casing. A live
 // scoreboard or a React update can replace it between language switches.
-function localize(node, key, value, enabled, write) {
+function localize(node, key, value, enabled, write, forecast = false) {
   if (!value || typeof value !== 'string') return;
   let fields = originals.get(node);
   const last = fields?.get(key);
   if (enabled && last?.output === value) return;
   const source = last?.output === value ? last.source : value;
   let output = enabled ? chineseLabel(source) : source;
+  if (forecast && enabled && hasLetters.test(source)) {
+    const copy = forecastChinese(source.trim());
+    if (copy) output = source.replace(source.trim(), () => copy);
+  }
   if (enabled && key === 'text' && /^Round \d+$/.test(source) && node.parentElement?.classList.contains('md3ed-swiss-round-title')) {
     output = '第' + source.slice(6) + '轮';
   }
@@ -267,13 +272,15 @@ function translateAttribute(node, attr, enabled) {
   if (value) localize(node, attr, value, enabled, output => node.setAttribute(attr, output));
 }
 
-function translateNode(node, enabled) {
+function translateNode(node, enabled, forecast = enabled && !!node.parentElement?.closest('.md3ve')) {
   if (node.nodeType === Node.TEXT_NODE) {
     if (!enabled && !originals.has(node)) return;
-    localize(node, 'text', node.data, enabled, value => { node.data = value; });
+    localize(node, 'text', node.data, enabled, value => { node.data = value; }, forecast);
     return;
   }
   if (node.nodeType !== Node.ELEMENT_NODE || node.matches(preserve)) return;
+  forecast ||= enabled && node.classList.contains('md3ve');
+  if (forecast && node.classList.contains('vrs-team-details') && node.classList.contains('hidden')) return;
   if (enabled || originals.has(node)) {
     if (node.matches(hasLabels)) {
       for (const attr of attributes) translateAttribute(node, attr, enabled);
@@ -285,7 +292,7 @@ function translateNode(node, enabled) {
       }
     }
   }
-  for (let child = node.firstChild; child; child = child.nextSibling) translateNode(child, enabled);
+  for (let child = node.firstChild; child; child = child.nextSibling) translateNode(child, enabled, forecast);
 }
 
 // A newly inserted panel may also have dozens of descendants in the same

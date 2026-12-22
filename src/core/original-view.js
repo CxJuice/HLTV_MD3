@@ -2,7 +2,10 @@ import { bilingual } from './language.js';
 // An original-view URL is a request, not proof that the visitor agreed.
 // Carry consent across one same-tab navigation only, including the exact query and hash.
 const consentKey = "hltv-md3-original-once";
-const warning = () => "The theme and filters will be disabled. Ads or betting content may appear.";
+const warning = () => bilingual(
+  "The theme and filters will be disabled. Ads or betting content may appear.",
+  "主题和过滤功能将停用，页面可能会显示广告或菠菜内容。"
+);
 
 export function openOriginal(destination, beforeLeave) {
   const url = new URL(destination, window.location.href);

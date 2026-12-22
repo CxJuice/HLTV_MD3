@@ -80,7 +80,10 @@ function protect(root) {
   if (unfiltered || nativeLayout) {
     if (unfiltered && approved) return allowOriginal();
     root.dataset.hltvMd3Original = "pending";
-    const hint = unfiltered ? originalWarning() : "This interactive page uses the original HLTV interface and may show ads or betting content.";
+    const hint = unfiltered ? originalWarning() : bilingual(
+      "This interactive page uses the original HLTV interface and may show ads or betting content.",
+      "此互动页面使用 HLTV 原始界面，可能会显示广告或菠菜内容。"
+    );
     showPanel(bilingual("Open the original HLTV page?", "是否打开 HLTV 原始页面？"), hint, [
       [nativeLayout ? bilingual("Back to home", "返回首页") : bilingual("Use Material 3", "使用 Material 3"), () => {
         url.searchParams.delete("hltv-md3-source");

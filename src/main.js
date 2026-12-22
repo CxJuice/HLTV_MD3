@@ -60,7 +60,7 @@ function startHltvMaterial3() {
           }
           html[data-hltv-md3-native] .live.theater #LiveApplication .matches-container {min-width:0;width:100%;box-sizing:border-box}
         }`;
-        if (/^\/(?:sticker\/|valve-ranking\/teams\/event\/|skins\/(?:cases|player)(?:\/|$))/.test(location.pathname)) railStyle.textContent += nativeControls;
+        if (/^\/(?:sticker\/|skins\/(?:cases|player)(?:\/|$))/.test(location.pathname)) railStyle.textContent += nativeControls;
         (document.head || document.documentElement).append(railStyle);
       }
       return true;

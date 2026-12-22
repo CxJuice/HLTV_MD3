@@ -82,7 +82,7 @@ const pageHistory = {
 function needsSiteRuntime(url) {
   const path = normalizeRoutePath(url.pathname);
   // HLTV binds table sorting, map charts and comparison search on document load.
-  return isPlayerAwardsRoute(path) || isStatsDataRoute(path) || isStatsTeamRoute(path) || isPredictionRoute(path) ||
+  return resolvePage(path).builder === 'valveRankingEvent' || isPlayerAwardsRoute(path) || isStatsDataRoute(path) || isStatsTeamRoute(path) || isPredictionRoute(path) ||
     (path.startsWith("/stats/players/") && resolvePage(path).builder === "statsPlayer") ||
     ["/players/explore", "/game/timeline", "/live", "/calendar"].includes(path) ||
     /^\/(?:skins|major|fantasy|profile|groups|inbox)(?:\/|$)/.test(path);

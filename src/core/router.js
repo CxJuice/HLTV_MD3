@@ -16,6 +16,7 @@ import { rebuildBrainPage } from "../pages/brain.js";
 import { rebuildSignupPage } from "../pages/signup.js";
 import { rebuildSkinsPage } from "../pages/skins.js";
 import { rebuildVrsInvitesPage } from "../pages/vrs-invites.js";
+import { rebuildValveRankingEvent } from "../pages/valve-ranking-event.js";
 import { rebuildWorldRankingDetailsPage, rebuildValveRankingDetailsPage, rebuildRankingTeams } from "../pages/ranking.js";
 import { rebuildTop20Page } from "../pages/top20.js";
 import { rebuildPredictions } from "../pages/predictions.js";
@@ -97,6 +98,7 @@ function pageBuilders() {
     vrsInvites: rebuildVrsInvitesPage,
     worldRankingDetails: rebuildWorldRankingDetailsPage,
     valveRankingDetails: rebuildValveRankingDetailsPage,
+    valveRankingEvent: rebuildValveRankingEvent,
     ranking: rebuildRankingTeams,
     top20: rebuildTop20Page,
     predictions: rebuildPredictions,
