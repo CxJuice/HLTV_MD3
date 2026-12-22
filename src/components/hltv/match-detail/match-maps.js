@@ -6,7 +6,7 @@ import { buildMatchMapCard } from './match-map-card.js';
 import { buildMatchVetoSimulation, buildVetoStep } from './match-veto-simulation.js';
 import { collectMatchMaps } from './match-maps-model.js';
 
-function buildMatchMaps(source, onMapsChange) {
+function buildMatchMaps(source, onMapsChange, teams) {
   if (!source) return null;
   const section = createCard({ tag:'section', className:'md3md-card md3md-maps' });
   section.id = 'hltv-md3-match-maps';
@@ -51,17 +51,17 @@ function buildMatchMaps(source, onMapsChange) {
       const real = createElement('div', 'md3md-real-maps');
       if (data.confirmed) real.append(createElement('p', 'md3md-map-confirmed', 'Confirmed maps'));
       const grid = createElement('div', 'md3md-map-grid');
-      data.maps.forEach(map => grid.append(buildMatchMapCard(map)));
+      data.maps.forEach((map, index) => grid.append(buildMatchMapCard(map, index + 1)));
       if (grid.childElementCount) real.append(grid);
       if (data.vetoes.length) {
         const list = createElement('ol', 'md3md-veto-list');
-        data.vetoes.forEach((label, index) => list.append(buildVetoStep(label, index)));
+        data.vetoes.forEach((label, index) => list.append(buildVetoStep(label, index, { teams })));
         const veto = createElement('section', 'md3md-veto');
         veto.id = 'hltv-md3-match-veto';
         veto.append(createElement('h3', 'md3md-card-title', 'Map veto'), list);
         real.append(attachExpansion(veto, vetoOpen));
       }
-      const simulation = buildMatchVetoSimulation(source, real, state);
+      const simulation = buildMatchVetoSimulation(source, real, state, teams);
       if (simulation) fragment.append(simulation);
       fragment.append(real);
       content.replaceChildren(fragment);

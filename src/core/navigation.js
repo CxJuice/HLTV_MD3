@@ -1,4 +1,5 @@
 import { showLoadFailure } from "./load-failure.js";
+import { protectInterface } from "./browser-translation.js";
 import { isSecurityChallenge } from "./security-challenge.js";
 import { createNativeButton } from "../components/actions/native-button.js";
 import css0 from "../styles/core/navigation/installEventNavigationStyles.css";
@@ -254,6 +255,7 @@ function showNavigationLoading() {
   if (!navigationState.spaLoading) {
     navigationState.spaLoading = document.createElement("section");
     navigationState.spaLoading.id = "hltv-md3-navigation-loading";
+    protectInterface(navigationState.spaLoading);
     document.documentElement.append(navigationState.spaLoading);
   }
   navigationState.spaLoading.setAttribute("aria-label", "Loading HLTV page");

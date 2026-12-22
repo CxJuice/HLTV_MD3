@@ -3,6 +3,7 @@ import css1 from "../styles/layout/structural/installStructuralStyles-1.css";
 import loginLayout from "./login.css";
 import accountLayout from "./account.css";
 import appBarLayout from "./app-bar.css";
+import motionLayout from "./motion.css";
 import { installUserscriptStyle } from "../core/styles.js";
 import { installPageTypographyStyles } from "./typography.js";
 function installStructuralStyles() {
@@ -13,6 +14,9 @@ function installStructuralStyles() {
     "#navBarContainerFull.navbar,#navBarSmartphone.navbar-smartphone{display:none!important}",
     "html[data-hltv-md3] body{padding-top:0!important;background-image:none!important}",
     "html[data-hltv-md3] *,html[data-hltv-md3] *::before,html[data-hltv-md3] *::after{box-sizing:border-box}",
+    // Material's 100%-high tab strip and 1px divider share a flex column.
+    // Block layout makes the divider consume the first vertical wheel tick.
+    "html[data-hltv-md3] md-tabs[data-md3-component=tabs]:not([hidden]){display:flex!important;overflow-y:hidden}",
     "html[data-hltv-md3] body{padding-top:0!important;background-image:none!important}",
     "#hltv-md3-appbar{position:sticky;z-index:1400;top:0;border-bottom:1px solid var(--md-sys-color-outline-variant);background:var(--md-sys-color-surface-container)}",
     ".md3-brand{display:flex;align-items:center;gap:10px;flex:none;color:var(--md-sys-color-on-surface)!important;font-size:18px;font-weight:750}.md3-brand img{width:38px;height:38px;object-fit:contain}",
@@ -108,7 +112,8 @@ function installStructuralStyles() {
     css1,
     appBarLayout,
     accountLayout,
-    loginLayout
+    loginLayout,
+    motionLayout
   ].join("\n");
   installUserscriptStyle(style);
   installPageTypographyStyles();

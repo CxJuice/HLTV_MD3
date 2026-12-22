@@ -4,6 +4,7 @@ import { location, navigationState } from "./navigation.js";
 import { applyThemeColors } from './theme.js';
 import { prepareBettingPage } from './betting-settings.js';
 import { applyStreamVisibility } from './stream-settings.js';
+import { configureBrowserTranslation, protectInterface } from './browser-translation.js';
 
 import { PAGE_ROOT_IDS } from "./page-state.js";
 import { normalizeRoutePath, pageBuilderRootId } from "./routes.js";
@@ -94,6 +95,7 @@ function installStartupCover() {
   if (!document.getElementById(STARTUP_COVER_ID)) {
     const cover = document.createElement("div");
     cover.id = STARTUP_COVER_ID;
+    protectInterface(cover);
     cover.setAttribute("role", "status");
     cover.setAttribute("aria-live", "polite");
     const spinner = document.createElement("span");
@@ -170,6 +172,7 @@ function markThemeUiRoots() {
   for (const id of ids) {
     const element = document.getElementById(id);
     if (!element) continue;
+    if (!PAGE_ROOT_IDS.includes(id)) protectInterface(element);
     if (element.dataset.hltvMd3Ui !== "true") element.dataset.hltvMd3Ui = "true";
   }
 }
@@ -210,6 +213,7 @@ function commitStartupPageRender() {
   if (root?.dataset.hltvMd3Route !== route) return;
   if (route === "/forums/search" && new URLSearchParams(location.search).get("forum") === "betting") root.translate = false;
   prepareBettingPage(root, route);
+  configureBrowserTranslation(root);
   root.dataset.hltvMd3RenderKey = startupPageKey();
   startupState.startupPaintSignature = "";
   startupState.startupStablePaints = 0;

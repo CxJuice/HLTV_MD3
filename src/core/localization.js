@@ -40,6 +40,8 @@ function translateLabel(text) {
     if ((m = text.match(/^(.+?)(:|…|\.{3}| \([\d,]+\)| [·•] [\d,]+)$/))) {
       const base = label(m[1]);
       if (base) result = base + (m[2] === ':' ? '：' : m[2]);
+    } else if ((m = text.match(/^Starts in (\d+)d (\d+)h (\d+)m$/))) {
+      result = '距开赛 ' + m[1] + ' 天 ' + m[2] + ' 小时 ' + m[3] + ' 分';
     } else if ((m = text.match(/^Show all (\d+) matches$/))) {
       result = '查看全部 ' + m[1] + ' 场比赛';
     } else if ((m = text.match(/^(\d+) W · (\d+) L$/))) {
@@ -59,6 +61,12 @@ function translateLabel(text) {
       result = '第' + m[1] + '名';
     } else if ((m = text.match(/^\((\d+) maps?\)$/i))) {
       result = '（' + m[1] + ' 张地图）';
+    } else if ((m = text.match(/^Show (\d+) more$/))) {
+      result = '再显示 ' + m[1] + ' 条';
+    } else if ((m = text.match(/^(\d+) of (\d+) comments$/))) {
+      result = '已显示 ' + m[1] + ' / ' + m[2] + ' 条评论';
+    } else if ((m = text.match(/^(\d+) shown · (\d+) of (\d+) loaded$/))) {
+      result = '显示 ' + m[1] + ' 条 · 已加载 ' + m[2] + ' / ' + m[3] + ' 条';
     } else if ((m = text.match(/^(Show|Hide) (\d+) repl(?:y|ies)$/i))) {
       result = label(m[1]) + ' ' + m[2] + ' 条回复';
     } else if ((m = text.match(/^won with ([\d.]+%) of the votes$/i))) {
@@ -134,7 +142,7 @@ function translateLabel(text) {
 const surfaces = '[data-hltv-md3-ui="true"],[id^="hltv-md3-"][id$="-root"],#hltv-md3-appbar,#hltv-md3-navigation-bar,#hltv-md3-back-to-top,#hltv-md3-navigation-loading,#hltv-md3-startup-cover';
 const preserve = [
   '#hltv-md3-theme-settings', 'script', 'style', 'svg', 'code', 'pre', 'textarea',
-  '[contenteditable]:not([contenteditable="false"])', '[translate="no"]', 'option:not([value])',
+  '[contenteditable]:not([contenteditable="false"])', '[translate="no"]:not([data-md3-interface])', 'option:not([value])',
   // Preserve the complete betting surface, including generic labels such as
   // "Analytics" and "Overview" that should still be translated elsewhere.
   '[data-md3-betting-page]', '[data-md3-betting]', '#hltv-md3-match-betting',

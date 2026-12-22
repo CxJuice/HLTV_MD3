@@ -1,15 +1,16 @@
 const text = node => node?.textContent.replace(/\s+/g, ' ').trim() || '';
 
+function isPendingMap(name) {
+  return !name || /^(?:TBA|TBD|unknown|map|[-—?])$/i.test(name);
+}
+
 function collectMatchMaps(source) {
   const boxes = Array.from(source.querySelectorAll('.veto-box')).filter(node => !node.matches('.simulated-veto') && !node.closest('.simulated-veto-only'));
   const rows = box => Array.from(box.querySelectorAll('div')).filter(node => !node.children.length && /^\s*\d+\./.test(node.textContent));
   const vetoes = boxes.flatMap(rows).map(node => text(node).replace(/^\d+\.\s*/, ''));
   const format = boxes.filter(box => !rows(box).length).map(text).filter(Boolean).join(' ');
   const maps = Array.from(source.querySelectorAll('.mapholder')).filter(node => !node.matches('.simulated-map') && !node.closest('.simulated-veto-only,.simulated-veto-alt'));
-  const confirmed = vetoes.length > 0 || maps.some(map => {
-    const name = text(map.querySelector('.mapname'));
-    return name && !/^(?:TBA|TBD|unknown|map|[-—?])$/i.test(name);
-  });
+  const confirmed = vetoes.length > 0 || maps.some(map => !isPendingMap(text(map.querySelector('.mapname'))));
   const toggle = source.querySelector('.simulated-veto-toggle-input');
   const nativeEnabled = toggle ? toggle.checked : true;
   const radios = Array.from(source.querySelectorAll('.simulated-veto-alt-input'));
@@ -19,4 +20,4 @@ function collectMatchMaps(source) {
   return { format, vetoes, maps, confirmed, nativeEnabled, nativeOption, signature };
 }
 
-export { collectMatchMaps };
+export { collectMatchMaps, isPendingMap };

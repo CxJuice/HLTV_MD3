@@ -1,6 +1,7 @@
 import { createStatus } from "../../communication/status.js";
 import { createCard } from "../../containment/card.js";
 import { createElement } from "../../foundation/element.js";
+import { revealContent } from "../../foundation/motion.js";
 import { dataAnchor } from "../../navigation/link.js";
 import { buildMatchStatsTable } from "./match-stats-table.js";
 import { createTabs } from "../../navigation/tabs.js";
@@ -19,6 +20,7 @@ function buildMatchStats(source) {
   if (detailed) header.append(dataAnchor(detailed.getAttribute("href"), "md3md-action", "Detailed stats"));
   const toolbar = createElement("div", "md3md-stats-toolbar");
   const tables = createElement("div", "md3md-stats-tables");
+  tables.id = "hltv-md3-match-side-tables";
   const state = { map: "all", side: "totalstats", eco: false };
   const refresh = () => {
     const dataset = Array.from(sourceStats.querySelectorAll(".stats-content")).find((item) => item.id === state.map + "-content");
@@ -30,7 +32,7 @@ function buildMatchStats(source) {
       button.setAttribute("aria-pressed", String(selected));
     });
   };
-  const sideTabs = createTabs({ label: "Match statistics side", items: [["Both", "totalstats"], ["Terrorist", "tstats"], ["Counter-Terrorist", "ctstats"]].map(([label, value]) => ({ label, value })), onSelect: (value) => {
+  const sideTabs = createTabs({ label: "Match statistics side", items: [["Both", "totalstats"], ["Terrorist", "tstats"], ["Counter-Terrorist", "ctstats"]].map(([label, value]) => ({ label, value, panel: tables.id })), onSelect: (value) => {
     state.side = value;
     refresh();
   } });
@@ -41,12 +43,15 @@ function buildMatchStats(source) {
     return { label: nodeText(full) || nodeText(short), value: full?.id || short?.id, selected: (full?.id || short?.id) === "all" };
   }).filter((item) => item.value);
   toolbar.append(sideTabs, createFilterSet({ label: "Map", items: mapItems, onSelect: (value) => {
+    if (state.map === value) return;
     state.map = value;
     refresh();
+    revealContent(tables);
   } }));
   if (sourceStats.querySelector(".toggle-eco-adjusted")) toolbar.append(createLabeledSwitch({ label: "Eco-adjusted", ariaLabel: "Eco-adjusted statistics", className: "md3-result-switch", onChange: (value) => {
     state.eco = value;
     refresh();
+    revealContent(tables);
   } }));
   section.append(header, toolbar, tables);
   refresh();

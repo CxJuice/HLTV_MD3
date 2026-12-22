@@ -9,6 +9,7 @@ import { appendDataImage } from "../../media/image.js";
 import { matchIdentity } from "./model.js";
 import { dataAnchor } from "../../navigation/link.js";
 import { nodeText } from "../../foundation/text.js";
+import { easing, playMotion } from "../../foundation/motion.js";
 function parseData(value) {
   try { return JSON.parse(value || "{}") || {}; } catch { return {}; }
 }
@@ -66,15 +67,17 @@ function playerComparison(lineups) {
     chosen[index] = player;
     pickers[index].value = id;
     render();
+    const portrait = panel.querySelectorAll(".md3md-compare-photo")[index];
+    if (portrait) playMotion(portrait, [{ opacity: 0, scale: '.96' }, { opacity: 1, scale: '1' }], 200, easing.enter);
   }
   function render() {
     const [left,right] = chosen;
+    const [leftPhoto,rightPhoto] = chosen.map((player, index) => comparisonPortrait(player, teamNodes[index]));
     players.forEach((photo,player) => {
       const selected = chosen.includes(player);
-      photo.setAttribute("aria-pressed", String(selected));
+      if (photo.getAttribute("aria-pressed") !== String(selected)) photo.setAttribute("aria-pressed", String(selected));
       photo.parentElement.classList.toggle("is-compared", selected);
     });
-    const [leftPhoto,rightPhoto] = chosen.map((player, index) => comparisonPortrait(player, teamNodes[index]));
     panel.querySelectorAll(".md3md-compare-photo").forEach(photo => photo.remove());
     if (leftPhoto && rightPhoto) {
       stats.before(leftPhoto);

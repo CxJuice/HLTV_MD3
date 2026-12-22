@@ -1,5 +1,6 @@
 import { createCard } from "../../containment/card.js";
 import { createElement } from "../../foundation/element.js";
+import { revealContent } from "../../foundation/motion.js";
 import { matchIdentity } from "./model.js";
 import { dataAnchor } from "../../navigation/link.js";
 import { sourceImage, sourceText } from "../../../data/source.js";
@@ -84,10 +85,20 @@ function buildMatchHistory(source, badges) {
       grid.append(panel);
     });
   };
-  filters.append(createFilterSet({ label: "Past matches roster", items: ["core", "team"].map((mode) => ({ label: mode === "core" ? "Core" : "Team", value: mode, selected: mode === (native.querySelector("[data-past-matches-core-button].selected") ? "core" : "team") })), onSelect: render }));
+  let current = native.querySelector("[data-past-matches-core-button].selected") ? "core" : "team";
+  filters.append(createFilterSet({
+    label: "Past matches roster",
+    items: ["core", "team"].map(mode => ({ label: mode === "core" ? "Core" : "Team", value: mode, selected: mode === current })),
+    onSelect: mode => {
+      if (current === mode) return;
+      current = mode;
+      render(mode);
+      revealContent(grid);
+    }
+  }));
   header.append(filters);
   section.append(header, grid);
-  render(native.querySelector("[data-past-matches-core-button].selected") ? "core" : "team");
+  render(current);
   return section;
 }
 export {

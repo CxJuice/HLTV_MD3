@@ -40,7 +40,7 @@ function rebuildMatchDetail() {
   root.id = "hltv-md3-match-detail-root";
   const layout = createElement("div", "md3md-layout");
   const main = createElement("div", "md3md-main");
-  const { hero, complete, setMaps } = buildMatchHero(root, teamsBox);
+  const { hero, complete, setMaps, teams } = buildMatchHero(root, teamsBox);
   const overview = createElement("div", "md3md-overview");
   overview.append(hero);
   const eventContext = buildMatchEventContext(columns);
@@ -62,7 +62,7 @@ function rebuildMatchDetail() {
     });
     lateBoard.observe(source, {childList:true,subtree:true});
   }
-  const maps = buildMatchMaps(source.querySelector(".maps"), setMaps);
+  const maps = buildMatchMaps(source.querySelector(".maps"), setMaps, teams);
   if (maps) main.append(maps);
   const media = buildMatchMedia(source);
   if (media && !complete) main.append(media);

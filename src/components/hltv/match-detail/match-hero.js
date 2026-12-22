@@ -5,30 +5,28 @@ import { sourceText, sourceImage } from "../../../data/source.js";
 import { dataAnchor } from "../../navigation/link.js";
 import { appendDataImage } from "../../media/image.js";
 import { nodeText } from "../../foundation/text.js";
+import { createSvgElement } from "../../foundation/svg.js";
+import { matchRound } from "./match-round.js";
 
 const finished = /match over|finished/i;
 const interrupted = /postponed|cancel|delay|forfeit|abandoned/i;
 
+function pendingTeam() {
+  const card = createElement("div", "md3md-team md3md-team-pending");
+  const shield = createSvgElement("svg", { viewBox: "0 0 48 48", "aria-hidden": "true", fill: "none" });
+  shield.append(
+    createSvgElement("path", { d: "M24 3 41 9v12q0 15-17 24Q7 36 7 21V9Z", fill: "currentColor", opacity: .12 }),
+    createSvgElement("path", { d: "M24 3 41 9v12q0 15-17 24Q7 36 7 21V9Z", stroke: "currentColor", "stroke-width": 2 }),
+    createSvgElement("path", { d: "M18.5 18a5.6 5.6 0 1 1 8.5 5c-2 1-3 2.3-3 4m0 5v.2", stroke: "currentColor", "stroke-width": 3, "stroke-linecap": "round" })
+  );
+  card.append(shield, createElement("strong", "md3md-pending-name", "Team TBD"));
+  return card;
+}
+
 export function buildMatchHero(root, teamsBox) {
   const hero = createElement("header", "md3md-hero");
-  const selectors = [".team1-gradient", ".team2-gradient"];
-  const nativeTeams = selectors.map(selector => teamsBox.querySelector(selector));
-  const teamCards = nativeTeams.map((sourceTeam) => {
-    if (!sourceTeam) return null;
-    const sourceLink = sourceTeam.querySelector('a[href*="/team/"]');
-    const card = sourceLink ? dataAnchor(sourceLink.getAttribute("href"), "md3md-team") : createElement("div", "md3md-team");
-    const logo = sourceImage(sourceTeam, ".logo", 96);
-    if (logo) appendDataImage(card, logo, "md3md-team-logo", "");
-    card.append(createElement("strong", "md3md-team-name", sourceText(sourceTeam, [".teamName"]) || nodeText(sourceLink) || "Team"));
-    const country = sourceImage(sourceTeam.parentElement, ":scope > img", 24);
-    if (country) {
-      const region = createElement("span", "md3md-team-region", country.alt);
-      appendDataImage(region, country, "md3md-flag", "");
-      card.append(region);
-    }
-    return card;
-  });
-  const title = createElement("h1", "md3md-match-title", nativeTeams.map((team) => sourceText(team, [".teamName"])).filter(Boolean).join(" vs. "));
+  const teams = [];
+  const title = createElement("h1", "md3md-match-title");
   const summary = createElement("div", "md3md-summary");
   const eventLink = teamsBox.querySelector('.timeAndEvent a[href*="/events/"]');
   if (eventLink) summary.append(dataAnchor(eventLink.getAttribute("href"), "md3md-event-link", nodeText(eventLink)));
@@ -40,16 +38,51 @@ export function buildMatchHero(root, teamsBox) {
   const total = createElement("div", "md3md-series-score");
   total.setAttribute("aria-live", "polite");
   const format = createElement("span", "md3md-series-format");
-  score.append(badge, total, format);
-  if (teamCards[0]) scoreline.append(teamCards[0]);
-  scoreline.append(score);
-  if (teamCards[1]) scoreline.append(teamCards[1]);
   hero.append(summary, scoreline);
 
   const complete = finished.test(sourceText(teamsBox, [".countdown"]));
   const initialUrl = document.body.dataset.hltvMd3SpaSource === "true" ? location.href.split("#")[0] : null;
-  let timer, previousStart, previousScore, kickoff, mapWins;
+  let timer, previousStart, previousScore, previousCountdown, kickoff, mapWins;
   let reloadAtStart = false;
+  let nativeTeams, teamCards, pending;
+  function renderTeams() {
+    // HLTV uses team2-gradient for BOTH empty slots. Preserve their document order.
+    nativeTeams = Array.from(teamsBox.querySelectorAll(".team1-gradient, .team2-gradient")).slice(0, 2);
+    if (nativeTeams.length === 1 && nativeTeams[0].matches(".team2-gradient")) nativeTeams.unshift(null);
+    teams.length = 0;
+    teamCards = [0, 1].map(index => {
+      const side = nativeTeams[index];
+      const link = side?.querySelector('a[href*="/team/"]');
+      const logo = sourceImage(side, ".logo", 96);
+      const name = sourceText(side, [".teamName"]) || nodeText(link) || logo?.alt;
+      if (!name || /^(TBA|TBD|\?)$/i.test(name)) return pendingTeam();
+      teams.push({ name, logo });
+      const card = link ? dataAnchor(link.getAttribute("href"), "md3md-team") : createElement("div", "md3md-team");
+      if (logo) appendDataImage(card, logo, "md3md-team-logo", "");
+      card.append(createElement("strong", "md3md-team-name", name));
+      const country = sourceImage(side.parentElement, ":scope > img", 24);
+      if (country) {
+        const region = createElement("span", "md3md-team-region", country.alt);
+        appendDataImage(region, country, "md3md-flag", "");
+        card.append(region);
+      }
+      return card;
+    });
+    pending = teams.length < 2;
+    hero.classList.toggle("md3md-awaiting-teams", pending);
+    if (pending) {
+      const round = sourceText(teamsBox, [".timeAndEvent .text:not(.dummy-spacer)"]);
+      title.textContent = matchRound(round, nodeText(eventLink)) || "Teams to be announced";
+      summary.append(format);
+      score.replaceChildren(title, total, badge);
+    } else {
+      title.textContent = teams.map(team => team.name).join(" vs. ");
+      date.before(title);
+      score.replaceChildren(badge, total, format);
+    }
+    scoreline.replaceChildren(teamCards[0], score, teamCards[1]);
+    previousStart = previousScore = undefined;
+  }
   function refresh() {
     if (timer != null) pageClearTimeout(timer);
     timer = null;
@@ -59,21 +92,33 @@ export function buildMatchHero(root, teamsBox) {
     const start = /^\d{10}(?:\d{3})?$/.test(value) ? Number(value) * (value.length === 10 ? 1000 : 1) : 0;
     const seconds = Math.ceil((start - Date.now()) / 1000);
     const phase = finished.test(status) ? "finished" : interrupted.test(status) ? "paused" : /\blive\b/i.test(status) ? "live" : "upcoming";
-    if (root.dataset.matchPhase !== phase) root.dataset.matchPhase = phase;
-    if (start !== previousStart) {
+    const phaseChanged = root.dataset.matchPhase !== phase;
+    if (phaseChanged) root.dataset.matchPhase = phase;
+    if (start !== previousStart || phaseChanged) {
       previousStart = start;
+      previousCountdown = undefined;
       const local = start && new Date(start);
       kickoff = local ? local.toTimeString().slice(0, 5) : sourceText(teamsBox, [".timeAndEvent .time", ".time"]);
       const day = local ? local.toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" }) : sourceText(teamsBox, [".timeAndEvent .date", ".date"]);
-      date.textContent = [day, kickoff].filter(Boolean).join(" · ");
+      date.textContent = pending && day && phase === "upcoming" ? day : [day, kickoff].filter(Boolean).join(" · ");
       if (local) date.dateTime = local.toISOString();
       else date.removeAttribute("datetime");
       reloadAtStart = Boolean(initialUrl && seconds > 0 && phase === "upcoming" && countdown?.hasAttribute("data-time-countdown"));
     }
     if (phase !== "upcoming") reloadAtStart = false;
     if (phase === "upcoming" && countdown?.hasAttribute("data-time-countdown") && seconds > 0) {
-      badge.textContent = Math.floor(seconds / 3600) + "h : " + Math.floor(seconds / 60) % 60 + "m : " + seconds % 60 + "s";
-      timer = pageTimeout(refresh, 1000);
+      if (pending && seconds >= 86400) {
+        const minutes = Math.floor(seconds / 60);
+        const label = `Starts in ${Math.floor(minutes / 1440)}d ${Math.floor(minutes / 60) % 24}h ${minutes % 60}m`;
+        if (previousCountdown !== label) {
+          previousCountdown = label;
+          badge.textContent = label;
+        }
+        timer = pageTimeout(refresh, (seconds % 60 + 1) * 1000);
+      } else {
+        badge.textContent = Math.floor(seconds / 3600) + "h : " + Math.floor(seconds / 60) % 60 + "m : " + seconds % 60 + "s";
+        timer = pageTimeout(refresh, 1000);
+      }
     } else {
       badge.textContent = phase === "finished" ? "Final result" :
         phase === "upcoming" && (!status || /\d+h\s*:/.test(status)) ? "Awaiting start" : status;
@@ -87,10 +132,9 @@ export function buildMatchHero(root, teamsBox) {
       }
     }
 
-    const teams = selectors.map(selector => teamsBox.querySelector(selector));
-    const native = teams.map(team => sourceText(team, [".won", ".lost", ".draw"]));
+    const native = [0, 1].map(index => sourceText(nativeTeams[index], [".won", ".lost", ".draw"]));
     const scores = native.every(value => /^\d+$/.test(value)) ? native : phase === "live" ? mapWins : null;
-    const winner = phase === "finished" ? teams.findIndex(team => team?.querySelector(".won")) : -1;
+    const winner = phase === "finished" ? nativeTeams.findIndex(team => team?.querySelector(".won")) : -1;
     const display = phase === "upcoming" && kickoff ? kickoff : "VS";
     const key = [phase, winner, ...(scores || [display])].join("|");
     if (key === previousScore) return;
@@ -114,9 +158,18 @@ export function buildMatchHero(root, teamsBox) {
     mapWins = wins.some(Boolean) ? wins : null;
     if (root.dataset.matchPhase === "live") refresh();
   }
+  renderTeams();
   refresh();
-  new PageMutationObserver(refresh).observe(teamsBox, {
+  new PageMutationObserver(records => {
+    if (records.some(record => {
+      const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+      return target === teamsBox || target?.closest(".teamName, .noteam") ||
+        record.type === "childList" && [...record.addedNodes, ...record.removedNodes].some(node =>
+          node.matches?.(".team1-gradient, .team2-gradient, .teamName"));
+    })) renderTeams();
+    refresh();
+  }).observe(teamsBox, {
     subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "data-unix", "data-time-countdown"]
   });
-  return { hero, complete, setMaps };
+  return { hero, complete, setMaps, teams };
 }

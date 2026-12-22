@@ -1,5 +1,6 @@
 import { dataAnchor } from '../../navigation/link.js';
 import { createElement } from '../../foundation/element.js';
+import { allowReadingContent } from '../../../core/browser-translation.js';
 
 function addClass(node, name) {
   if (node && !node.classList.contains(name)) node.classList.add(name);
@@ -72,6 +73,9 @@ function decorateDiscussionPost(post, byId, parentId) {
     reply.setAttribute('aria-label', 'Reply to ' + label.textContent.slice(2) + ': ' + text.slice(0, 160));
     if (reply.getAttribute('href') !== '#' + parentId) reply.setAttribute('href', '#' + parentId);
   } else reply?.remove();
+  const prose = new Set(box.querySelectorAll('.md3-discussion-body, .md3-discussion-quote-text'));
+  for (const node of prose) node.translate = true;
+  allowReadingContent(post, prose);
   box.querySelectorAll('.plus-button[data-plus-count]').forEach(vote => {
     addClass(vote, 'md3-discussion-vote');
     const disabled = vote.classList.contains('disable');

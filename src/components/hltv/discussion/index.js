@@ -44,6 +44,16 @@ function buildDiscussion(source, { id = 'hltv-md3-discussion', title = 'Discussi
   const nativeFolds = new WeakSet();
   const order = new WeakMap();
   const decorated = new WeakSet();
+  // Keep post IDs, thread order and native add/remove/hide operations live.
+  // Detached contents retain their listeners and cost no translation passes.
+  const deferred = new WeakMap();
+  const mountPost = post => {
+    const contents = deferred.get(post);
+    if (!contents) return;
+    if (!post.querySelector('.forum-middle')) post.prepend(contents);
+    deferred.delete(post);
+    post.removeAttribute('data-md3-discussion-pending');
+  };
   const changedPosts = new Set();
   let nextOrder = 0;
   let refreshFrame = 0;
@@ -64,7 +74,7 @@ function buildDiscussion(source, { id = 'hltv-md3-discussion', title = 'Discussi
       if (!target || record.attributeName === 'style' && !target.matches('.forum,.threading')) continue;
       // Translating a generated reply count is not a change to the thread.
       // Rebuilding it would write the English label back on every frame.
-      if (target.closest('.md3-discussion-thread-toggle')) continue;
+      if (target.closest('.md3-discussion-thread-toggle, .md3-discussion-quote-text')) continue;
       const post = target.closest('.post[id]');
       if (post) changedPosts.add(post);
       changed = true;
@@ -84,9 +94,18 @@ function buildDiscussion(source, { id = 'hltv-md3-discussion', title = 'Discussi
       posts.forEach((post, index) => {
         const pending = !showAll && index >= limit;
         const foldedReply = folded.has(post.id);
-        post.toggleAttribute('data-md3-discussion-pending', pending);
+        if (pending) {
+          if (!deferred.has(post) || post.querySelector('.forum-middle')) {
+            const contents = document.createDocumentFragment();
+            contents.append(...post.childNodes);
+            deferred.set(post, contents);
+            post.setAttribute('data-md3-discussion-pending', '');
+          }
+          return;
+        }
+        mountPost(post);
         post.toggleAttribute('data-md3-discussion-fold-hidden', foldedReply);
-        if (pending || foldedReply) return;
+        if (foldedReply) return;
         if (!decorated.has(post)) {
           decorateDiscussionPost(post, threads.byId, threads.parents.get(post.id));
           decorated.add(post);
@@ -238,7 +257,14 @@ function buildDiscussion(source, { id = 'hltv-md3-discussion', title = 'Discussi
   refresh(); observe();
   pageFrame(() => { if (section.isConnected) syncHash(); });
   sources.set(source, section);
-  disposers.set(section, () => { observer.disconnect(); pageCancelFrame(refreshFrame); cleanups.forEach(cleanup => cleanup()); sources.delete(source); disposers.delete(section); });
+  disposers.set(section, () => {
+    observer.disconnect();
+    pageCancelFrame(refreshFrame);
+    source.querySelectorAll('[data-md3-discussion-pending]').forEach(mountPost);
+    cleanups.forEach(cleanup => cleanup());
+    sources.delete(source);
+    disposers.delete(section);
+  });
   return section;
 }
 function disposeDiscussion(section) { disposers.get(section)?.(); }

@@ -1,49 +1,31 @@
-const activeAnimations = new WeakMap();
+import { canAnimate, cancelMotion, easing, playMotion, revealContent } from '../foundation/motion.js';
 
-export function animateExpansion(body, open, immediate = false, frame = null) {
-  const previous = activeAnimations.get(body);
-  if (!previous && !immediate && body.hidden === !open) return;
-  const startHeight = body.hidden ? 0 : body.getBoundingClientRect().height;
-  const startFrameHeight = frame?.getBoundingClientRect().height;
-  if (previous) { previous.body.cancel(); previous.frame?.cancel(); previous.content?.forEach(item => item.cancel()); }
-  activeAnimations.delete(body);
-  body.style.removeProperty('overflow');
-  body.style.removeProperty('min-height');
-  body.style.removeProperty('box-sizing');
-  if (immediate || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !body.isConnected) {
+export function animateExpansion(body, open, immediate = false) {
+  const settle = () => {
     body.hidden = !open;
+    body.inert = false;
+  };
+  if (immediate || !canAnimate(body)) {
+    cancelMotion(body);
+    settle();
     return;
   }
+  // Sample before interruption so reversing a partial expansion never jumps.
+  const start = body.hidden ? 0 : body.getBoundingClientRect().height;
+  const opacity = body.hidden ? 0 : getComputedStyle(body).opacity;
+  cancelMotion(body);
   body.hidden = false;
-  const endHeight = open ? body.getBoundingClientRect().height : 0;
-  body.style.overflow = 'hidden';
-  body.style.minHeight = '0';
-  body.style.boxSizing = 'border-box';
-  const endFrameHeight = frame ? startFrameHeight + endHeight - startHeight : 0;
-  const timing = { duration: open ? 200 : 160, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
-  const frameAnimation = frame?.animate([
-    { height: `${startFrameHeight}px`, overflow: 'hidden' },
-    { height: `${endFrameHeight}px`, overflow: 'hidden' }
-  ], timing);
-  const animation = body.animate([
-    { height: `${startHeight}px` },
-    { height: `${endHeight}px` }
-  ], timing);
-  const contentAnimations = Array.from(body.children).filter(child => !child.hidden).map(child => child.animate(
-    open
-      ? [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }]
-      : [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-4px)' }],
-    { duration: open ? 140 : 100, easing: timing.easing, fill: 'both' }
-  ));
-  const running = { body: animation, frame: frameAnimation, content: contentAnimations };
-  activeAnimations.set(body, running);
-  animation.finished.then(() => {
-    if (activeAnimations.get(body) !== running) return;
-    activeAnimations.delete(body);
-    body.style.removeProperty('overflow');
-    body.style.removeProperty('min-height');
-    body.style.removeProperty('box-sizing');
-    body.hidden = !open;
-    contentAnimations.forEach(item => item.cancel());
-  }).catch(() => {});
+  const end = open ? body.getBoundingClientRect().height : 0;
+  if (start === end || Math.max(start, end) > window.innerHeight) {
+    // Avoid relaying out an entire long table or discussion on every frame.
+    settle();
+    if (open && end) revealContent(body);
+    return;
+  }
+  body.inert = !open;
+  const frame = (height, opacity) => ({
+    height: height + 'px', opacity, overflow: 'clip', minHeight: '0', boxSizing: 'border-box'
+  });
+  playMotion(body, [frame(start, opacity), frame(end, open ? 1 : 0)],
+    open ? 250 : 200, easing.standard, settle);
 }

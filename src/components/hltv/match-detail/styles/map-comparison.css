@@ -34,7 +34,7 @@
   .md3-result-disclosure-toggle { grid-area: toggle; }
   &[data-expanded="false"] {
     .md3md-map-header { grid-template-areas: "title . . toggle"; }
-    .md3md-map-tabs, .md3md-map-note { display: none; }
+    .md3md-map-tabs, .md3md-map-note { display: none !important; }
   }
   .md3md-map-tabs {
     grid-area: tabs;

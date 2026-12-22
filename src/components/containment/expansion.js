@@ -20,15 +20,15 @@ function attachExpansion(section, open = true) {
   const label = nodeText(title);
   const toggle = createIconButton({ className: "md3-result-disclosure-toggle", icon: "m7 10 5 5 5-5-1.4-1.4-3.6 3.6-3.6-3.6Z" });
   toggle.setAttribute("aria-controls", body.id);
-  const setOpen = (value) => {
+  const setOpen = (value, animate = false) => {
     section.dataset.expanded = String(value);
-    if (section.id === "hltv-md3-match-map-comparison") animateExpansion(body, value);
-    else body.hidden = !value;
+    animateExpansion(body, value, !animate);
     toggle.setAttribute("aria-expanded", String(value));
     toggle.setAttribute("aria-label", (value ? "Collapse " : "Expand ") + label);
     section.dispatchEvent(new CustomEvent("md3-section-toggle", { detail: { open: value } }));
   };
-  toggle.addEventListener("click", () => setOpen(section.dataset.expanded !== "true"));
+  // Restoring persisted state and jumping to a section require final geometry immediately.
+  toggle.addEventListener("click", event => setOpen(section.dataset.expanded !== "true", event.isTrusted));
   section.addEventListener("md3-section-open", () => setOpen(true));
   (header.querySelector(":scope > .md3-card-header-actions") || header).append(toggle);
   section.append(body);

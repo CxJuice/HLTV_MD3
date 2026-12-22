@@ -1,3 +1,4 @@
+import { easing, playMotion } from '../foundation/motion.js';
 import { createElement } from '../foundation/element.js';
 import { createNativeButton } from '../actions/native-button.js';
 import { createMenuSurface, createMenuItem, createSubMenu, bindMenuToggle } from '../navigation/menu.js';
@@ -41,48 +42,32 @@ function createHeaderMenu(group, key, currentUrl) {
   });
   inner.append(heading, links); menu.append(inner); host.append(trigger, menu);
   let timer;
-  let animation;
-  let itemAnimations = [];
   let openedByHover = false;
   const close = (restoreFocus = false) => {
     pageClearTimeout(timer);
     if (trigger.getAttribute('aria-expanded') !== 'true') return;
     openedByHover = false;
     trigger.setAttribute('aria-expanded', 'false');
-    const currentOpacity = getComputedStyle(menu).opacity;
-    const currentClip = getComputedStyle(menu).clipPath;
-    animation?.cancel();
-    itemAnimations.forEach(item => item.cancel()); itemAnimations = [];
-    if (menu.hidden) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) menu.hidden = true;
-    else {
-      const closingAnimation = menu.animate([{ opacity: currentOpacity, clipPath: currentClip === 'none' ? 'inset(0 0 0 0)' : currentClip }, { opacity: 0, clipPath: 'inset(0 0 100% 0)' }], { duration: 200, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
-      animation = closingAnimation;
-      closingAnimation.finished.then(() => {
-        if (animation !== closingAnimation) return;
-        menu.hidden = true;
-        closingAnimation.cancel();
-        animation = null;
-      }).catch(() => {});
-    }
     if (restoreFocus) trigger.focus();
+    menu.inert = true;
+    if (menu.hidden) return;
+    const from = getComputedStyle(menu);
+    playMotion(menu, [
+      { opacity: from.opacity, translate: from.translate },
+      { opacity: 0, translate: '0 -8px' }
+    ], 150, easing.exit, () => { menu.hidden = true; });
   };
   const open = (hovered = false) => {
     pageClearTimeout(timer);
-    const wasVisible = !menu.hidden;
-    const currentOpacity = wasVisible ? getComputedStyle(menu).opacity : '0';
-    const currentClip = wasVisible ? getComputedStyle(menu).clipPath : 'inset(0 0 100% 0)';
-    animation?.cancel(); animation = null;
-    itemAnimations.forEach(item => item.cancel()); itemAnimations = [];
+    if (trigger.getAttribute('aria-expanded') === 'true') return;
+    const from = menu.hidden ? null : getComputedStyle(menu);
+    const first = { opacity: from?.opacity ?? 0, translate: from?.translate ?? '0 -12px' };
     openedByHover = hovered;
     document.dispatchEvent(new CustomEvent('md3-menu-open', { detail: { menu } }));
-    menu.hidden = false; trigger.setAttribute('aria-expanded', 'true');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const openingAnimation = menu.animate([{ opacity: currentOpacity, clipPath: currentClip === 'none' ? 'inset(0 0 0 0)' : currentClip }, { opacity: 1, clipPath: 'inset(0 0 0 0)' }], { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' });
-      animation = openingAnimation;
-      openingAnimation.finished.then(() => { if (animation === openingAnimation) animation = null; }).catch(() => {});
-      itemAnimations = Array.from(links.children).map((item, i) => item.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 240, delay: Math.min(i, 6) * 25 + 60, easing: 'ease-out', fill: 'backwards' }));
-    }
+    menu.inert = false;
+    menu.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    playMotion(menu, [first, { opacity: 1, translate: '0 0' }], 250, easing.emphasizedEnter);
   };
   // This panel is a disclosure containing navigation links, not an ARIA menu.
   trigger.setAttribute('aria-controls', menu.id); trigger.setAttribute('aria-expanded', 'false');

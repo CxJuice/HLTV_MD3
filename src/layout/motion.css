@@ -1,0 +1,48 @@
+/* Material Web handles ink, selection indicators and control state layers. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-hltv-md3] {
+    --md-sys-motion-duration-short: 150ms;
+    --md-sys-motion-duration-medium: 250ms;
+    --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(.05,.7,.1,1);
+    --md-sys-motion-easing-standard-decelerate: cubic-bezier(0,0,0,1);
+  }
+  #hltv-md3-appbar .md3-nav-menu-trigger svg,
+  #hltv-md3-appbar .md3-nav-menu-chevron,
+  .md3-result-disclosure-toggle svg {
+    transition: transform 200ms var(--md-sys-motion-easing-standard);
+  }
+  #hltv-md3-match-detail-root {
+    .md3md-lineup-photo {
+      transition: background-color 150ms var(--md-sys-motion-easing-standard),
+                  scale 150ms var(--md-sys-motion-easing-standard);
+    }
+    button.md3md-lineup-photo:active { scale: .96; }
+    .md3md-lineup-name { transition: color 150ms var(--md-sys-motion-easing-standard); }
+    .md3md-channel, .md3md-timeline-link { transition: background-color 150ms var(--md-sys-motion-easing-standard); }
+  }
+  #hltv-md3-theme-settings .md3-settings-form {
+    animation: md3-settings-enter 200ms var(--md-sys-motion-easing-standard-decelerate);
+  }
+  html[data-hltv-md3] #hltv-md3-back-to-top {
+    transition: opacity 150ms, transform 200ms var(--md-sys-motion-easing-standard);
+  }
+  #navBarContainerFull .md3-account-panel[data-md3-account-open] {
+    transform-origin: top right;
+    animation: md3-surface-enter 250ms var(--md-sys-motion-easing-emphasized-decelerate);
+  }
+  #overlay[data-hltv-md3-login] :is(.login-dialog, .forgot-password-dialog),
+  dialog.md3-login-error[open] {
+    animation: md3-surface-enter 300ms var(--md-sys-motion-easing-emphasized-decelerate);
+  }
+}
+@keyframes md3-settings-enter { from { opacity: 0; } }
+@keyframes md3-surface-enter { from { opacity: 0; scale: .94; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-hltv-md3] {
+    --md-sys-motion-duration-short: 0ms;
+    --md-sys-motion-duration-medium: 0ms;
+  }
+  #hltv-md3-appbar .md3-nav-menu-trigger svg,
+  #hltv-md3-appbar .md3-nav-menu-chevron,
+  .md3-result-disclosure-toggle svg { transition: none !important; }
+}

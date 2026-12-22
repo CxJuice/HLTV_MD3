@@ -61,6 +61,7 @@ const resources = {
       // Bundle new layouts as text until the next shared stylesheet release.
       if (key === 'src/layout/login.css' ||
           key === 'src/layout/login-challenge.css' ||
+          key === 'src/layout/motion.css' ||
           key === 'src/styles/localization.css' ||
           key === 'src/layout/account.css' ||
           key === 'src/components/hltv/top20/styles/predictions.css' ||
