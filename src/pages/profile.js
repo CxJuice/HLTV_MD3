@@ -9,7 +9,7 @@ import { normalizeRoutePath } from "../core/routes.js";
 import { location, navigationState, nativeLocation, pageHistory } from "../core/navigation.js";
 import { createElement } from "../components/foundation/element.js";
 import { sourceImage, sourceText } from "../data/source.js";
-import { appendDataImage } from "../components/media/image.js";
+import { appendDataImage, appendPlayerFlag } from "../components/media/image.js";
 import { buildProfileTeamSummary } from "../components/hltv/profile/team-summary.js";
 import { dataAnchor } from "../components/navigation/link.js";
 import { safeProfileHref } from "../components/hltv/profile/model.js";
@@ -68,7 +68,12 @@ function rebuildProfilePage() {
     appendPlayerPortrait(heroArt, portrait, "md3p-player-portrait", portrait?.alt || nickname);
     const identity = createElement("div", "md3p-identity");
     identity.append(createElement("p", "md3p-kicker", isCoach ? "Coach profile" : "Player profile"), createElement("h1", "md3p-title", nickname));
-    if (realName) identity.append(createElement("p", "md3p-real-name", realName));
+    const flag = sourceImage(source, ".player-summary-stat-box-left-flag img.flag, .playerInfoWrapper :is(.playerRealname,.playerRealName) img.flag", 32);
+    if (realName || flag) {
+      const details = createElement("p", "md3p-real-name", realName);
+      appendPlayerFlag(details, flag, "md3p-player-flag");
+      identity.append(details);
+    }
     if (teamLink) identity.append(dataAnchor(safeProfileHref(teamLink.getAttribute("href")), "md3p-current-team", teamLink.textContent.replace(/\s+/g, " ").trim()));
     const summary = info ? renderProfileDataNode(info, { remaining: 240, images: 6 }) : null;
     heading.append(identity);

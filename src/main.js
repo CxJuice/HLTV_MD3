@@ -67,7 +67,7 @@ function startHltvMaterial3() {
     };
     // Deep-link only to native display actions, never to a submission.
     if (originalView) {
-      const action = new Map([["#md3-open-login",".navsignin"],["#md3-bracket-picks",".toggle-bracket-predict"],["#md3-group-picks",".toggle-group-predict"]]).get(location.hash);
+      const action = new Map([["#md3-open-login",".navsignin"],["#md3-bracket-picks",".toggle-bracket-predict"],["#md3-group-picks",".toggle-group-predict"],["#md3-swiss-detail","[data-swiss-toggle-display]"]]).get(location.hash);
       if (action) {
         let retries = 40;
         const show = () => {

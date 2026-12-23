@@ -4,7 +4,7 @@ import { createElement } from "../../foundation/element.js";
 import { safeProfileHref } from "./model.js";
 import { sourceText, sourceImage } from "../../../data/source.js";
 import { dataAnchor } from "../../navigation/link.js";
-import { appendDataImage } from "../../media/image.js";
+import { appendPlayerFlag } from "../../media/image.js";
 function buildProfileTeamRoster(source) {
   const players = Array.from(source?.querySelectorAll('.bodyshot-team > a[href*="/player/"]') || []);
   if (!players.length) return null;
@@ -29,7 +29,7 @@ function buildProfileTeamRoster(source) {
     appendPlayerPortrait(art, portrait, "md3p-team-player-image", portrait?.alt || "Image of " + name, "eager");
     const copy = createElement("span", "md3p-team-player-copy");
     const identity = createElement("span", "md3p-team-player-identity");
-    if (flag) appendDataImage(identity, flag, "md3p-team-player-flag", "");
+    if (flag) appendPlayerFlag(identity, flag, "md3p-team-player-flag");
     identity.append(createElement("strong", "md3p-team-player-name", name));
     copy.append(identity);
     if (role) copy.append(createElement("span", "md3p-team-role", role));

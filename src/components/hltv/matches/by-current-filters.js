@@ -5,7 +5,8 @@ function matchesByCurrentFilters(sourceRows, dateForRow) {
   const selectedIds = new Set(selectedControls.map((input) => input.dataset.sourceFilterId || input.id.replace(/^md3m-filter-/, "")));
   const rankedOn = selectedIds.has("ranked");
   const unrankedOn = selectedIds.has("unranked");
-  const starOnly = selectedIds.has("star-selected");
+  const starOnly = selectedIds.has("star-selected") || (!filterCard &&
+    document.querySelector("#hltv-md3-matches-root .md3m-toolbar .md3m-filter-icon-button.is-active"));
   const regions = new Set(["Europe", "Asia", "Americas"].filter((region) => selectedIds.has(region)));
   const events = new Set(selectedControls.filter((input) => input.classList.contains("md3m-filter-event")).map((input) => input.value));
   return sourceRows.filter((source) => {

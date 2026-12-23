@@ -5,7 +5,7 @@ import { createTable } from "../../collections/table.js";
 import { createCard } from "../../containment/card.js";
 import { createElement } from "../../foundation/element.js";
 import { sourceImage, sourceText } from "../../../data/source.js";
-import { appendDataImage } from "../../media/image.js";
+import { appendDataImage, appendPlayerFlag } from "../../media/image.js";
 import { matchIdentity } from "./model.js";
 import { dataAnchor } from "../../navigation/link.js";
 import { nodeText } from "../../foundation/text.js";
@@ -151,7 +151,7 @@ function buildMatchLineups(source) {
         : createElement("span", "md3md-lineup-name", nickname);
       name.title = portrait?.alt || nickname;
       const flag = sourceImage(label, ".flag", 20);
-      if (flag) appendDataImage(name, flag, "md3md-flag", flag.alt);
+      if (flag) appendPlayerFlag(name, flag, "md3md-flag");
       player.append(photo,name);
       const role = cell.querySelector(".role-pill[title]")?.title;
       if (role) photo.append(createElement("span", "md3md-player-role", role === "Main AWPer" ? "AWPer" : role === "In-game leader" ? "IGL" : role));

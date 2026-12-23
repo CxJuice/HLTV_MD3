@@ -7,7 +7,7 @@ import { createElement } from "../components/foundation/element.js";
 import { dataAnchor } from "../components/navigation/link.js";
 import { sourceText, sourceImage } from "../data/source.js";
 import { appendDataImage } from "../components/media/image.js";
-import { isPlayerAwardsRoute, isPredictionRoute, statsTabPath, isStatsDataRoute, isStatsTeamRoute, isEventOverviewRoute, pageBuilderRootId, normalizeRoutePath, resolvePage } from "./routes.js";
+import { isPlayerAwardsRoute, isPredictionRoute, statsTabPath, isStatsDataRoute, isStatsTeamRoute, isEventOverviewRoute, isEventMatchesRoute, pageBuilderRootId, normalizeRoutePath, resolvePage } from "./routes.js";
 
 import { pageState } from "./page-state.js";
 import { majorState } from "../components/hltv/major/state.js";
@@ -31,12 +31,13 @@ import { rebuildCurrentPage } from "./router.js";
 import { installBackToTop } from "../components/app/back-to-top.js";
 import { rebuildFooter } from "../components/app/footer.js";
 import { installDisclosurePersistence } from "../components/state/disclosures.js";
-import { markThemeUiRoots, startupState, startupPageKey, releaseStartupCover, beginStartupCover } from "./startup.js";
+import { markThemeUiRoots, startupState, startupPageKey, releaseStartupCover, beginStartupCover, commitStartupPageRender } from "./startup.js";
+import { eventPanelFor, buildEventPanel } from "./event-panel.js";
 import { resourcesState, PageResourceScope } from "./resources.js";
 import { VM_SPA } from "./config.js";
 import { usesNativeLayout } from "./native-routes.js";
 import { notifyRouteOwner, prepareRouteFrame, requestParentRoute, routeOwner } from "./route-frame.js";
-import { isTabLink, statsTabPair, canSwapStats, restoreTabPosition } from "./tab-routing.js";
+import { isTabLink, statsTabPair, canSwapStats, restoreTabPosition, beginEventTabMotion } from "./tab-routing.js";
 import { installParsedPins, supportsParsedPins } from "../components/hltv/matches/parsed-pins.js";
 const navigationState = {};
 const nativeLocation = window.location;
@@ -182,7 +183,7 @@ function buildEventTabContext(source) {
   const label = createElement("span", "md3-event-tab-context-label", "Event");
   label.hidden = Boolean(banner);
   copy.append(label);
-  const headingTag = isEventOverviewRoute(location.pathname) ? "h1" : "h2";
+  const headingTag = isEventOverviewRoute(location.pathname) || isEventMatchesRoute(location.pathname) ? "h1" : "h2";
   const heading = createElement(headingTag, "md3-event-tab-context-title");
   const eventHref = hub.querySelector('a.event-hub-top[href^="/events/"]')?.getAttribute("href");
   heading.append(eventHref ? dataAnchor(eventHref, "md3-event-tab-context-title-link", title) : title);
@@ -530,6 +531,8 @@ function rebuildNavigationDestination() {
   markThemeUiRoots();
 }
 function restoreNavigationTransaction(transaction) {
+  transaction.eventMotion?.();
+  transaction.eventMotion = null;
   if (!transaction.snapshot) return;
   navigationState.spaPauseRegions();
   resourcesState.activePageScope.dispose();
@@ -756,6 +759,11 @@ async function renderRuntimeRoute(transaction, destination) {
   const isCurrent = () => navigationState.frame?.controller === transaction.controller;
   const request = (url, replace, tab) => {
     if (!isCurrent() || !canNavigateSameDocument(url)) return false;
+    // The active child cannot see a pending tab request owned by this window.
+    if (tab && url.href === navigationState.spaCommittedUrl) {
+      if (navigationState.spaNavigation?.tab) cancelSameDocumentNavigation();
+      return true;
+    }
     void navigateSameDocument(url.href, { history: replace ? "replace" : "push", tab });
     return true;
   };
@@ -802,21 +810,28 @@ async function renderRuntimeRoute(transaction, destination) {
   closeNavigationLoading();
   if (transaction.tab) restoreTabPosition(next.frame.contentWindow, options.scroll, committed.href);
   else if (options.scroll) next.frame.contentWindow.scrollTo(...options.scroll);
+  transaction.eventMotion?.(next.doc);
+  transaction.eventMotion = null;
   next.frame.focus({ preventScroll: true });
   return true;
 }
 async function navigateSameDocument(value, options = {}) {
   const url = new URL(value, navigationState.spaCommittedUrl);
   if (!navigationState.spaRuntimeReady || !canNavigateSameDocument(url)) return false;
-  const statsPair = statsTabPair(new URL(navigationState.spaCommittedUrl), url);
+  const from = new URL(navigationState.spaCommittedUrl);
+  const statsPair = statsTabPair(from, url);
+  const viewport = navigationState.frame?.frame.contentDocument?.defaultView || window;
+  const eventPanel = eventPanelFor(from, url, viewport.document);
+  const eventTabNavigation = !!eventPanel || isEventTabNavigation(from.href, url.href);
+  const eventHeader = !navigationState.frame && eventPanel;
   const panel = statsPair && !navigationState.frame && !document.body.dataset.hltvMd3SpaSource &&
     document.querySelector(".md3ts-mounted > .md3ts-root");
   const swap = panel && canSwapStats(panel);
-  if (routeOwner() && !swap) return requestParentRoute(url, options.history === "replace", options.tab);
+  if (routeOwner() && !swap && !eventHeader) return requestParentRoute(url, options.history === "replace", options.tab);
+  const pending = navigationState.spaNavigation;
+  if (options.tab && pending?.tab && pending.url === url.href && ["frame", "fetch"].includes(pending.phase)) return true;
   if (navigationState.spaNavigation) cancelSameDocumentNavigation();
-  const viewport = navigationState.frame?.frame.contentDocument?.defaultView || window;
   if (options.history !== "pop") window.history.replaceState({ ...window.history.state, hltvMd3Scroll: [viewport.scrollX, viewport.scrollY], hltvMd3View: captureNavigationView() }, "", nativeLocation.href);
-  const eventTabNavigation = isEventTabNavigation(navigationState.spaCommittedUrl, url.href);
   const tab = options.tab || eventTabNavigation || swap || (statsPair && options.history === "pop");
   if (tab && !options.scroll) options.scroll = [viewport.scrollX, viewport.scrollY];
   const transaction = {
@@ -830,6 +845,7 @@ async function navigateSameDocument(value, options = {}) {
     addedHeadNodes: [],
     startedAt: performance.now(),
     eventTabNavigation,
+    eventMotion: eventTabNavigation ? beginEventTabMotion(viewport.document, url) : null,
     tab,
     // Replacing the shared event header through View Transitions snapshots the
     // page at different heights on overview and data tabs. A direct SPA commit
@@ -843,7 +859,7 @@ async function navigateSameDocument(value, options = {}) {
   htmlRoot.dataset.hltvMd3NavigationTarget = url.href;
   const timeout = window.setTimeout(() => transaction.controller.abort(new Error("The page request timed out.")), 3e4);
   try {
-    if (VM_SPA && !swap && (tab || needsSiteRuntime(url))) return await renderRuntimeRoute(transaction, url);
+    if (VM_SPA && !swap && !eventHeader && (tab || needsSiteRuntime(url))) return await renderRuntimeRoute(transaction, url);
     const response = await fetch(url.href, { credentials: "same-origin", signal: transaction.controller.signal, headers: { Accept: "text/html" } });
     // A challenge needs a top-level browser navigation, even on a successful HTTP response.
     if (response.headers.get("cf-mitigated") === "challenge") {
@@ -866,7 +882,40 @@ async function navigateSameDocument(value, options = {}) {
       throw new Error("HLTV returned HTTP " + response.status + ".");
     }
     if (!parsed) throw new Error("HLTV returned an unsupported response.");
-    const source = prepareNavigationSource(parsed, destination, swap);
+    const source = prepareNavigationSource(parsed, destination, swap || (eventHeader && destination.href === url.href));
+    if (eventHeader) {
+      let next;
+      if (source && destination.href === url.href && eventHeader.isConnected) {
+        navigationState.spaPageUrl = destination;
+        try {
+          next = buildEventPanel(eventHeader, source.body, destination);
+        } finally {
+          navigationState.spaPageUrl = null;
+        }
+      }
+      if (next) {
+        commitRouteUrl(destination.href, options, null);
+        navigationState.spaCommittedUrl = destination.href;
+        document.title = source.title;
+        decoratePageFamily();
+        next.dataset.hltvMd3Route = normalizeRoutePath(destination.pathname);
+        startupState.startupNavigationTarget = startupPageKey(destination.href);
+        commitStartupPageRender();
+        navigationState.spaNavigation = null;
+        htmlRoot.dataset.hltvMd3SpaPhase = "idle";
+        htmlRoot.dataset.hltvMd3SpaCommits = String(Number(htmlRoot.dataset.hltvMd3SpaCommits || 0) + 1);
+        delete htmlRoot.dataset.hltvMd3NavigationTarget;
+        closeNavigationLoading();
+        window.scrollTo({ left: options.scroll[0], top: options.scroll[1], behavior: "instant" });
+        transaction.eventMotion?.(document);
+        return true;
+      }
+      if (routeOwner()) {
+        cancelSameDocumentNavigation();
+        return requestParentRoute(destination, options.history === "replace", true);
+      }
+      if (VM_SPA) return await renderRuntimeRoute(transaction, destination);
+    }
     if (swap) {
       const next = source?.body.querySelector(".colCon > .contentCol > .stats-section");
       const sidebar = source?.body.querySelector("#stats-sidebar");
@@ -952,6 +1001,7 @@ async function navigateSameDocument(value, options = {}) {
     closeNavigationLoading();
     const scroll = options.scroll || [0, 0];
     window.scrollTo(scroll[0], scroll[1]);
+    transaction.eventMotion?.(document);
     if (syncSettingsRoute()) return true;
     if (destination.hash && !/^#tab-/.test(destination.hash)) document.getElementById(decodeURIComponent(destination.hash.slice(1)))?.scrollIntoView();
     const routeRoot = document.getElementById(pageBuilderRootId(normalizeRoutePath(location.pathname)));
@@ -992,6 +1042,7 @@ function installSameDocumentNavigation() {
       if (!target.hash) {
         event.preventDefault();
         if (navigationState.spaNavigation) cancelSameDocumentNavigation();
+        else if (tab && routeOwner() && target.href === navigationState.spaCommittedUrl) requestParentRoute(target, false, true);
         if (new URL(navigationState.spaCommittedUrl).hash) {
           pageHistory.pushState(window.history.state, "", target.href);
           syncProfileNavigationHash("");

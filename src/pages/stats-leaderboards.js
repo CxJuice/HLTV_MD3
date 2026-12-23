@@ -8,7 +8,7 @@ import { createNativeControl } from "../components/inputs/native-control.js";
 import { dataAnchor } from "../components/navigation/link.js";
 import { createCard } from "../components/containment/card.js";
 import { createList } from "../components/collections/list.js";
-import { appendDataImage } from "../components/media/image.js";
+import { appendDataImage, appendPlayerFlag } from "../components/media/image.js";
 
 function decorateLeaderboards(source) {
   installStatsLeaderboardsStyles();
@@ -93,7 +93,7 @@ function decorateLeaderboards(source) {
         const team = teamLink ? dataAnchor(teamLink.getAttribute("href"), "md3lb-team", teamLink.textContent.trim()) : null;
         const teamLogo = sourceImage(leaderSource, ".team-logo:not(.night-only)", 32);
         const nameLine = dataAnchor(playerLink.getAttribute("href"), "md3lb-name-line");
-        if (flag) appendDataImage(nameLine, flag, "md3lb-flag", flag.alt || "");
+        if (flag) appendPlayerFlag(nameLine, flag, "md3lb-flag");
         nameLine.append(name);
         copy.append(nameLine);
         if (team) {

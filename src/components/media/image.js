@@ -1,6 +1,15 @@
 import { createElement } from "../foundation/element.js";
 import { isNationalTeam } from "../../data/national-team.js";
 import { isDark } from "../../core/theme.js";
+
+import { setPlayerCountry } from "./player-country.js";
+export { setPlayerCountry };
+
+export function appendPlayerFlag(parent, flag, className) {
+  setPlayerCountry(parent, flag);
+  return appendDataImage(parent, flag, className, flag?.alt);
+}
+
 function appendDataImage(parent, data, className, altOverride, loading = "lazy") {
   if (!data?.src) return null;
   const image = createElement("img", className || "");

@@ -2,7 +2,7 @@ import { createElement } from "../components/foundation/element.js";
 import { sourceText, sourceImage } from "../data/source.js";
 import { dataAnchor } from "../components/navigation/link.js";
 import { location } from "../core/navigation.js";
-import { appendDataImage } from "../components/media/image.js";
+import { appendDataImage, setPlayerCountry } from "../components/media/image.js";
 import { playerPagination } from "../components/hltv/player-pagination.js";
 import { normalizeRoutePath } from "../core/routes.js";
 import { installPlayerArchiveStyles } from "../components/hltv/player-archive/styles.js";
@@ -70,7 +70,8 @@ function rebuildPlayerArchive() {
     const flag = sourceImage(sourceRow, ".players-archive-country .flag, .players-archive-country img", 32);
     const countryLine = createElement("span", "md3p-player-country");
     if (flag) appendDataImage(countryLine, flag, "md3p-country-flag", "");
-    countryLine.append(createElement("span", "", country));
+    if (country) countryLine.append(createElement("span", "", country));
+    else setPlayerCountry(countryLine, flag);
     copy.append(countryLine);
     card.append(copy);
     cards.append(card);

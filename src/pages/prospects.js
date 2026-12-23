@@ -8,7 +8,7 @@ import { sourceText, sourceImage } from "../data/source.js";
 import { safeProfileHref } from "../components/hltv/profile/model.js";
 import { createActionLink } from "../components/actions/button.js";
 import { dataAnchor } from "../components/navigation/link.js";
-import { appendDataImage } from "../components/media/image.js";
+import { appendDataImage, appendPlayerFlag } from "../components/media/image.js";
 import { createCard } from "../components/containment/card.js";
 import { createNativeControl } from "../components/inputs/native-control.js";
 import { placementLabel } from "../components/hltv/placement.js";
@@ -93,7 +93,7 @@ function rebuildProspectsPage() {
     else art.append(createElement("span", "md3pros-player-initials", nickname.slice(0, 2).toUpperCase()));
     const copy = createElement("span", "md3pros-player-copy");
     const nickLine = createElement("span", "md3pros-nick-line");
-    if (countryFlag) appendDataImage(nickLine, countryFlag, "md3pros-flag", "");
+    if (countryFlag) appendPlayerFlag(nickLine, countryFlag, "md3pros-flag");
     nickLine.append(createElement("strong", "md3pros-nickname", nickname));
     copy.append(nickLine);
     if (realName) copy.append(createElement("span", "md3pros-realname", realName));
@@ -215,7 +215,7 @@ function rebuildProspectsPage() {
       const name = sourceText(itemSource, [".prospects-spotlight-name", ".text-ellipsis"]) || itemSource.textContent.replace(/\s+/g, " ").trim();
       const copy = createElement("span", "md3pros-spotlight-copy");
       const flag = sourceImage(itemSource, "img.flag", 36);
-      if (flag) appendDataImage(copy, flag, "md3pros-flag", "");
+      if (flag) appendPlayerFlag(copy, flag, "md3pros-flag");
       copy.append(createElement("strong", "md3pros-spotlight-name", name));
       item.append(copy);
       spotlightList.append(item);

@@ -7,15 +7,13 @@ import { sourceText } from "../data/source.js";
 import { buildResultCard } from "../components/hltv/results/result-card.js";
 import { buildResultsFilters } from "../components/hltv/results/filters.js";
 import { installResultsStyles } from "../components/hltv/results/styles.js";
-function rebuildResultsContent() {
-  const grid = document.querySelector(".colCon");
-  const source = document.querySelector(".contentCol .results");
-  const sourceFilters = document.querySelector(".leftCol .results");
-  if (!grid || !source || document.getElementById("hltv-md3-results-root")) return;
+function rebuildResultsContent(source = document.querySelector(".contentCol .results"), grid = document.querySelector(".colCon")) {
+  const sourceFilters = source?.ownerDocument.querySelector(".leftCol .results");
+  if (!grid || !source || grid.querySelector("#hltv-md3-results-root")) return;
   const root = createElement("main", "md3-results-root");
   root.id = "hltv-md3-results-root";
   root.setAttribute("aria-label", "Counter-Strike results");
-  const eventContext = buildResultsEventContext(source);
+  const eventContext = grid.isConnected && buildResultsEventContext(source);
   if (eventContext) root.append(eventContext);
   const header = createElement("header", "md3r-page-header");
   header.append(createElement("h1", "md3r-page-title", "Results"));

@@ -6,7 +6,7 @@ import { safeProfileHref } from "../model.js";
 import { sourceImage, sourceText } from "../../../../data/source.js";
 import { setPortraitTeam } from "../../../media/player-portrait.js";
 import { appendPlayerPortrait } from "../../../media/portrait-placeholder.js";
-import { appendDataImage } from "../../../media/image.js";
+import { appendDataImage, appendPlayerFlag } from "../../../media/image.js";
 
 // The original full-card SVG is decorative. Only render the portrait and badges.
 export function buildTeammates(source) {
@@ -22,7 +22,7 @@ export function buildTeammates(source) {
     appendPlayerPortrait(art, portrait, "md3p-teammate-photo");
     const crest = appendDataImage(art, sourceImage(player, ".teammate-team-logo", 64), "md3p-teammate-team-logo md3-portrait-crest");
     const label = createElement("div", "md3p-teammate-label");
-    const flag = appendDataImage(label, sourceImage(player, ".flag", 30), "md3p-teammate-flag");
+    const flag = appendPlayerFlag(label, sourceImage(player, ".flag", 30), "md3p-teammate-flag");
     for (const icon of [crest, flag]) icon?.addEventListener("error", () => icon.remove(), { once: true });
     const nickname = createElement("strong", "", name || "—");
     if (name) nickname.title = name;

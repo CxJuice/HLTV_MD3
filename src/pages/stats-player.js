@@ -1,4 +1,5 @@
 import { createElement } from "../components/foundation/element.js";
+import { setPlayerCountry } from "../components/media/image.js";
 import { createIcon } from "../components/foundation/svg.js";
 import { mountStatsSection } from "../components/hltv/stats/section.js";
 import { addStatsAgeFilter } from "../components/hltv/stats/age-filter.js";
@@ -50,10 +51,14 @@ function watchImage(image, target) {
 
 function decorateStats(source) {
   source.classList.add("md3sp-content");
+  for (const cell of source.querySelectorAll("td.playerCol, .top-x-box:has(.playerPicture)")) {
+    setPlayerCountry(cell.querySelector(".name") || cell, cell.querySelector("img.flag"));
+  }
   if (source.classList.contains("stats-player-overview")) {
     const summary = source.querySelector(".player-summary-stat-box");
     const panel = summary?.querySelector(".player-summary-stat-box-left");
     if (panel) {
+      setPlayerCountry(panel.querySelector(".player-summary-stat-box-left-text-wrapper"), panel.querySelector(".player-summary-stat-box-left-flag img.flag"));
       panel.classList.add("md3-portrait-backdrop");
       setPortraitTeam(source, summary, panel.querySelector(".player-summary-stat-box-left-team-logo"));
       rememberStatsColor(panel.querySelector(".player-summary-stat-box-left-team-logo-wrapper")?.href, summary);

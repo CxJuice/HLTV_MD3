@@ -2,7 +2,7 @@ import { createElement } from "../../foundation/element.js";
 import { createTimeline } from '../../collections/timeline.js';
 import { safeProfileHref } from "./model.js";
 import { sourceImage } from "../../../data/source.js";
-import { appendDataImage } from "../../media/image.js";
+import { appendPlayerFlag } from "../../media/image.js";
 import { dataAnchor } from "../../navigation/link.js";
 function buildProfileRosterTimeline(source) {
   const names = Array.from(source.querySelectorAll(".player-timeline-names > .player-timeline-name"));
@@ -20,7 +20,7 @@ function buildProfileRosterTimeline(source) {
     const name = link.textContent.replace(/\s+/g, ' ').trim();
     const identity = createElement('span', 'md3-timeline-label');
     const flag = sourceImage(link, '.flag', 32);
-    if (flag) appendDataImage(identity, flag, 'md3-timeline-flag', flag.alt || '');
+    if (flag) appendPlayerFlag(identity, flag, 'md3-timeline-flag');
     identity.append(dataAnchor(href, '', name));
     const segments = Array.from(periodRows[index]?.children || []).filter(node => node.matches('.timeline-player-period')).map(period => {
       const start = Number.parseFloat(period.style.left); const width = Number.parseFloat(period.style.width);

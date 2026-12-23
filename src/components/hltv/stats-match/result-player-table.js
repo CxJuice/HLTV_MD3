@@ -3,7 +3,7 @@ import { sourceText, sourceImage } from "../../../data/source.js";
 import { createTable, createTableCell } from "../../collections/table.js";
 import { nodeText } from "../../foundation/text.js";
 import { dataAnchor } from "../../navigation/link.js";
-import { appendDataImage } from "../../media/image.js";
+import { appendDataImage, setPlayerCountry } from "../../media/image.js";
 import { createButton } from "../../actions/button.js";
 function buildResultPlayerTable(native, eco) {
   const wrap = createElement("div", "md3ms-table-scroll");
@@ -42,6 +42,7 @@ function buildResultPlayerTable(native, eco) {
             appendDataImage(holder, flag, "md3ms-flag", flag.alt);
             anchor.prepend(...holder.childNodes);
           }
+          setPlayerCountry(anchor, flag);
           td.append(anchor);
         } else td.textContent = nodeText(cell);
       } else td.textContent = nodeText(cell);

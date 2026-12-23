@@ -26,7 +26,7 @@ html[data-hltv-md3] :is(#hltv-md3-event-detail-root,#hltv-md3-matches-root,#hltv
       html[data-hltv-md3] .colCon.md3-gallery-album-mounted:has(#hltv-md3-gallery-album-root .md3-event-tab-nav),
       html[data-hltv-md3] .colCon.md3ed-mounted:has(#hltv-md3-event-detail-root .md3-event-tab-nav),
       html[data-hltv-md3] .colCon.md3-results-mounted:has(#hltv-md3-results-root .md3-event-tab-nav),
-      html[data-hltv-md3] .bgPadding.md3-matches-shell:has(#hltv-md3-matches-root .md3-event-tab-nav),
+      html[data-hltv-md3] .colCon.md3-matches-mounted:has(#hltv-md3-matches-root .md3-event-tab-nav),
       html[data-hltv-md3] .widthControl.md3-stats-mounted:has(#hltv-md3-stats-root .md3-event-tab-nav){box-sizing:border-box!important;width:min(calc(100vw - 40px),var(--hltv-md3-page-width))!important;max-width:var(--hltv-md3-page-width)!important;margin:24px auto 48px!important}
       @media(min-width:1001px){
         html[data-hltv-md3] :is(#hltv-md3-stats-root,.md3so-index).md3ts-root:has(> .md3-event-tab-context){
@@ -46,12 +46,22 @@ html[data-hltv-md3] :is(#hltv-md3-event-detail-root,#hltv-md3-matches-root,#hltv
             font-size:var(--md-sys-typescale-headline-medium-size)!important;
             line-height:var(--md-sys-typescale-headline-medium-line-height)!important;
           }
-          .md3-event-tab-context-tabs{padding:0 12px!important}
-          .md3-event-tab-nav{padding:0!important;border:0!important;border-radius:0!important}
-          .md3-event-tab-link{position:relative;min-height:48px!important;border-radius:12px 12px 0 0!important}
+          /* The event card clips the state layer at both outer corners. */
+          .md3-event-tab-context-tabs{padding:0!important}
+          .md3-event-tab-nav{padding:0!important;gap:0!important;border:0!important;border-radius:0!important}
+          .md3-event-tab-link{position:relative;min-height:48px!important;border-radius:0!important}
           .md3-event-tab-link.is-active{color:var(--md-sys-color-primary)!important;background:transparent!important}
-          .md3-event-tab-link.is-active::after{content:"";position:absolute;bottom:0;width:48px;height:3px;background:currentColor;border-radius:3px 3px 0 0}
+          .md3-event-tab-link:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface) 8%,transparent)!important}
+          .md3-event-tab-link:active{background:color-mix(in srgb,var(--md-sys-color-on-surface) 12%,transparent)!important}
+          .md3-event-tab-link.is-active::after{content:"";position:absolute;z-index:1;pointer-events:none;bottom:0;width:48px;height:3px;background:currentColor;border-radius:3px 3px 0 0}
+          @media(prefers-reduced-motion:no-preference){
+            .md3-event-tab-link.is-active.is-sliding::after{
+              animation:md3-event-indicator var(--md-sys-motion-duration-medium,260ms) var(--md-sys-motion-easing-standard) var(--event-tab-delay,0ms);
+            }
+          }
           .md3-event-tab-link:focus-visible{outline-offset:-3px!important}
+          .md3-event-tab-context-tabs .md3-event-tab-link:focus-visible:first-child{border-bottom-left-radius:23px!important}
+          .md3-event-tab-context-tabs .md3-event-tab-link:focus-visible:last-child{border-bottom-right-radius:23px!important}
         }
       }
       @media(max-width:760px){html[data-hltv-md3] .widthControl.md3-stats-mounted:has(#hltv-md3-stats-root .md3-event-tab-nav){width:min(calc(100vw - 20px),var(--hltv-md3-page-width))!important;max-width:var(--hltv-md3-page-width)!important}}
@@ -64,4 +74,5 @@ html[data-hltv-md3] :is(#hltv-md3-event-detail-root,#hltv-md3-matches-root,#hltv
         html[data-hltv-md3] :is(#hltv-md3-event-detail-root,#hltv-md3-matches-root,#hltv-md3-results-root,#hltv-md3-stats-root,.md3so-index,#hltv-md3-gallery-album-root) .md3-event-tab-context-status{top:12px!important;right:12px!important}
       }
       html[data-hltv-md3] :is(#hltv-md3-event-detail-root,#hltv-md3-matches-root,#hltv-md3-results-root,#hltv-md3-stats-root,.md3so-index,#hltv-md3-gallery-album-root) .md3-spa-route-focus:focus-visible{outline:none!important;border-radius:0!important}
+      @keyframes md3-event-indicator{from{transform:translateX(var(--event-tab-offset))}to{transform:translateX(0)}}
       @media(prefers-reduced-motion:reduce){html[data-hltv-md3] .md3-event-tab-link{transition:none!important}}

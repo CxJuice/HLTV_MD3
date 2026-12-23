@@ -9,7 +9,7 @@ import { sourceText, sourceImage } from "../data/source.js";
 import { eventSourceJson } from "../components/hltv/event-detail/event-source-json.js";
 import { buildEventBracketSections } from "../components/hltv/event-detail/event-bracket-sections.js";
 import { dataAnchor } from "../components/navigation/link.js";
-import { appendDataImage } from "../components/media/image.js";
+import { appendDataImage, appendPlayerFlag } from "../components/media/image.js";
 import { createTable, createTableCell } from "../components/collections/table.js";
 import { createPillAction, createActionLink } from "../components/actions/button.js";
 import { renderEventDataNode } from "../components/hltv/event-detail/event-data-node.js";
@@ -20,10 +20,8 @@ import { isDark } from "../core/theme.js";
 import { appendEventInformation } from "../components/hltv/event-detail/event-information.js";
 import { buildEventSwissFlow } from "../components/hltv/event-detail/event-swiss-flow.js";
 import { attachExpansion } from "../components/containment/expansion.js";
-function rebuildEventDetail() {
+function rebuildEventDetail(source = document.querySelector(".contentCol .event-page"), columns = source?.closest(".colCon")) {
   if (!isEventOverviewRoute(location.pathname)) return;
-  const source = document.querySelector(".contentCol .event-page");
-  const columns = source?.closest(".colCon");
   const hub = source?.querySelector(":scope > .event-hub");
   if (!source || !columns || !hub || columns.querySelector("#hltv-md3-event-detail-root")) return;
   installEventDetailStyles();
@@ -31,7 +29,7 @@ function rebuildEventDetail() {
   const root = createElement("main", "md3ed-root");
   root.id = "hltv-md3-event-detail-root";
   root.setAttribute("aria-label", "Event overview");
-  const eventHeader = buildEventTabContext(source);
+  const eventHeader = columns.isConnected && buildEventTabContext(source);
   if (eventHeader) root.append(eventHeader);
   const eventSummary = buildEventOverviewSummary(source);
   if (eventSummary) root.append(eventSummary);
@@ -335,7 +333,7 @@ function rebuildEventDetail() {
           if (!playerLink) return;
           const row = createElement("div", `md3ed-lineup-player${index >= playerRows.length ? " is-coach" : ""}`);
           const flag = sourceImage(playerSource, "img.flag", 32);
-          if (flag) appendDataImage(row, flag, "md3ed-lineup-flag", "");
+          if (flag) appendPlayerFlag(row, flag, "md3ed-lineup-flag");
           const player = dataAnchor(playerLink.getAttribute("href"), "md3ed-lineup-link", playerLink.textContent.replace(/\s+/g, " ").trim());
           row.append(player);
           if (index >= playerRows.length) row.append(createElement("span", "md3ed-lineup-role", "Coach"));

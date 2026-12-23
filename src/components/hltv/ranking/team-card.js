@@ -4,7 +4,7 @@ import { dataAnchor } from "../../navigation/link.js";
 import { createElement } from "../../foundation/element.js";
 import { setPortraitTeam } from "../../media/player-portrait.js";
 import { appendPlayerPortrait } from "../../media/portrait-placeholder.js";
-import { appendDataImage } from "../../media/image.js";
+import { appendDataImage, appendPlayerFlag } from "../../media/image.js";
 import { createActionLink } from "../../actions/button.js";
 export function buildRankingLineup(players, source, logoSource, logo) {
   const list = createElement("div", "md3r-player-list");
@@ -18,7 +18,7 @@ export function buildRankingLineup(players, source, logoSource, logo) {
     const badge = appendDataImage(art, crest, "md3r-player-team-logo md3-portrait-crest", "");
     const caption = createElement("span", "md3r-player-caption");
     const flag = sourceImage(player, "img.flag", 32);
-    const nationality = appendDataImage(caption, flag, "md3r-player-flag", flag?.alt);
+    const nationality = appendPlayerFlag(caption, flag, "md3r-player-flag");
     for (const icon of [badge, nationality]) icon?.addEventListener("error", () => icon.remove(), { once: true });
     const nickname = createElement("strong", "", name);
     nickname.title = name;

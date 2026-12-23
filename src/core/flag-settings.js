@@ -1,6 +1,7 @@
 import { readSetting, writeSetting } from './settings.js';
 import { installUserscriptStyle } from './styles.js';
 import css from '../styles/main/flags.css';
+import countries from '../styles/main/player-country.css';
 
 const flagKey = 'hltv-md3-flags-visible';
 const logoKey = 'hltv-md3-home-match-badges';
@@ -30,7 +31,7 @@ export function saveFlagSettings({ hidden, logos }) {
 export function installFlagVisibility() {
   const style = document.createElement('style');
   style.id = 'hltv-md3-flag-visibility';
-  style.textContent = css;
+  style.textContent = css + countries;
   installUserscriptStyle(style);
   const sync = () => applyFlagSettings(readFlagSettings());
   sync();

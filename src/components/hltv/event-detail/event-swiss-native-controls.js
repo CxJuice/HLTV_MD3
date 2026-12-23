@@ -1,6 +1,7 @@
 import { createElement } from '../../foundation/element.js';
 import { createPillAction } from '../../actions/button.js';
 import { resourcesState } from '../../../core/resources.js';
+import { location } from '../../../core/navigation.js';
 
 // Keep HLTV's own mounted components and its simulator engine intact.
 function installEventSwissNativeControls(overview, source) {
@@ -28,6 +29,14 @@ function installEventSwissNativeControls(overview, source) {
   };
   const switchMode = (next, trigger) => {
     if (!column || !columns) return;
+    // A parsed overview has no mounted HLTV prediction controller.
+    if (source.ownerDocument !== document) {
+      const url = new URL(location.href);
+      url.searchParams.set('hltv-md3-source', '1');
+      url.hash = next === 'predict' ? 'md3-group-picks' : 'md3-swiss-detail';
+      location.assign(url.href);
+      return;
+    }
     column.dataset.hltvMd3Ui = 'true';
     columns.classList.add('md3ed-native-swiss-open');
     buttons.forEach((button, name) => button.setAttribute('aria-pressed', String(name === next)));

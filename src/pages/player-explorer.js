@@ -4,7 +4,7 @@ import { readMiniGames } from "../data/mini-games.js";
 import { sourceText, sourceImage } from "../data/source.js";
 import { createElement } from "../components/foundation/element.js";
 import { createCard } from "../components/containment/card.js";
-import { appendDataImage } from "../components/media/image.js";
+import { appendDataImage, appendPlayerFlag } from "../components/media/image.js";
 import { dataAnchor } from "../components/navigation/link.js";
 
 import { createActionLink } from "../components/actions/button.js";
@@ -76,7 +76,7 @@ function rebuildPlayerExplorerPage() {
     const nick = createElement("strong", "md3pe-nickname", nickname);
     const flag = sourceImage(playerSource, ".explorer-flag", 30);
     if (flag) {
-      const image = appendDataImage(nick, flag, "md3pe-flag", flag.alt);
+      const image = appendPlayerFlag(nick, flag, "md3pe-flag");
       if (image) nick.prepend(image);
     }
     playerCopy.append(nick);

@@ -5,7 +5,7 @@ import { pageFrame } from "../core/resources.js";
 import { installHallOfFameProfileStyles } from "../components/hltv/hall-of-fame-profile/styles.js";
 import { createElement } from "../components/foundation/element.js";
 import { sourceText, sourceImage } from "../data/source.js";
-import { appendDataImage } from "../components/media/image.js";
+import { appendDataImage, appendPlayerFlag } from "../components/media/image.js";
 import { appendFact } from "../components/hltv/hall-of-fame-profile/fact.js";
 import { safeProfileHref } from "../components/hltv/profile/model.js";
 import { dataAnchor } from "../components/navigation/link.js";
@@ -160,7 +160,7 @@ function rebuildHallOfFameProfilePage() {
         const copy = createElement("span", "md3hfp-lineup-copy");
         copy.append(createElement("strong", "md3hfp-lineup-name", playerName));
         const flag = sourceImage(playerSource, ".flag", 36);
-        if (flag) appendDataImage(copy, flag, "md3hfp-flag", "", "lazy");
+        if (flag) appendPlayerFlag(copy, flag, "md3hfp-flag");
         item.append(photoWrap, copy);
         lineupGrid.append(item);
       });

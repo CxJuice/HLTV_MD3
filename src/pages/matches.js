@@ -13,18 +13,16 @@ import { buildMatchesSchedule } from "../components/hltv/matches/schedule.js";
 import { installMatchesStyles } from "../components/hltv/matches/styles.js";
 import { syncMatchFilterCopies } from "../components/hltv/matches/sync-match-filter-copies.js";
 import { installMatchesLiveUpdates } from "../components/hltv/matches/live-updates.js";
-function rebuildMatchesPage() {
-  const grid = document.querySelector(".colCon");
-  const source = document.querySelector(".matches-v4");
+function rebuildMatchesPage(source = document.querySelector(".matches-v4"), grid = document.querySelector(".colCon")) {
   const sourceSidebar = source?.querySelector(".matches-sidebar-wrapper");
   const sourceCalendar = sourceSidebar?.querySelector(".calendar-container");
   const sourceFilters = sourceSidebar?.querySelector(".matches-sidebar-filter-wrapper");
   const quickFilters = source?.querySelector(".matches-quick-filters");
-  if (!grid || !source || document.getElementById("hltv-md3-matches-root")) return;
+  if (!grid || !source || grid.querySelector("#hltv-md3-matches-root")) return;
   const root = createElement("main", "md3-matches-root");
   root.id = "hltv-md3-matches-root";
   root.setAttribute("aria-label", "Counter-Strike matches");
-  const eventNav = buildMatchesEventNav(source);
+  const eventNav = grid.isConnected && buildMatchesEventNav(source);
   if (eventNav) root.append(eventNav);
   const layout = createElement("div", "md3m-layout");
   const sidebar = createElement("aside", "md3m-sidebar");
@@ -39,9 +37,12 @@ function rebuildMatchesPage() {
   const toolbar = createElement("header", "md3m-toolbar");
   const eventName = sourceText(source, [".event-hub .featured-playoff-match-name"]);
   const eventPageTitle = isEventMatchesRoute(location.pathname) && eventName ? eventName + " matches" : "";
-  toolbar.append(createElement("h1", eventPageTitle ? "md3m-page-title" : "md3m-page-title md3m-visually-hidden", eventPageTitle || "Counter-Strike matches"));
+  toolbar.append(createElement(isEventMatchesRoute(location.pathname) ? "h2" : "h1", eventPageTitle ? "md3m-page-title" : "md3m-page-title md3m-visually-hidden", eventPageTitle || "Counter-Strike matches"));
   toolbar.classList.toggle("md3m-toolbar-controls-only", !eventPageTitle);
-  if (sortControls && !sourceFilters) toolbar.append(sortControls);
+  if (sortControls && !sourceFilters) {
+    if (!sortControls.querySelector(".md3m-sort-button")) sortControls.querySelector(".md3m-sort-control")?.remove();
+    toolbar.append(sortControls);
+  }
   main.append(toolbar);
   if (sidebar.childElementCount) {
     layout.classList.add("has-sidebar");
@@ -75,7 +76,8 @@ function rebuildMatchesPage() {
     pageListen(window, "resize", syncMainHeightToCalendar, { passive: true });
   }
   const queueRefresh = () => pageFrame(() => {
-    const current = document.querySelector("#hltv-md3-matches-root .md3m-schedule");
+    if (!layout.isConnected) return;
+    const current = layout.querySelector(".md3m-schedule");
     if (current) current.replaceWith(buildMatchesSchedule(source));
   });
   root.querySelectorAll(".md3m-checkbox").forEach((input) => input.addEventListener("change", () => {
@@ -89,7 +91,7 @@ function rebuildMatchesPage() {
   }));
   root.querySelectorAll(".md3m-clear-all,.md3m-filter-clear").forEach((button) => button.addEventListener("click", () => pageTimeout(queueRefresh, 80)));
   root.querySelectorAll("[matches-sort-by-toggle]").forEach((toggle) => toggle.addEventListener("click", () => pageTimeout(queueRefresh, 80)));
-  installMatchesLiveUpdates(source);
+  if (grid.isConnected) installMatchesLiveUpdates(source, layout);
 }
 export {
   rebuildMatchesPage

@@ -1,6 +1,6 @@
 import { createElement } from "../../foundation/element.js";
 import { sourceImage } from "../../../data/source.js";
-import { appendDataImage } from "../../media/image.js";
+import { appendDataImage, appendPlayerFlag } from "../../media/image.js";
 import { matchIdentity } from "./model.js";
 import { nodeText } from "../../foundation/text.js";
 import { createTable } from "../../collections/table.js";
@@ -30,7 +30,7 @@ function buildMatchStatsTable(sourceTable, ecoAdjusted) {
         if (rowIndex === 0) cell.textContent = "Player";
         else {
           const flag = sourceImage(sourceCell, ".flag", 20);
-          if (flag) appendDataImage(cell, flag, "md3md-flag", flag.alt);
+          if (flag) appendPlayerFlag(cell, flag, "md3md-flag");
           cell.append(matchIdentity(sourceCell, 'a[href*="/player/"]', "md3md-text-link"));
         }
       } else {

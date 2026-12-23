@@ -2,7 +2,7 @@ import { createElement } from "../../foundation/element.js";
 import { createTable, createTableCell } from "../../collections/table.js";
 import { createNativeButton } from "../../actions/native-button.js";
 import { dataAnchor } from "../../navigation/link.js";
-import { appendDataImage } from "../../media/image.js";
+import { appendDataImage, setPlayerCountry } from "../../media/image.js";
 import { sourceImage } from "../../../data/source.js";
 import { safeProfileHref } from "../profile/model.js";
 
@@ -11,6 +11,7 @@ function appendCellContent(target, source) {
   const image = sourceImage(source, "img", 64);
   if (image) appendDataImage(target, image, "md3p-data-image" + (source.querySelector(".flag") ? " flag" : ""), "");
   const link = source.querySelector("a[href]");
+  if (link?.matches('[href^="/player/"]')) setPlayerCountry(target, source.querySelector("img.flag"));
   const href = link && safeProfileHref(link.getAttribute("href"));
   const label = (link || source).textContent.trim();
   target.append(href ? dataAnchor(href, "md3p-data-link", label) : createElement("span", "", label));

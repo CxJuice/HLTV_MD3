@@ -21,13 +21,14 @@ function refreshScores(cards, match) {
   return true;
 }
 
-function installMatchesLiveUpdates(source) {
+function installMatchesLiveUpdates(source, layout) {
   if (!source || source.dataset.hltvMd3LiveObserver === "true") return;
   source.dataset.hltvMd3LiveObserver = "true";
   let pending = false;
   let fullScheduleRefreshPending = false;
   const changedMatches = new Map();
   const observer = new PageMutationObserver((records) => {
+    if (!layout.isConnected) return observer.disconnect();
     let structureChanged = false;
     let selectedFilterState = null;
     const filterState = () => {
@@ -68,9 +69,10 @@ function installMatchesLiveUpdates(source) {
     pending = true;
     pageFrame(() => {
       pending = false;
+      if (!layout.isConnected) return;
       if (fullScheduleRefreshPending) {
         fullScheduleRefreshPending = false;
-        const current = document.querySelector("#hltv-md3-matches-root .md3m-schedule");
+        const current = layout.querySelector(".md3m-schedule");
         if (current) current.replaceWith(buildMatchesSchedule(source));
         changedMatches.clear();
         return;

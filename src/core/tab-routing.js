@@ -1,4 +1,5 @@
 import { resolvePage, statsTabPath } from "./routes.js";
+import { canAnimate, revealContent } from "../components/foundation/motion.js";
 
 // Only links that actually navigate belong here. Local Material tabs and
 // hash panels keep their own activation, keyboard and history handlers.
@@ -13,6 +14,62 @@ const groups = [
 
 export function isTabLink(link) {
   return !!link.closest(groups.join(",") + ',a[role="tab"],a.md3-event-tab-link,a.md3r-tab,a.md3p-type-tab');
+}
+
+// Start immediately on the mounted hub. If a tab requires a new runtime,
+// carry only the unfinished part of the slide across the document swap.
+export function beginEventTabMotion(doc, url) {
+  const current = doc.querySelector('.md3-event-tab-nav [aria-current="page"]');
+  if (!canAnimate(current)) return;
+  const target = Array.from(current.parentElement.querySelectorAll("a[href]"))
+    .find(link => link.href === url.href);
+  if (!target || target === current) return;
+  const center = link => {
+    const rect = link.getBoundingClientRect();
+    return rect.left + rect.width / 2;
+  };
+  function displacement(link) {
+    const transform = doc.defaultView?.getComputedStyle(link, "::after").transform;
+    return transform && transform !== "none" ? new window.DOMMatrixReadOnly(transform).m41 : 0;
+  }
+  const distance = center(current) - center(target);
+  const offset = distance + displacement(current);
+  const start = performance.now();
+  function slide(link, delta, elapsed = 0) {
+    link.style.setProperty("--event-tab-offset", delta + "px");
+    link.style.setProperty("--event-tab-delay", -elapsed + "ms");
+    link.classList.add("is-sliding");
+    const animation = link.getAnimations({ subtree: true }).find(item => item.animationName === "md3-event-indicator");
+    if (animation) animation.finished.then(() => resetSlide(link), () => {});
+    else resetSlide(link);
+  }
+  function resetSlide(link) {
+    link.classList.remove("is-sliding");
+    link.style.removeProperty("--event-tab-offset");
+    link.style.removeProperty("--event-tab-delay");
+  }
+  // Keep aria-current on the committed page until the destination is ready.
+  resetSlide(current);
+  current.classList.remove("is-active");
+  target.classList.add("is-active");
+  slide(target, offset);
+  return next => {
+    if (!next) {
+      const x = displacement(target);
+      resetSlide(target);
+      target.classList.remove("is-active");
+      current.classList.add("is-active");
+      slide(current, x - distance);
+      return;
+    }
+    const active = next.querySelector('.md3-event-tab-nav [aria-current="page"]');
+    if (active?.href !== url.href) return;
+    if (active !== target) slide(active, offset, performance.now() - start);
+    const header = active.closest(".md3-event-tab-context");
+    for (let panel = header?.nextElementSibling; panel; panel = panel.nextElementSibling) {
+      revealContent(panel);
+    }
+  };
 }
 
 export function statsTabPair(from, to) {

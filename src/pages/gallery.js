@@ -116,9 +116,7 @@ function rebuildGalleryArchive() {
   grid.append(root);
   installGalleryArchiveStyles();
 }
-function rebuildGalleryAlbum() {
-  const grid = document.querySelector(".colCon");
-  const source = document.querySelector(".contentCol .gallery");
+function rebuildGalleryAlbum(source = document.querySelector(".contentCol .gallery"), grid = document.querySelector(".colCon")) {
   const photoSource = source?.querySelector(".thumb-con");
   if (!grid || !source || !photoSource || grid.querySelector("#hltv-md3-gallery-album-root")) return;
   const root = createElement("main", "md3ga-root");
@@ -129,7 +127,7 @@ function rebuildGalleryAlbum() {
   const eventHub = source.querySelector(".event-hub");
   const match = eventHub?.querySelector(".event-hub-featured-playoff-match");
   const header = createCard({ tag: "section", className: "md3ga-event-card", label: void 0 });
-  const eventName = sourceText(match, [".featured-playoff-match-name"]) || document.title.replace(/\s*\|\s*HLTV\.org$/i, "").replace(/\s+gallery$/i, "");
+  const eventName = sourceText(match, [".featured-playoff-match-name"]) || source.ownerDocument.title.replace(/\s*\|\s*HLTV\.org$/i, "").replace(/\s+gallery$/i, "");
   const matchLink = match ? dataAnchor(match.getAttribute("href"), "md3ga-match-link", "View featured match") : null;
   const copy = createElement("div", "md3ga-event-copy");
   copy.append(createElement("span", "md3ga-eyebrow", "Photo gallery"));
@@ -147,9 +145,9 @@ function rebuildGalleryAlbum() {
     if (score.childElementCount) header.append(score);
   }
   main.append(header);
-  const eventContext = buildEventTabContext(eventHub);
-  if (eventContext) {
-    root.append(eventContext);
+  const eventContext = grid.isConnected && buildEventTabContext(eventHub);
+  if (eventContext || !grid.isConnected) {
+    if (eventContext) root.append(eventContext);
     header.classList.add("md3ga-album-info");
     if (!match) copy.querySelector(".md3ga-eyebrow").remove();
   } else {
@@ -208,6 +206,7 @@ function rebuildGalleryAlbum() {
   // Native #p… IDs live in the hidden source column. Locate the corresponding
   // visible card even when the viewer returns to a later batch.
   function revealPhoto() {
+    if (!photos.isConnected) return;
     photos.querySelector("[aria-current]")?.removeAttribute("aria-current");
     if (!/^#p\d+$/.test(location.hash)) return;
     const index = Array.from(photoSources).findIndex(item =>

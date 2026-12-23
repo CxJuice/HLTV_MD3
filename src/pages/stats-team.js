@@ -1,3 +1,4 @@
+import { setPlayerCountry } from "../components/media/image.js";
 import { themePortrait } from "../components/media/player-portrait.js";
 import { applyStatsColor } from "../components/hltv/stats/portraits.js";
 import { createElement } from "../components/foundation/element.js";
@@ -113,6 +114,7 @@ export function decorateLineups(source) {
     for (const card of cards) {
       const info = card.querySelector(".teammate-info");
       const link = info?.querySelector("a.image-and-label[href]");
+      setPlayerCountry(link, link?.querySelector("img.flag"));
       const image = card.querySelector(":scope > img");
       if (image && link) {
         const portrait = dataAnchor(link.getAttribute("href"), "md3ts-portrait md3-portrait-backdrop");

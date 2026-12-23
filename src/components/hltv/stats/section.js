@@ -10,6 +10,7 @@ function decorateSection(root, source, label, header, decorate) {
   const hero = header(source, tools);
   const previous = root.querySelector(":scope > .md3ts-hero");
   if (previous) previous.replaceWith(hero);
+  else if (root.firstElementChild?.classList.contains("md3-event-tab-context")) root.firstElementChild.after(hero);
   else root.prepend(hero);
   const tabs = source.querySelector(":scope > .stats-top-menu");
   tabs?.setAttribute("role", "navigation");

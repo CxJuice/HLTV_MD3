@@ -166,7 +166,7 @@ function openThemeSettings(opener = document.activeElement) {
     row.append(text, control); panel.append(row); return control;
   };
   const flags = readFlagSettings();
-  const hideFlags = addModuleSwitch(content, bilingual('Hide flags', '隐藏国旗'), bilingual('Hide country and region flags, including national team flags.', '隐藏全站国旗和地区旗帜，包括国家队的国旗。'), flags.hidden);
+  const hideFlags = addModuleSwitch(content, bilingual('Hide flags', '隐藏国旗'), bilingual('Hide flags, including national team flags. Show player nationalities as text.', '隐藏全站旗帜（包括国家队国旗），选手国籍改用文字显示。'), flags.hidden);
   const teamLogos = addModuleSwitch(content, bilingual('Use team logos', '使用队标替换国旗'), bilingual('Show club logos in matches, results and team statistics, even when flags are hidden.', '在赛程、赛果和战队统计中显示俱乐部队标。隐藏国旗时仍显示队标。'), flags.logos);
   const bettingSwitch = addModuleSwitch(content, bilingual('Show betting content', '显示菠菜内容'),
     bilingual('Show betting tabs, odds, analysis and related forum links.', '显示菠菜标签页、赔率、分析和相关论坛链接。'), readBettingVisibility());
