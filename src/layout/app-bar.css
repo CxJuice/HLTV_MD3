@@ -11,21 +11,27 @@ html[data-hltv-md3]:not([data-hltv-md3-theme='dark']) #hltv-md3-appbar{backgroun
 }
 /* Source navigation groups retain their own menu instead of a flat overflow list. */
 .md3-nav-group{position:relative;display:flex;flex:none;align-items:center}
-#hltv-md3-appbar .md3-nav-panel{position:fixed;z-index:1500;top:72px;left:0;right:0;box-sizing:border-box;max-height:calc(100vh - 72px);overflow:auto;border:0;border-radius:0 0 24px 24px;background:var(--md-sys-color-surface-container);box-shadow:none}
+#hltv-md3-appbar .md3-nav-panel{position:fixed;z-index:1500;top:72px;left:0;right:0;box-sizing:border-box;max-height:calc(100vh - 72px);overflow:auto;border:0;border-radius:0 0 24px 24px;background:var(--md-sys-color-surface-container-lowest);box-shadow:none}
+/* Keep the pre-audit dark tint when the custom surface is pure black. */
+html[data-hltv-md3-theme='dark'] #hltv-md3-appbar .md3-nav-panel{background:color-mix(in srgb,var(--md-sys-color-primary) 7%,var(--md-sys-color-surface-container-lowest))}
 #hltv-md3-appbar:has(.md3-nav-panel:not([hidden])){border-bottom-color:transparent}
 #hltv-md3-appbar .md3-nav-menu-trigger[aria-expanded=false]+.md3-nav-panel{pointer-events:none}
 #hltv-md3-appbar .md3-nav-menu-trigger[aria-expanded=true]+.md3-nav-panel{z-index:1501}
 #hltv-md3-appbar .md3-nav-panel[hidden]{display:none!important}
-#hltv-md3-appbar .md3-nav-panel-inner{box-sizing:border-box;display:grid;grid-template-columns:minmax(160px,280px) minmax(0,1fr);gap:32px;width:min(100%,1440px);margin:auto;padding:28px 32px 36px}
-#hltv-md3-appbar .md3-nav-panel-heading{font-size:22px;font-weight:600;color:var(--md-sys-color-on-surface);padding-inline-end:24px}
+#hltv-md3-appbar .md3-nav-panel-inner{
+  --md3-panel-heading-weight:600;
+  --md3-panel-divider:color-mix(in srgb,var(--md-sys-color-on-surface) 6%,transparent);
+  box-sizing:border-box;display:grid;grid-template-columns:minmax(160px,280px) minmax(0,1fr);gap:32px;width:min(100%,1440px);margin:auto;padding:28px 32px 36px}
+#hltv-md3-appbar .md3-nav-panel-heading{font-size:22px;font-weight:var(--md3-panel-heading-weight);color:var(--md-sys-color-on-surface);padding-inline-end:24px}
+#hltv-md3-appbar .md3-nav-panel:not(.md3-nav-panel-more) .md3-nav-panel-heading{border-inline-end:1px solid var(--md3-panel-divider)}
 #hltv-md3-appbar .md3-nav-panel-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,240px));align-content:start;gap:4px 16px}
 #hltv-md3-appbar .md3-nav-panel-link{width:max-content;max-width:100%;justify-self:start;text-align:start;--md-text-button-label-text-color:var(--md-sys-color-on-surface);--md-text-button-container-shape:8px;--md-text-button-container-height:44px}
 #hltv-md3-appbar .md3-nav-panel-more .md3-nav-panel-inner{grid-template-columns:minmax(150px,220px) minmax(0,1fr)}
 #hltv-md3-appbar .md3-nav-panel-more .md3-nav-panel-links{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px 16px;align-items:start}
-#hltv-md3-appbar .md3-nav-more-column{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding-inline-start:12px}
+#hltv-md3-appbar .md3-nav-more-column{border-inline-start:1px solid var(--md3-panel-divider);display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding-inline-start:12px}
 #hltv-md3-appbar .md3-nav-more-column-long{grid-column:span 2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;column-gap:8px}
 #hltv-md3-appbar .md3-nav-more-column-long .md3-nav-more-heading{grid-column:1/-1}
-#hltv-md3-appbar .md3-nav-more-heading{padding:0 8px 8px;color:var(--md-sys-color-on-surface-variant);font-size:13px;font-weight:600;line-height:20px}
+#hltv-md3-appbar .md3-nav-more-heading{padding:0 8px 8px;color:var(--md-sys-color-on-surface-variant);font-size:13px;font-weight:var(--md3-panel-heading-weight);line-height:20px}
 /* Fill the minimum label area of a 64px Material button with 8px side padding. */
 #hltv-md3-appbar .md3-nav-more-label{display:block;min-inline-size:48px;text-align:start}
 #hltv-md3-appbar .md3-nav-panel-more .md3-nav-panel-link{--md-text-button-leading-space:8px;--md-text-button-trailing-space:8px;--md-text-button-container-height:40px}

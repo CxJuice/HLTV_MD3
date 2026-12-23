@@ -50,7 +50,7 @@ html[data-hltv-md3] .md3-login-error {
       --md-icon-button-icon-color:var(--md-sys-color-on-surface-variant);
       background:transparent!important;
     }
-    & #hltv-md3-appbar .md3-nav-link:is([aria-current=page],[aria-expanded=true]) {
+    & #hltv-md3-appbar .md3-nav-link[aria-current=page]:not([aria-expanded=true]) {
       color:var(--md-sys-color-on-secondary-container)!important;
       background:var(--md-sys-color-secondary-container)!important;
       &:hover {background:var(--md3-secondary-hover)!important}
