@@ -4,6 +4,7 @@ import css2 from "../app/navigation/styles/theme-03.css";
 import css3 from "../app/shell/styles/theme-04.css";
 import css4 from "../app/responsive/styles/theme-05.css";
 
+import system from "../foundation/styles/system.css";
 import placement from "../hltv/placement.css";
 
-export default [css0, css1, css2, css3, css4, placement].join("\n");
+export default [css0, css1, css2, css3, css4, placement, system].join("\n");

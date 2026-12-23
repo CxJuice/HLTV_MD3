@@ -21,6 +21,12 @@ function appendNavigationItems(container, items, currentUrl) {
     container.append(link);
   });
 }
+export function createPanelLink(item) {
+  const link = createButton({ variant: 'text', href: item.href, className: 'md3-nav-panel-link' });
+  // Give short labels the same start edge inside Material's centered button.
+  link.append(createElement('span', 'md3-nav-more-label', item.label));
+  return link;
+}
 function createHeaderMenu(group, key, currentUrl) {
   const host = createElement('div', 'md3-nav-group');
   host.dataset.navKey = key;
@@ -36,7 +42,7 @@ function createHeaderMenu(group, key, currentUrl) {
   const links = createElement('nav', 'md3-nav-panel-links');
   links.setAttribute('aria-label', group.label + ' destinations');
   navigationItems(group).forEach(item => {
-    const link = createButton({ variant: 'text', href: item.href, label: item.label, className: 'md3-nav-panel-link' });
+    const link = createPanelLink(item);
     if (new URL(item.href, currentUrl).href === currentUrl) link.setAttribute('aria-current', 'page');
     links.append(link);
   });

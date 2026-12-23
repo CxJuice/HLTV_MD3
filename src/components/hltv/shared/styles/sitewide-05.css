@@ -34,21 +34,12 @@
         text-decoration: none !important;
         transition: background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard), color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
       }
-      html[data-hltv-md3] .event-hub-bottom a:hover,
-      html[data-hltv-md3] .event-hub-bottom a:focus-visible {
-        background: var(--md-sys-color-secondary-container) !important;
-        color: var(--md-sys-color-on-secondary-container) !important;
+      html[data-hltv-md3] .event-hub-bottom a:is(:hover,:focus-visible,:active) {
+        background:color-mix(in srgb,currentColor var(--md3-state-opacity,8%),transparent)!important;
       }
-      html[data-hltv-md3] .event-hub-bottom a[aria-current='page'],
-      html[data-hltv-md3] .event-hub-bottom a.selected,
-      html[data-hltv-md3] .event-hub-bottom a.active {
-        background: color-mix(in srgb, var(--md-sys-color-secondary-container) 78%, var(--md-sys-color-on-secondary-container) 22%) !important;
-        color: var(--md-sys-color-on-secondary-container) !important;
-      }
-      html[data-hltv-md3] .event-hub-bottom a[aria-current='page']:is(:hover,:focus-visible),
-      html[data-hltv-md3] .event-hub-bottom a.selected:is(:hover,:focus-visible),
-      html[data-hltv-md3] .event-hub-bottom a.active:is(:hover,:focus-visible) {
-        background: color-mix(in srgb, var(--md-sys-color-secondary-container) 68%, var(--md-sys-color-on-secondary-container) 32%) !important;
+      html[data-hltv-md3] .event-hub-bottom a:is([aria-current='page'],.selected,.active) {
+        background:color-mix(in srgb,currentColor var(--md3-state-opacity,12%),transparent)!important;
+        font-weight:700;
       }
       html[data-hltv-md3] .event-hub-bottom a:focus-visible {
         outline: 2px solid var(--md-sys-color-primary) !important;

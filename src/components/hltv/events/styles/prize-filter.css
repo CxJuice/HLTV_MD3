@@ -18,4 +18,5 @@
   grid-column:1/-1; min-height:42px; border:0; border-radius:24px; cursor:pointer;
   background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container);
 }
-.md3e-prize-apply:is(:hover,:focus-visible) { background:var(--md-sys-color-primary-container); color:var(--md-sys-color-on-primary-container) }
+.md3e-prize-apply:hover{background:var(--md3-secondary-hover)}
+      .md3e-prize-apply:is(:focus-visible,:active){background:var(--md3-secondary-pressed)}

@@ -132,9 +132,9 @@ export function supportFilterMenus(root) {
         menu.classList.remove("hidden");
         button.setAttribute("aria-expanded", "true");
       }
-      const overview = root.classList.contains("md3so-index") && window.innerWidth > 1000;
-      if (fallback !== request && !overview) return;
-      if (overview) position(button, menu);
+      const desktop = window.innerWidth > 1000;
+      if (fallback !== request && !desktop) return;
+      if (desktop) position(button, menu);
       else align(menu);
     });
   }, true);

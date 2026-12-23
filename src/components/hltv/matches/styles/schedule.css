@@ -8,14 +8,15 @@ html[data-hltv-md3] .colCon.md3-matches-mounted:has(#hltv-md3-matches-root) {
   --md3m-tint: color-mix(in srgb, var(--md-sys-color-primary) 6%, var(--md-sys-color-surface-container-lowest));
 
   @media (min-width: 721px) {
-    .md3m-layout.has-sidebar { grid-template-columns: 276px minmax(0, 1fr); gap: 18px; }
+    .md3m-layout.has-sidebar { grid-template-columns: min(362px, 45%) minmax(0, 1fr); gap: 18px; }
     .md3m-calendar { gap: 4px; }
-    .md3m-calendar-month { min-height: 40px; }
+    .md3m-calendar-month { min-height: 48px; }
+    .md3m-calendar-weekdays, .md3m-calendar-dates { grid-template-columns: repeat(7, minmax(0, 48px)); }
     .md3m-calendar-weekdays span { height: 28px; }
     .md3m-calendar-cell, .md3m-calendar-blank, .md3m-calendar-day {
-      height: 36px;
-      --md-text-button-container-height: 36px;
-      --md-filled-button-container-height: 36px;
+      height: 48px;
+      --md-text-button-container-height: 48px;
+      --md-filled-button-container-height: 48px;
     }
     .md3m-calendar-day { border-radius: 50%; }
   }
@@ -23,7 +24,7 @@ html[data-hltv-md3] .colCon.md3-matches-mounted:has(#hltv-md3-matches-root) {
   .md3m-sidebar, .md3m-schedule { gap: 14px; }
   .md3m-calendar-card, .md3m-filter-card {
     padding: 12px !important;
-    border-radius: 18px !important;
+    border-radius: var(--md-sys-shape-corner-medium) !important;
   }
   .md3m-filter-card { gap: 8px !important; }
   .md3m-filter-title { font-size: 17px !important; line-height: 24px !important; font-weight: 600 !important; }
@@ -46,7 +47,7 @@ html[data-hltv-md3] .colCon.md3-matches-mounted:has(#hltv-md3-matches-root) {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     padding: 0;
-    border-radius: 18px;
+    border-radius: var(--md-sys-shape-corner-large);
     background: var(--md3m-tint);
     border-color: var(--md3m-line);
   }
@@ -85,6 +86,8 @@ html[data-hltv-md3] .colCon.md3-matches-mounted:has(#hltv-md3-matches-root) {
     background: var(--md-sys-color-surface-container-lowest);
   }
   .md3m-match-card {
+    position: relative;
+    isolation: isolate;
     grid-template-columns: minmax(0, 1fr) 32% 82px;
     gap: 12px;
     min-height: 64px;
@@ -96,7 +99,17 @@ html[data-hltv-md3] .colCon.md3-matches-mounted:has(#hltv-md3-matches-root) {
     contain-intrinsic-block-size: auto 49px;
   }
   .md3m-match-card + .md3m-match-card { border-block-start: 1px solid var(--md3m-line) !important; }
-  .md3m-match-card:is(:hover, :focus-within) { background: var(--md3m-tint) !important; }
+  /* Inset the state layer so all four corners clear the row divider
+     and the rounded group edge without shrinking the hit target. */
+  .md3m-match-card:is(:hover, :focus-within)::before {
+    content: "";
+    position: absolute;
+    inset: 4px 6px;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md3m-tint);
+  }
   .md3m-match-link { grid-area: 1 / 1; grid-template-columns: 76px minmax(0, 1fr); align-self: stretch; }
   .md3m-status {
     gap: 2px;

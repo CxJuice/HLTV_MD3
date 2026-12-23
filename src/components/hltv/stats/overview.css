@@ -21,6 +21,9 @@
     [aria-current] { color: var(--accent)!important; }
     [aria-current]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: currentColor; }
   }
+}
+
+:is(#hltv-md3-team-stats-root,#hltv-md3-player-stats-root,#hltv-md3-stats-root,.md3so-index).md3ts-root {
   > .stats-section:has(> .stats-filters .stats-filter-chip-toggle) { display: flow-root; padding: 0; }
   > .stats-section > .stats-filters:has(.stats-filter-chip-toggle) { float: none; width: auto; margin: 0 0 20px; }
   .stats-filters { padding: 14px 16px 10px; border-radius: 16px; }
@@ -29,6 +32,7 @@
   .stats-filter-menu > .stats-filter-chips, .stats-filter-advanced .stats-filter-chips {
     display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 0;
   }
+  .stats-round-filter-area { min-width: 0; max-width: 100%; }
   .stats-filter-chip { flex: none; width: auto; max-width: 100%; padding-block: 8px; }
   .md3ts-advanced { margin: 4px 0 -6px; border-top: 1px solid var(--line); border-radius: 0; }
   .md3ts-advanced summary {
@@ -93,6 +97,9 @@
     .stats-time-input { box-sizing: border-box; width: 100%; padding-inline: 8px!important; }
   }
   .stats-time-field > span, .stats-filter-chip-group-title, .md3ts-tools .sidebar-headline { font-size: var(--md-sys-typescale-label-medium-size); color: var(--muted); opacity: 1; }
+}
+
+:is(#hltv-md3-stats-root,.md3so-index).md3ts-root {
   .stats-maps-readout, .standard-headline, .standard-headline .subtext { opacity: 1; }
   .standard-headline .subtext { margin-inline-start: 8px; font-size: var(--md-sys-typescale-body-small-size); color: var(--muted); font-weight: 400; }
   .md3sp-content > .standard-headline, .columns > .col > .standard-headline, .md3s-section-title {
@@ -119,6 +126,9 @@
   .top-x-box :is(.rating, .average) .bold { color: var(--ink); font-size: var(--md-sys-typescale-title-medium-size); font-variant-numeric: tabular-nums; }
   .md3so-chart-original { display: none!important; }
   .md3s-chart-card { margin-top: 18px; }
+}
+
+:is(#hltv-md3-team-stats-root,#hltv-md3-player-stats-root,#hltv-md3-stats-root,.md3so-index).md3ts-root {
   /* Inline disclosure. Let the page scroll and leave the match filters below it. */
   :is(.md3so-original-nav, .md3so-duplicate, .md3so-filter-group[hidden]) { display: none!important; }
   > .md3ts-tools #stats-sidebar {
@@ -150,6 +160,11 @@
     .md3so-versions .filter-column-content:has(> .sidebar-single-line-item) { display: flex; gap: 4px; }
     .md3so-versions .sidebar-single-line-item { display: flex!important; flex: 1; align-items: center; justify-content: center; min-height: 48px; }
     .md3so-context .context-item { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 48px; padding: 0 8px; margin: 0; background: var(--soft); border-radius: 12px; }
+    .context-item:not(:has(.context-lineup)) {
+      > div:has(> .context-image-holder), .context-image-holder { display: contents; }
+      .context-image-holder img { position: static; border-radius: 50%; object-fit: cover; }
+      .context-item-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
     .context-item .context-item-name { flex: 1; margin: 0; min-width: 0; text-align: start; font-size: var(--md-sys-typescale-label-large-size); }
     .context-item .context-item-image { width: 32px; height: 32px; margin: 0; }
     .context-item .deselect { position: static; display: grid; place-items: center; order: 1; flex: none; width: 32px; height: 32px; margin-left: auto; border-radius: 50%; background: transparent; color: var(--muted); opacity: 1; }

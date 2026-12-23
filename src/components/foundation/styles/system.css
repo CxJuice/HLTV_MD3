@@ -1,0 +1,110 @@
+/* Shared role and interaction tokens for rebuilt and adopted HLTV controls. */
+:root {
+  --md-sys-elevation-level0:none;
+  --md-sys-elevation-level1:0 1px 2px #0000004d,0 1px 3px 1px #00000026;
+  --md-sys-elevation-level2:0 1px 2px #0000004d,0 2px 6px 2px #00000026;
+  --md-sys-elevation-level3:0 1px 3px #0000004d,0 4px 8px 3px #00000026;
+  --md-sys-elevation-level4:0 2px 3px #0000004d,0 6px 10px 4px #00000026;
+  --md-sys-elevation-level5:0 4px 4px #0000004d,0 8px 12px 6px #00000026;
+  --md3-primary-hover:color-mix(in srgb,var(--md-sys-color-primary),var(--md-sys-color-on-primary) 8%);
+  --md3-primary-pressed:color-mix(in srgb,var(--md-sys-color-primary),var(--md-sys-color-on-primary) 10%);
+  --md3-secondary-hover:color-mix(in srgb,var(--md-sys-color-secondary-container),var(--md-sys-color-on-secondary-container) 8%);
+  --md3-secondary-pressed:color-mix(in srgb,var(--md-sys-color-secondary-container),var(--md-sys-color-on-secondary-container) 10%);
+  --md-sys-state-hover-state-layer-opacity:.08;
+  --md-sys-state-focus-state-layer-opacity:.1;
+  --md-sys-state-pressed-state-layer-opacity:.1;
+  --md-sys-state-dragged-state-layer-opacity:.16;
+}
+html[data-hltv-md3] :is(button,input[type=submit],input[type=reset],input[type=button],a.button,.button,.md3p-data-more):not(:where(.md3md-native-scorebot *)):is(:active,:focus-visible) {
+  background-color:var(--md3-secondary-pressed)!important;
+}
+html[data-hltv-md3] .event-hub-bottom a:hover {--md3-state-opacity:8%}
+html[data-hltv-md3] .event-hub-bottom a:is(:active,:focus-visible) {--md3-state-opacity:10%}
+html[data-hltv-md3] .md3-login-error {
+  --md-dialog-container-color:var(--md-sys-color-surface-container-high);
+  --md-dialog-container-shape:var(--md-sys-shape-corner-extra-large);
+  --md-dialog-container-elevation:3;
+  --md-dialog-scrim-opacity:.32;
+  --md-dialog-headline-size:var(--md-sys-typescale-headline-small-size);
+  --md-dialog-supporting-text-size:var(--md-sys-typescale-body-medium-size);
+}
+.md3-login-error [slot=actions] {display:flex;justify-content:end;flex-wrap:wrap;gap:8px}
+@layer md3-system {
+  html[data-hltv-md3] {
+    & :is(md-outlined-text-field,md-outlined-select):not([data-md3-component=search] > *) {
+      --md-outlined-text-field-container-shape:var(--md-sys-shape-corner-extra-small)!important;
+      --md-outlined-select-text-field-container-shape:var(--md-sys-shape-corner-extra-small)!important;
+    }
+    & md-menu {--md-menu-container-shape:var(--md-sys-shape-corner-extra-small)!important}
+    & [data-md3-component=card] {border-radius:var(--md-sys-shape-corner-medium)!important}
+    & [data-md3-component=card][data-md3-variant=elevated] {box-shadow:var(--md-sys-elevation-level1)!important}
+    & #hltv-md3-appbar :is(.md3-icon-button,.md3-account-trigger,.md3-nav-login) {
+      min-width:48px!important;min-height:48px!important;box-sizing:border-box;
+    }
+    /* Keep Material's flex host so the ripple fills the 40px inset
+       and its touch target covers the full 48px button. */
+    & #hltv-md3-appbar .md3-icon-button {
+      flex:none;width:48px;height:48px;padding:4px;
+      --md-icon-button-icon-size:24px;
+      & svg {width:24px;height:24px;fill:currentColor}
+      --md-icon-button-icon-color:var(--md-sys-color-on-surface-variant);
+      background:transparent!important;
+    }
+    & #hltv-md3-appbar .md3-nav-link:is([aria-current=page],[aria-expanded=true]) {
+      color:var(--md-sys-color-on-secondary-container)!important;
+      background:var(--md-sys-color-secondary-container)!important;
+      &:hover {background:var(--md3-secondary-hover)!important}
+      &:is(:focus-visible,:active) {background:var(--md3-secondary-pressed)!important}
+    }
+    & .md3-theme-swatch {--md-icon-button-icon-color:var(--md3-swatch-ink)}
+    & .md3m-calendar-nav {min-width:48px!important;min-height:48px!important}
+    & .matches-v4 .calendar-month-btn {width:48px!important;height:48px!important}
+    & .matches-v4 .calendar-dates .calendar-day {min-height:48px!important}
+  }
+}
+
+/* Both layouts use the same links, keyboard handling and More menu. */
+@media (width < 840px) {
+  html[data-hltv-md3] #hltv-md3-appbar .md3-primary-nav {display:none!important}
+  html[data-hltv-md3] #hltv-md3-appbar .md3-bar-actions {grid-column:3;justify-self:end}
+  html[data-hltv-md3] #hltv-md3-navigation-bar {
+    display:flex;align-items:center;box-sizing:border-box;z-index:1500;
+    background:var(--md-sys-color-surface-container);border:0;backdrop-filter:none;
+    & .md3-mobile-more {display:flex;flex:1;min-width:0}
+    & .md3-mobile-link {
+      display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:4px;
+      min-width:0;min-height:60px;padding:0;cursor:pointer;text-decoration:none;
+      background:transparent!important;border:0!important;color:var(--md-sys-color-on-surface-variant)!important;
+      font:500 var(--md-sys-typescale-label-medium-size)/16px var(--md3-font)!important;
+    }
+    & .md3-nav-indicator {
+      display:grid;place-items:center;width:min(64px,100%);height:32px;
+      border-radius:var(--md-sys-shape-corner-full);
+      transition:background-color var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+    }
+    & svg {width:24px;height:24px;fill:currentColor}
+    & [aria-current=page] .md3-nav-indicator {
+      background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);
+    }
+    & .md3-mobile-link:hover .md3-nav-indicator {box-shadow:inset 0 0 0 40px color-mix(in srgb,currentColor 8%,transparent)}
+    & .md3-mobile-link:is(:active,:focus-visible,[aria-expanded=true]) .md3-nav-indicator {box-shadow:inset 0 0 0 40px color-mix(in srgb,currentColor 10%,transparent)}
+  }
+}
+@media (width < 600px) {
+  html[data-hltv-md3] body {padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
+  html[data-hltv-md3] #hltv-md3-navigation-bar {
+    position:fixed;inset:auto 0 0;height:calc(80px + env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  html[data-hltv-md3] #hltv-md3-back-to-top {bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@media (600px <= width < 840px) {
+  html[data-hltv-md3] body:has(> #hltv-md3-navigation-bar) {padding-inline-start:80px!important;box-sizing:border-box}
+  html[data-hltv-md3] #hltv-md3-navigation-bar {
+    position:fixed;inset:0 auto 0 0;width:80px;flex-direction:column;gap:12px;padding-block:18px;overflow-y:auto;
+    & > :is(.md3-mobile-link,.md3-mobile-more) {width:100%;flex:none}
+  }
+}
+@media (width >= 1600px) {
+  #hltv-md3-appbar {--md3-app-bar-content-width:1520px}
+}

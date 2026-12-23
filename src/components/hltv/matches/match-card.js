@@ -1,6 +1,5 @@
 import { createStatus } from "../../communication/status.js";
 import { collectMatchData } from "./model.js";
-import { createCard } from "../../containment/card.js";
 import { createElement } from "../../foundation/element.js";
 import { appendDataImage } from "../../media/image.js";
 import { dataAnchor } from "../../navigation/link.js";
@@ -9,7 +8,8 @@ import { matchScoreboardExpansion } from "../../../core/page-state.js";
 function buildMatchCard(source) {
   const data = collectMatchData(source);
   if (!data?.href || (!data.placeholder && data.teams.length < 2)) return null;
-  const card = createCard({ tag: "article", className: "md3m-match-card", label: void 0 });
+  // The day section owns the card outline. Each match is a row inside it.
+  const card = createElement("article", "md3m-match-card");
   card.dataset.md3MatchId = data.id;
   const event = createElement("div", "md3m-event-line");
   if (data.eventLogo) appendDataImage(event, data.eventLogo, "md3m-event-logo", "");

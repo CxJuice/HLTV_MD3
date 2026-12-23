@@ -28,7 +28,7 @@
         background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
     }
     html[data-hltv-md3] a:hover {
-      color: var(--md-sys-color-on-primary-container);
+      color: var(--md-sys-color-primary);
     }
     html[data-hltv-md3] :focus-visible {
       outline: 3px solid var(--md-sys-color-primary) !important;
@@ -38,7 +38,6 @@
     html[data-hltv-md3] [id^='hltv-md3-'][id$='-root'] :is([class*='-card'], [class*='-module'], [class*='-panel']) {
       box-sizing: border-box;
       min-width: 0;
-      box-shadow: none !important;
     }
     html[data-hltv-md3] .md3p-data-more {
       display: inline-flex;
@@ -58,8 +57,8 @@
     }
     html[data-hltv-md3] .md3p-data-more:hover,
     html[data-hltv-md3] .md3p-data-more:focus-visible {
-      background: var(--md-sys-color-primary-container);
-      color: var(--md-sys-color-on-primary-container);
+      background: var(--md3-secondary-hover);
+      color: var(--md-sys-color-on-secondary-container);
     }
     html[data-hltv-md3] .md3p-data-more-item { display: flex; justify-content: center; list-style: none; }
     html[data-hltv-md3] .md3p-data-more-cell { text-align: center; }

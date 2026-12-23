@@ -432,7 +432,8 @@ html[data-hltv-md3] .colCon.md3p-mounted.md3p-team-mounted{display:block!importa
       #hltv-md3-profile-root .md3p-carousel-arrow{display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;font-size:22px;line-height:1}
       #hltv-md3-profile-root .md3p-data-check{display:inline-flex;align-items:center;gap:8px;min-height:40px}
       #hltv-md3-profile-root .md3p-more-button{width:100%;min-height:42px;border:0;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;font-weight:650;cursor:pointer}
-      #hltv-md3-profile-root .md3p-more-button:hover{background:var(--md-sys-color-primary-container)}
+      #hltv-md3-profile-root .md3p-more-button:hover{background:var(--md3-secondary-hover)}
+      #hltv-md3-profile-root .md3p-more-button:is(:focus-visible,:active){background:var(--md3-secondary-pressed)}
       #hltv-md3-profile-root .md3p-empty{margin:0;padding:16px;color:var(--md-sys-color-on-surface-variant)}
       #hltv-md3-profile-root :is(.md3p-tab,.md3p-ranking-tab,.md3p-profile-subnav-item,.md3p-current-team,.md3p-trophy-card,.md3p-more-button,.md3p-data-link,.md3p-data-button):focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
       @media(max-width:1000px){#hltv-md3-profile-root .md3p-team-roster-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}}
@@ -940,7 +941,8 @@ html[data-hltv-md3] .colCon.md3p-mounted.md3p-team-mounted{display:block!importa
       #hltv-md3-profile-root.is-player .md3p-player-team-no-trophies{color:var(--md-sys-color-on-surface-variant);font-size:11px;font-style:italic;line-height:1.35}
       #hltv-md3-profile-root.is-player .md3p-player-team-stats-cell{text-align:center!important}
       #hltv-md3-profile-root.is-player .md3p-player-team-stats-link{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:30px;padding:0 8px;border-radius:9px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)!important;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap}
-      #hltv-md3-profile-root.is-player .md3p-player-team-stats-link:hover{background:var(--md-sys-color-primary-container)}
+      #hltv-md3-profile-root.is-player .md3p-player-team-stats-link:hover{background:var(--md3-secondary-hover)}
+      #hltv-md3-profile-root.is-player .md3p-player-team-stats-link:is(:focus-visible,:active){background:var(--md3-secondary-pressed)}
       #hltv-md3-profile-root.is-player .md3p-role-history{margin-top:4px;white-space:normal;text-align:start;background:transparent;border:0;box-shadow:none}
       #hltv-md3-profile-root.is-player .md3p-role-history summary{padding-block:8px;cursor:pointer;font-size:12px;font-weight:600;color:var(--md-sys-color-primary)}
       #hltv-md3-profile-root.is-player .md3p-role-stats{display:grid;align-content:center;gap:2px;min-height:44px;padding:4px 6px;margin-bottom:4px;border-radius:8px;background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface)!important;text-decoration:none}

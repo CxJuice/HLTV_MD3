@@ -1,8 +1,8 @@
 #hltv-md3-major-root.is-news {
   .md3-major-hero {
     padding: clamp(14px, 2vw, 24px);
-    color: white;
-    background: linear-gradient(115deg, #101e31, #223e60);
+    color: var(--md-sys-color-primary-fixed);
+    background: linear-gradient(115deg, var(--md-sys-color-on-primary-fixed), var(--md-sys-color-on-primary-fixed-variant));
     border: none;
   }
   .md3-major-identity {
@@ -25,12 +25,12 @@
     min-height: 60px;
     padding: 8px;
     gap: 2px;
-    background: #ffffff0d;
-    border-color: #ffffff1f;
+    background: color-mix(in srgb, var(--md-sys-color-primary-fixed) 5%, transparent);
+    border-color: color-mix(in srgb, var(--md-sys-color-primary-fixed) 12%, transparent);
     border-radius: 12px;
   }
   .md3-major-metric strong { font-size: clamp(14px, 1.4vw, 18px); }
-  .md3-major-metric span { color: #c9daef; }
+  .md3-major-metric span { color: var(--md-sys-color-secondary-fixed); }
   .md3-major-news { background: transparent; padding: 0; border: 0; overflow: visible; }
   @media (max-width: 960px) {
     .md3-major-metrics, .md3-major-timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -68,7 +68,7 @@
     border-radius: 14px;
     color: white !important;
     text-decoration: none;
-    background: radial-gradient(ellipse at 70% 20%, #2a5079, #112136 85%);
+    background: radial-gradient(ellipse at 70% 20%, var(--md-sys-color-on-primary-fixed-variant), var(--md-sys-color-on-primary-fixed) 85%);
   }
   .md3-major-story.is-featured { grid-area: span 2 / span 2; }
   .md3-major-story-photo {
@@ -90,7 +90,7 @@
   }
   .md3-major-story-title {
     padding: 2.5em clamp(14px, 1.35cqi, 22px) 1em;
-    background: linear-gradient(transparent, rgb(4 10 18 / 80%) 2.5em, #040a12ed);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--md-sys-color-scrim) 80%, transparent) 2.5em, color-mix(in srgb, var(--md-sys-color-scrim) 93%, transparent));
     overflow-wrap: anywhere;
     font-size: clamp(16px, 1.43cqi, 22px);
     font-weight: 700;

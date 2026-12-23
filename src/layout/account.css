@@ -13,8 +13,8 @@
   content:""; position:absolute; top:0; right:0; width:11px; height:11px;
   border-radius:50%; background:var(--md-sys-color-error); border:2px solid var(--md-sys-color-surface);
 }
-@media(min-width:761px) and (max-width:1520px) {
-  #hltv-md3-appbar:has(.md3-account-trigger) .md3-search {width:clamp(112px,100vw - 1280px,170px);min-width:112px;flex-basis:auto}
+@media(min-width:761px) and (max-width:1000px) {
+  #hltv-md3-appbar:has(.md3-account-trigger) .md3-search {width:112px;min-width:112px;flex-basis:112px}
 }
 @media(max-width:820px) {
   #hltv-md3-appbar:has(.md3-account-trigger) .md3-brand span {display:none}

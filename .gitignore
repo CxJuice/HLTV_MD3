@@ -16,6 +16,7 @@
 !/scripts/check.mjs
 !/scripts/generate-material-vendor.mjs
 !/scripts/material-entry.js
+!/scripts/material-extra.js
 
 # Traverse source directories, admitting only runtime files and required data.
 !/src/

@@ -58,7 +58,8 @@ html[data-hltv-md3] .colCon.md3fs-mounted{display:block!important;box-sizing:bor
       #hltv-md3-forum-subpage-root .md3fs-post-number{color:var(--md-sys-color-on-surface-variant)!important;font-size:11px;font-weight:650;text-decoration:none!important}
       #hltv-md3-forum-subpage-root .md3fs-score{justify-self:end;margin:0 12px 10px;padding:4px 9px;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
       #hltv-md3-forum-subpage-root .md3fs-more{justify-self:stretch;margin-top:10px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
-      #hltv-md3-forum-subpage-root .md3fs-more:hover,#hltv-md3-forum-subpage-root .md3fs-page-link:hover{background:var(--md-sys-color-primary-container)}
+      #hltv-md3-forum-subpage-root .md3fs-more:hover,#hltv-md3-forum-subpage-root .md3fs-page-link:hover{background:var(--md3-secondary-hover)}
+      #hltv-md3-forum-subpage-root .md3fs-more:is(:focus-visible,:active),#hltv-md3-forum-subpage-root .md3fs-page-link:is(:focus-visible,:active){background:var(--md3-secondary-pressed)}
       #hltv-md3-forum-subpage-root .md3fs-empty{padding:14px;color:var(--md-sys-color-on-surface-variant)}
       #hltv-md3-forum-subpage-root :is(a,button,input):focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
       @media(max-width:980px){#hltv-md3-forum-subpage-root .md3fs-layout{grid-template-columns:minmax(0,1fr)}}

@@ -1,12 +1,10 @@
 import { isNationalTeam } from "../../../data/national-team.js";
-import { saveFlagSettings } from "../../../core/flag-settings.js";
 import { pageListen } from "../../../core/resources.js";
 import { createTeamLogoIndex, linkedTeamId } from "./team-logos.js";
 import { createElement } from "../../foundation/element.js";
-import { createNativeButton } from "../../actions/native-button.js";
 import { appendDataImage } from "../../media/image.js";
 
-export function installMatchBadges(root, module) {
+export function installMatchBadges(root) {
   let showLogos;
   const logos = createTeamLogoIndex();
   const requested = new Set();
@@ -57,24 +55,9 @@ export function installMatchBadges(root, module) {
       root.querySelectorAll(".md3-team-badge").forEach(render);
     } catch { /* Retain the initial when the listing is unavailable. */ }
   }
-  const controls = module && createElement("div", "md3n-match-badges");
   function sync() {
     showLogos = document.documentElement.hasAttribute("data-hltv-md3-team-logos");
-    if (module) {
-      module.section.dataset.badges = showLogos ? "logos" : "flags";
-      for (const button of controls.children) button.setAttribute("aria-pressed", String(button.value === module.section.dataset.badges));
-    }
     if (showLogos) root.querySelectorAll(".md3-team-badge").forEach(render);
-  }
-  if (controls) {
-    controls.setAttribute("role", "group");
-    controls.setAttribute("aria-label", "Team symbols");
-    for (const [value, label] of [["logos", "Team logos"], ["flags", "Flags"]]) {
-      const button = createNativeButton({ label, onClick: () => saveFlagSettings({ logos: value === "logos" }) });
-      button.value = value;
-      controls.append(button);
-    }
-    module.content.prepend(controls);
   }
   pageListen(document, "md3-team-logos", sync);
   sync();

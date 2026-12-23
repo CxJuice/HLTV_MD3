@@ -180,15 +180,14 @@
       border-radius: var(--md-sys-shape-corner-full) !important;
       background: var(--md-sys-color-secondary-container) !important;
       color: var(--md-sys-color-on-secondary-container) !important;
-      font: 600 14px/20px Roboto, 'Google Sans', 'Segoe UI', Arial, sans-serif !important;
+      font: 500 14px/20px var(--md3-font, sans-serif) !important;
       letter-spacing: .01em;
       text-decoration: none !important;
       cursor: pointer;
       transition: background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard), color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
     }
     html[data-hltv-md3] :is(button, input[type='button'], input[type='submit'], input[type='reset'], a.button, .button):not(:where(.md3md-native-scorebot *)):hover {
-      background: var(--md-sys-color-primary-container) !important;
-      box-shadow: none !important;
+      background: var(--md3-secondary-hover) !important;
     }
     html[data-hltv-md3] :is(button, input[type='button'], input[type='submit'], input[type='reset'], a.button, .button):not(:where(.md3md-native-scorebot *)):active { transform: none; }
     html[data-hltv-md3] :is(.tab-link, .filter-button, .filter, .pagination a, .dropdown-link) {
@@ -205,7 +204,7 @@
       color: var(--md-sys-color-on-surface) !important;
     }
     html[data-hltv-md3] :is(.tab-link.selected, .tab-link.active, .filter-button.selected, .filter-button.active, .pagination .active, .selected-tab):hover {
-      background: color-mix(in srgb, var(--md-sys-color-secondary-container) 78%, var(--md-sys-color-on-secondary-container) 22%) !important;
+      background: var(--md3-secondary-hover) !important;
       color: var(--md-sys-color-on-secondary-container) !important;
     }
     html[data-hltv-md3] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not([type='button']), select, textarea) {
@@ -251,9 +250,10 @@
       bottom: 28px;
       width: 56px;
       height: 56px;
-      background: var(--md-sys-color-primary-container);
-      color: var(--md-sys-color-on-primary-container);
-      box-shadow: none;
+      border-radius: var(--md-sys-shape-corner-large);
+      --md-fab-container-shape: var(--md-sys-shape-corner-large);
+      --md-fab-container-elevation: 3;
+      --md-fab-hover-container-elevation: 4;
       opacity: 0;
       pointer-events: none;
       transform: translateY(8px);

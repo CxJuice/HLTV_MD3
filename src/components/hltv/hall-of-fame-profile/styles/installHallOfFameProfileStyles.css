@@ -75,7 +75,8 @@ html[data-hltv-md3] .colCon.md3hfp-mounted{display:block!important;box-sizing:bo
       #hltv-md3-hof-profile-root .md3hfp-status-card :is(button,a):focus-visible{outline:2px solid var(--md-sys-color-primary);outline-offset:-2px}
       #hltv-md3-hof-profile-root .md3hfp-empty{margin:0;color:var(--md-sys-color-on-surface-variant);font-size:13px;line-height:1.5}
       #hltv-md3-hof-profile-root .md3hfp-action{display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;min-height:38px;padding:0 13px;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)!important;font-size:12px;font-weight:680;text-decoration:none!important}
-      #hltv-md3-hof-profile-root .md3hfp-action:hover{background:var(--md-sys-color-primary-container)}
+      #hltv-md3-hof-profile-root .md3hfp-action:hover{background:var(--md3-secondary-hover)}
+      #hltv-md3-hof-profile-root .md3hfp-action:is(:focus-visible,:active){background:var(--md3-secondary-pressed)}
       #hltv-md3-hof-profile-root .md3hfp-section-actions{display:flex;justify-content:flex-end;min-width:0}
       #hltv-md3-hof-profile-root .md3hfp-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),320px));justify-content:start;gap:9px}
       #hltv-md3-hof-profile-root .md3hfp-photo{display:block;min-width:0;overflow:hidden;border:1px solid var(--md-sys-color-outline-variant);border-radius:14px;background:var(--md-sys-color-surface-container)}

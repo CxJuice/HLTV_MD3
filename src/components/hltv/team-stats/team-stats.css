@@ -62,15 +62,11 @@ html[data-hltv-md3-theme="dark"] :is(#hltv-md3-team-stats-root,.md3ts-root) .md3
 :is(#hltv-md3-team-stats-root,.md3ts-root) #stats-sidebar :is(.sidebar-headline,.context-item,.sidebar-single-line-item){background:transparent;color:var(--ink)}
 :is(#hltv-md3-team-stats-root,.md3ts-root) #stats-sidebar :is(.selected,.sidebar-single-line-item:hover){background:var(--selected)}
 :is(#hltv-md3-team-stats-root,.md3ts-root) #stats-sidebar .sidebar-box:last-child{grid-column:1/-1}
-:is(#hltv-md3-team-stats-root,.md3ts-root) #stats-sidebar .sidebar-fifth-level>div>.filter-column-con{columns:4 184px;column-gap:12px}
 :is(#hltv-md3-team-stats-root,.md3ts-root) #stats-sidebar .filter-column-content{break-inside:avoid}
 :is(#hltv-md3-team-stats-root,.md3ts-root) #stats-sidebar .filter-column-header{break-after:avoid}
 :is(#hltv-md3-team-stats-root,.md3ts-root) #stats-sidebar .context-item-image{width:68px;height:68px;object-fit:contain}
 :is(#hltv-md3-team-stats-root,.md3ts-root) #stats-sidebar .legacy-stats-section-button{padding:10px;align-self:start;background:var(--soft)!important;border-radius:12px;box-shadow:none}
-:is(#hltv-md3-team-stats-root,.md3ts-root) #stats-sidebar .sidebar-box:has(.sidebar-second-level){grid-row:span 2}
-:is(#hltv-md3-team-stats-root,.md3ts-root) #stats-sidebar .sidebar-second-level .stats-sidebar{display:grid;grid-template-columns:1fr 1fr}
 :is(#hltv-md3-team-stats-root,.md3ts-root) #stats-sidebar .sidebar-box{align-self:start}
-:is(#hltv-md3-team-stats-root,.md3ts-root) #stats-sidebar .sidebar-second-level .sidebar-single-line-item{min-width:0;white-space:normal;overflow-wrap:anywhere}
 :is(#hltv-md3-team-stats-root,.md3ts-root) .stats-top-menu{padding:0!important;border:none!important;background:transparent!important;margin:12px 0}
 :is(#hltv-md3-team-stats-root,.md3ts-root) .stats-top-menu .stats-top-menu-item::after{display:none}
 :is(#hltv-md3-team-stats-root,.md3ts-root) .md3ts-advanced{padding:0;border:0;margin:8px 0 0;background:transparent!important}
@@ -260,16 +256,4 @@ html.day-theme[data-hltv-md3-theme="dark"] :is(#hltv-md3-team-stats-root,.md3ts-
   :is(#hltv-md3-team-stats-root,.md3ts-root) .md3ts-advanced .stats-round-filter.collapsed>.stats-filter-chip{opacity:1;pointer-events:auto}
   :is(#hltv-md3-team-stats-root,.md3ts-root) .md3ts-advanced .stats-round-filter-expand{display:none!important}
   :is(#hltv-md3-team-stats-root,.md3ts-root) #stats-sidebar :is(.tt-menu,.tt-dropdown-menu){max-width:100%;overflow-x:auto}
-}
-
-/* Retain native direct children for HLTV's partial stats updates. */
-@media(min-width:1001px){
-  :is(#hltv-md3-team-stats-root,.md3ts-root) > .stats-section:has(> .stats-filters .stats-filter-chip-toggle){
-    --filter-width:clamp(250px,22vw,320px);display:flow-root;box-sizing:border-box;padding-inline-start:calc(var(--filter-width) + 20px)
-  }
-  :is(#hltv-md3-team-stats-root,.md3ts-root) > .stats-section > .stats-filters:has(.stats-filter-chip-toggle){
-    float:left;box-sizing:border-box;width:var(--filter-width);margin-inline-start:calc(-1 * (var(--filter-width) + 20px))
-  }
-  :is(#hltv-md3-team-stats-root,.md3ts-root) .stats-filters .stats-filter-menu > .stats-filter-chips{grid-template-columns:minmax(0,1fr)}
-  :is(#hltv-md3-team-stats-root,.md3ts-root) .stats-filters .stats-filter-chip-options{left:0;right:auto;max-width:100%}
 }

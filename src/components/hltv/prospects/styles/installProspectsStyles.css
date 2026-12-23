@@ -11,7 +11,8 @@ html[data-hltv-md3] .colCon.md3pros-mounted{display:block!important;box-sizing:b
       #hltv-md3-prospects-root .md3pros-action{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)!important;font-size:13px;font-weight:650;text-decoration:none!important;white-space:nowrap}
       #hltv-md3-prospects-root .md3pros-action.is-outlined{border:1px solid var(--md-sys-color-outline);background:transparent;color:var(--md-sys-color-primary)!important}
       #hltv-md3-prospects-root .md3pros-hero-actions .md3pros-action:not(.is-outlined){color:var(--md-sys-color-on-secondary-container)!important}
-      #hltv-md3-prospects-root .md3pros-action:hover{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)!important}
+      #hltv-md3-prospects-root .md3pros-action:hover{background:var(--md3-primary-hover)}
+      #hltv-md3-prospects-root .md3pros-action:is(:focus-visible,:active){background:var(--md3-primary-pressed)}
       #hltv-md3-prospects-root .md3pros-layout{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);align-items:start;gap:14px;min-width:0}
       #hltv-md3-prospects-root .md3pros-main,#hltv-md3-prospects-root .md3pros-aside{display:grid;align-content:start;gap:12px;min-width:0}
       #hltv-md3-prospects-root .md3pros-section,#hltv-md3-prospects-root .md3pros-side-card{display:grid;align-content:start;gap:12px;padding:15px}

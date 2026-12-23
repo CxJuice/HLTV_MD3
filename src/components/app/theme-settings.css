@@ -142,25 +142,23 @@ html[data-hltv-md3] #hltv-md3-theme-settings input[type=color] {
 #hltv-md3-theme-settings input[type=color]::-webkit-color-swatch-wrapper {padding:0}
 #hltv-md3-theme-settings input[type=color]::-webkit-color-swatch {border:1px solid var(--md-sys-color-outline-variant);border-radius:9px}
 #hltv-md3-theme-settings :is(.md3-theme-hex,.md3-theme-mode) {width:100%;min-width:0;--md-outlined-text-field-container-shape:12px;--md-outlined-select-text-field-container-shape:12px}
-#hltv-md3-theme-settings .md3-theme-presets {display:flex;flex-wrap:wrap;gap:16px;margin:2px 4px 4px}
+#hltv-md3-theme-settings .md3-theme-presets {display:flex;flex-wrap:wrap;gap:10px;margin:2px 4px 4px}
 html[data-hltv-md3] #hltv-md3-theme-settings .md3-theme-swatch {
-  display:grid;
-  place-items:center;
   box-sizing:border-box;
-  width:40px;
-  min-width:0;
-  height:40px;
+  width:48px;
+  min-width:48px;
+  height:48px;
   min-height:0;
   padding:0;
   border:0;
   border-radius:50%;
-  color:#fff!important;
+  color:var(--md3-swatch-ink,#fff)!important;
   background:var(--md3-seed-swatch)!important;
   box-shadow:none;
   cursor:pointer;
 }
-#hltv-md3-theme-settings .md3-theme-swatch:not([aria-pressed=true]) svg {visibility:hidden}
-#hltv-md3-theme-settings .md3-theme-swatch:is([aria-pressed=true],:hover) {outline:2px solid var(--md3-seed-swatch);outline-offset:3px}
+#hltv-md3-theme-settings .md3-theme-swatch:not([aria-pressed=true],[data-aria-pressed=true]) svg {visibility:hidden}
+#hltv-md3-theme-settings .md3-theme-swatch:is([aria-pressed=true],[data-aria-pressed=true],:hover) {outline:2px solid var(--md3-seed-swatch);outline-offset:3px}
 #hltv-md3-theme-settings .md3-theme-preview {display:grid;gap:12px}
 #hltv-md3-theme-settings .md3-theme-samples {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #hltv-md3-theme-settings .md3-theme-samples span {display:grid;gap:6px;padding:14px;border-radius:14px;font-weight:500}
@@ -176,5 +174,4 @@ html[data-hltv-md3] #hltv-md3-theme-settings .md3-theme-swatch {
   #hltv-md3-theme-settings .md3-theme-reset {margin-inline-end:auto}
   #hltv-md3-theme-settings .md3-theme-samples span {padding:12px 8px}
   #hltv-md3-theme-settings .md3-theme-presets {justify-content:space-between;gap:4px}
-  html[data-hltv-md3] #hltv-md3-theme-settings .md3-theme-swatch {width:clamp(30px,10vw,40px);height:clamp(30px,10vw,40px)}
 }

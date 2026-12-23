@@ -45,7 +45,7 @@ function scaleTokens() {
   for (const [role, [size, height]] of Object.entries(scale)) {
     const prefix = '--md-sys-typescale-' + role;
     tokens.push(`${prefix}-font:var(--md3-font);
-      ${prefix}-size:calc(${size}px + var(--md3-size-offset));
+      ${prefix}-size:max(11px, calc(${size}px + var(--md3-size-offset)));
       ${prefix}-line-height:calc(${height}px * var(--md3-script-height) + var(--md3-size-offset));`);
     if (role.startsWith('body-')) tokens.push(`${prefix}-weight:var(--md3-body-weight);`);
   }

@@ -1,5 +1,5 @@
 import { createMaterialSymbol } from "../components/foundation/material-symbols.js";
-import { createNativeButton } from "../components/actions/native-button.js";
+import { createIconButton } from "../components/actions/icon-button.js";
 import css0 from "../components/styles/theme-css.js";
 import { readSetting, writeSetting } from "./settings.js";
 import { DEFAULT_THEME_COLOR, THEME_COLOR_KEY, normalizeThemeColor, normalizeThemeColors, buildThemePalette } from './theme-palette.js';
@@ -78,7 +78,7 @@ function toggleTheme() {
   applyTheme();
 }
 function createThemeToggle(id) {
-  const button = createNativeButton({ className: "", label: void 0 });
+  const button = createIconButton();
   button.id = id;
   button.type = "button";
   button.addEventListener("click", toggleTheme);

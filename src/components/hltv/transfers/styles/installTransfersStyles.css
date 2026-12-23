@@ -46,7 +46,8 @@ html[data-hltv-md3] .colCon.md3-transfer-mounted{display:block!important;box-siz
       #hltv-md3-transfers-root .md3t-control{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:0 14px;border:1px solid var(--md-sys-color-outline);border-radius:12px;background:var(--md-sys-color-surface-container-lowest);color:var(--md-sys-color-on-surface);font:inherit;font-size:var(--md-sys-typescale-body-large-size)}
       #hltv-md3-transfers-root .md3t-country-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
       #hltv-md3-transfers-root .md3t-apply-filter,#hltv-md3-transfers-root .md3t-page-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;font-size:var(--md-sys-typescale-label-large-size);font-weight:var(--md-sys-typescale-label-large-weight);text-decoration:none;cursor:pointer}
-      #hltv-md3-transfers-root .md3t-apply-filter:hover,#hltv-md3-transfers-root .md3t-page-link:hover{background:var(--md-sys-color-primary-container)}
+      #hltv-md3-transfers-root .md3t-apply-filter:hover,#hltv-md3-transfers-root .md3t-page-link:hover{background:var(--md3-secondary-hover)}
+      #hltv-md3-transfers-root .md3t-apply-filter:is(:focus-visible,:active),#hltv-md3-transfers-root .md3t-page-link:is(:focus-visible,:active){background:var(--md3-secondary-pressed)}
       #hltv-md3-transfers-root .md3t-country-message{min-height:16px;color:var(--md-sys-color-error);font-size:12px}
       #hltv-md3-transfers-root .md3t-filter-toggle{display:flex;align-items:center;align-self:center;gap:10px;min-height:48px;color:var(--md-sys-color-on-surface);font-size:14px;cursor:pointer}
       #hltv-md3-transfers-root .md3t-filter-toggle input{width:20px;height:20px;accent-color:var(--md-sys-color-primary)}

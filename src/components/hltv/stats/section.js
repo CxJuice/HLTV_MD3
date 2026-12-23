@@ -3,11 +3,14 @@ import { PageMutationObserver } from "../../../core/resources.js";
 import { installUserscriptStyle } from "../../../core/styles.js";
 import { supportFilterMenus, installToolsToggle, decorateFilterControls } from "./filter-controls.js";
 import styles from "../team-stats/team-stats.css";
+import { prepareStatsTools } from "./tools.js";
+import overviewStyles from "./overview.css";
 import controlStyles from "./filter-controls.css";
 
 function decorateSection(root, source, label, header, decorate) {
   const tools = root.querySelector(":scope > .md3ts-tools");
   const hero = header(source, tools);
+  prepareStatsTools(source, tools);
   const previous = root.querySelector(":scope > .md3ts-hero");
   if (previous) previous.replaceWith(hero);
   else if (root.firstElementChild?.classList.contains("md3-event-tab-context")) root.firstElementChild.after(hero);
@@ -66,7 +69,7 @@ export function mountStatsSection(rootId, label, header, decorate) {
   const source = document.querySelector(".colCon > .contentCol > .stats-section");
   const columns = source?.closest(".colCon");
   if (!columns || columns.querySelector(".md3ts-root")) return;
-  const style = createElement("style", "", styles + "\n" + controlStyles);
+  const style = createElement("style", "", [styles, overviewStyles, controlStyles].join("\n"));
   style.id = "hltv-md3-team-stats-styles";
   installUserscriptStyle(style);
   const root = source.parentElement;
@@ -100,6 +103,7 @@ export function mountStatsSection(rootId, label, header, decorate) {
     } else if (nextSidebar && nextSidebar !== currentSidebar) {
       // Out-of-band sidebar swaps may arrive separately from the table.
       root.querySelector(":scope > .md3ts-hero")?.replaceWith(header(next, tools));
+      prepareStatsTools(next, tools);
       decorateFilterControls(root);
     }
     currentSidebar = nextSidebar;

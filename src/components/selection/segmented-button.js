@@ -12,6 +12,6 @@ export function createMaterialSegmentedSet({ className, ariaLabel } = {}) {
 }
 export function createMaterialSegmentedButton({ label, selected = false, className } = {}) {
   const button = materialControl('md-outlined-segmented-button', 'segmented-button', { className }, 'single-select');
-  button.label = label || ''; button.selected = Boolean(selected); button.noCheckmark = true;
+  button.label = label || ''; button.selected = Boolean(selected);
   return button;
 }

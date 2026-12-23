@@ -1,0 +1,17 @@
+#hltv-md3-home-root .md3n-home-hero.is-compact .md3n-home-hero-media {
+  max-width:var(--md3-hero-limit);
+  border-radius:8px;
+}
+@container (width > 560px) {
+  #hltv-md3-home-root .md3n-home-hero.is-compact {
+    grid-template-columns:min(52%,var(--md3-hero-limit)) minmax(0,1fr);
+    align-items:center;
+    padding:12px;
+  }
+  #hltv-md3-home-root .md3n-home-hero.is-compact .md3n-home-hero-copy {
+    padding:0 6px 0 18px;
+  }
+  #hltv-md3-home-root .md3n-home-hero.is-compact .md3n-home-hero-title {
+    text-wrap:balance;
+  }
+}

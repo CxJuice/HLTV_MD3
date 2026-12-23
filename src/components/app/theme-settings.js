@@ -2,7 +2,7 @@ import { bilingual, language, languagePreference, saveLanguage } from '../../cor
 import { createIcon } from '../foundation/svg.js';
 import { navigationState, pageHistory, cancelSameDocumentNavigation } from '../../core/navigation.js';
 import { createElement } from '../foundation/element.js';
-import { createNativeButton } from '../actions/native-button.js';
+import { createIconButton } from '../actions/icon-button.js';
 import { createButton } from '../actions/button.js';
 import { createTextField } from '../inputs/text-field.js';
 import { createSelect } from '../inputs/select.js';
@@ -10,7 +10,7 @@ import { createFontSettings } from './font-settings.js';
 import { installUserscriptStyle } from '../../core/styles.js';
 import { resourcesState } from '../../core/resources.js';
 import { currentTheme, currentThemeColor, currentThemeColors, previewTheme, clearThemePreview, saveThemePreferences } from '../../core/theme.js';
-import { DEFAULT_THEME_COLOR, DEFAULT_COLORS, normalizeThemeColor } from '../../core/theme-palette.js';
+import { foregroundFor, DEFAULT_THEME_COLOR, DEFAULT_COLORS, normalizeThemeColor, buildThemePalette } from '../../core/theme-palette.js';
 import { readStreamVisibility, saveStreamVisibility } from '../../core/stream-settings.js';
 import { readFooterVisibility, saveFooterVisibility } from '../../core/footer-settings.js';
 import { readBettingVisibility, saveBettingVisibility } from '../../core/betting-settings.js';
@@ -46,8 +46,10 @@ function openThemeSettings(opener = document.activeElement) {
   page.dataset.hltvMd3Ui = 'true';
   page.setAttribute('aria-labelledby', 'hltv-md3-theme-settings-title');
   const top = createElement('div', 'md3-settings-top');
-  const back = createNativeButton({ className: 'md3-settings-back', label: bilingual('Back to HLTV', '返回 HLTV') });
-  back.prepend(createIcon('M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20v-2Z'));
+  const back = createButton({ className: 'md3-settings-back', label: bilingual('Back to HLTV', '返回 HLTV') });
+  const arrow = createIcon('M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20v-2Z');
+  arrow.slot = 'icon';
+  back.prepend(arrow);
   const version = document.documentElement.dataset.hltvMd3Version;
   top.append(back, createElement('span', 'md3-settings-version', 'HLTV Material 3' + (version ? '  ·  v' + version : '')));
   const form = createElement('form', 'md3-settings-form');
@@ -98,8 +100,8 @@ function openThemeSettings(opener = document.activeElement) {
   const primary = colorField('primary', bilingual('Theme color', '主题色'), currentThemeColor());
   const secondary = colorField('secondary', bilingual('Secondary', '辅助色'), colors.secondary, true);
   const tertiary = colorField('tertiary', bilingual('Accent', '点缀色'), colors.tertiary, true);
-  const light = colorField('lightBackground', bilingual('Light background', '浅色背景'), colors.lightBackground);
-  const dark = colorField('darkBackground', bilingual('Dark background', '深色背景'), colors.darkBackground);
+  const light = colorField('lightBackground', bilingual('Light background', '浅色背景'), colors.lightBackground, true);
+  const dark = colorField('darkBackground', bilingual('Dark background', '深色背景'), colors.darkBackground, true);
   const [seedField] = controls;
   const mode = createSelect({ label: bilingual('Display mode', '显示模式'), ariaLabel: bilingual('Display mode', '显示模式'), className: 'md3-theme-mode', value: currentTheme(), items: [
     { value: 'system', label: bilingual('System', '跟随系统') }, { value: 'light', label: bilingual('Light', '浅色') }, { value: 'dark', label: bilingual('Dark', '深色') }
@@ -119,8 +121,9 @@ function openThemeSettings(opener = document.activeElement) {
   typography.append(fonts.panel);
   const presets = createElement('div', 'md3-theme-presets'); presets.setAttribute('aria-label', bilingual('Color presets', '预设主题色'));
   for (const [label, color] of [[bilingual('Blue', '蓝色'), DEFAULT_THEME_COLOR], [bilingual('Purple', '紫色'), '#6750a4'], [bilingual('Green', '绿色'), '#008b63'], [bilingual('Orange', '橙色'), '#b85b00'], [bilingual('Rose', '玫红'), '#bd3868'], [bilingual('Teal', '青色'), '#006f84']]) {
-    const swatch = createNativeButton({ className: 'md3-theme-swatch', ariaLabel: label });
+    const swatch = createIconButton({ className: 'md3-theme-swatch', ariaLabel: label });
     swatch.title = label;
+    swatch.style.setProperty('--md3-swatch-ink', foregroundFor(color, '#ffffff'));
     swatch.append(createIcon('M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z'));
     swatch.style.setProperty('--md3-seed-swatch', color); swatch.dataset.seed = color;
     swatch.addEventListener('click', () => { seedField.hex.value = color; update(); }); presets.append(swatch);
@@ -128,7 +131,7 @@ function openThemeSettings(opener = document.activeElement) {
   const accents = createElement('div', 'md3-theme-pair');
   accents.append(secondary, tertiary);
   const backgroundTitle = createElement('div', 'md3-theme-background-title');
-  const monochrome = createButton({ label: bilingual('Use black and white', '恢复黑白背景'), className: 'md3-theme-monochrome' });
+  const monochrome = createButton({ className: 'md3-theme-monochrome' });
   backgroundTitle.append(createElement('h3', '', bilingual('Backgrounds', '背景色')), monochrome);
   const backgrounds = createElement('div', 'md3-theme-pair');
   backgrounds.append(light, dark);
@@ -205,11 +208,15 @@ function openThemeSettings(opener = document.activeElement) {
     save.disabled = !valid;
     if (!valid) return;
     const seed = normalizeThemeColor(seedField.hex.value);
-    presets.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.seed === seed)));
+    presets.querySelectorAll('[data-seed]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.seed === seed)));
     previewTheme(seed, mode.value, { ...colors });
     const roleValue = role => document.documentElement.style.getPropertyValue('--md-sys-color-' + role);
+    const palette = buildThemePalette(seed, colors);
+    monochrome.textContent = colors.lightBackground || colors.darkBackground
+      ? bilingual('Use theme backgrounds', '跟随主题背景') : bilingual('Use black and white', '使用黑白背景');
     for (const { key, picker, auto } of controls) {
-      if (auto && !colors[key]) picker.value = roleValue(key);
+      if (auto && !colors[key]) picker.value = key.endsWith('Background')
+        ? palette[key.startsWith('light') ? 'light' : 'dark']['--md-sys-color-surface'] : roleValue(key);
     }
     for (const value of samples.querySelectorAll('small')) {
       value.textContent = roleValue(value.dataset.role).toUpperCase();
@@ -258,7 +265,8 @@ function openThemeSettings(opener = document.activeElement) {
   mode.addEventListener('change', update);
   monochrome.addEventListener('click', () => {
     for (const { key, hex } of controls) {
-      if (key === 'lightBackground' || key === 'darkBackground') hex.value = DEFAULT_COLORS[key];
+      if (key.endsWith('Background')) hex.value = colors.lightBackground || colors.darkBackground ? '' :
+        key === 'lightBackground' ? '#ffffff' : '#000000';
     }
     update();
   });

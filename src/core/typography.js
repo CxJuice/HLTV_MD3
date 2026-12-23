@@ -3,7 +3,7 @@ import { readSetting, writeSetting } from './settings.js';
 const key = 'hltv-md3-typography';
 const offsets = new Map([['compact', '-1px'], ['standard', '0px'], ['large', '1px']]);
 const weights = new Set(['400', '500', '600']);
-const fallback = '"Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", system-ui, sans-serif';
+const fallback = 'Roboto, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", system-ui, sans-serif';
 
 export function validFamily(name) {
   return typeof name === 'string' && name.length <= 128 && name.trim() === name &&

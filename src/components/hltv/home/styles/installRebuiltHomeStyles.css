@@ -1,10 +1,5 @@
       #hltv-md3-home-root .md3n-home-heading{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
       #hltv-md3-home-root .md3n-home-match-engine{display:none!important}
-      #hltv-md3-home-root .md3n-home-actions{display:none;justify-content:flex-end;padding-top:16px}
-      #hltv-md3-home-root[data-md3-fab-inline=true] .md3n-home-actions{display:flex}
-      #hltv-md3-home-root .md3n-home-top-link{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-      html[data-hltv-md3]:has(#hltv-md3-home-root) #hltv-md3-back-to-top{right:var(--md3n-home-fab-right,4px);width:48px;height:48px}
-      html[data-hltv-md3]:has(#hltv-md3-home-root[data-md3-fab-inline=true]) #hltv-md3-back-to-top{display:none!important}
       #hltv-md3-home-root .md3n-module{box-sizing:border-box;min-width:0;width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none!important}
       #hltv-md3-home-root .md3n-module-title{min-width:0;margin:0;color:var(--md-sys-color-on-surface);font-size:20px;font-weight:600;line-height:1.35}
       #hltv-md3-home-root .md3n-module-action{display:inline-flex;flex:none;align-items:center;justify-content:center;min-height:36px;padding:0 8px;border-radius:999px;color:var(--md-sys-color-primary)!important;font-size:13px;font-weight:600;line-height:20px;text-decoration:none!important;white-space:nowrap}
@@ -85,7 +80,6 @@
       #hltv-md3-home-root .md3n-star-filter[aria-pressed=true] svg{fill:currentColor}
       #hltv-md3-home-root .md3n-star-rating{margin-inline-end:5px;font-size:11px;color:var(--md-sys-color-primary)}
       #hltv-md3-home-root [data-md3-home-sidebar] .md3n-result-module>.md3-card-header{flex-wrap:nowrap;gap:4px;padding-inline:10px!important}
-      #hltv-md3-home-root .md3n-module-content>.md3n-match-badges{margin-block-end:8px}
       #hltv-md3-home-root .md3n-result-module .md3-card-header-actions{gap:6px;flex-wrap:nowrap;flex-shrink:0}
       #hltv-md3-home-root .md3n-result-module .md3n-home-card-description{white-space:normal}
       #hltv-md3-home-root .md3n-event-showcase{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;overflow:hidden;border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;background:var(--md-sys-color-surface-container-low);box-shadow:none!important}
@@ -325,11 +319,7 @@
 #hltv-md3-home-root .md3n-match-module .md3n-match-group-heading{margin:10px 0 6px;font-size:14px}
 #hltv-md3-home-root .md3n-match-module .md3n-module-footer{align-items:center;flex-wrap:wrap;margin-top:12px}
 #hltv-md3-home-root .md3n-match-module .md3n-match-more{margin-inline-end:auto;max-width:100%}
-#hltv-md3-home-root .md3n-match-badges{display:flex;gap:2px;background:var(--md-sys-color-surface-container);border-radius:24px;padding:3px;width:fit-content;margin-inline-start:auto}
-#hltv-md3-home-root .md3n-match-badges button{background:transparent!important;border:0;border-radius:20px;font:600 12px/18px Roboto,sans-serif;padding:7px 12px;color:var(--md-sys-color-on-surface-variant);cursor:pointer}
-#hltv-md3-home-root .md3n-match-badges button[aria-pressed=true]{background:var(--md-sys-color-primary)!important;color:var(--md-sys-color-on-primary)!important}
 #hltv-md3-home-root :is(.md3n-match-team,.md3n-result-team) .md3n-image-placeholder{display:none!important}
-html[data-hltv-md3-hide-flags] #hltv-md3-home-root .md3n-match-badges{display:none}
 
 #hltv-md3-home-root .md3n-match-module .md3-card-header-actions{display:flex;align-items:center;gap:8px}
 #hltv-md3-home-root .md3n-match-module .md3n-module-header{flex-wrap:wrap}
@@ -338,7 +328,6 @@ html[data-hltv-md3-hide-flags] #hltv-md3-home-root .md3n-match-badges{display:no
   #hltv-md3-home-root .md3n-match-module .md3n-module-header{gap:6px}
   #hltv-md3-home-root .md3n-match-module .md3-card-header-actions{gap:6px}
   #hltv-md3-home-root .md3n-match-module .md3n-module-footer>*{width:100%}
-  #hltv-md3-home-root .md3n-match-badges button{padding:6px 8px!important;font-size:12px!important}
   #hltv-md3-home-root .md3n-match-module .md3n-home-card-heading h2{white-space:nowrap;font-size:15px!important}
   #hltv-md3-home-root .md3n-match-module .md3-card-header-actions{flex-wrap:wrap}
   #hltv-md3-home-root .md3n-match-module .md3n-module-header{display:flex!important;justify-content:space-between;flex-wrap:wrap!important}

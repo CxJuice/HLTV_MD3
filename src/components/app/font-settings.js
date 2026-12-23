@@ -1,8 +1,8 @@
 import { bilingual } from '../../core/language.js';
 import { applyTypography, readTypography, saveTypography, validFamily } from '../../core/typography.js';
 import { createElement } from '../foundation/element.js';
-import { createNativeButton } from '../actions/native-button.js';
-import { createSelect } from '../inputs/select.js';
+import { createSelect, createSelectOption } from '../inputs/select.js';
+import { createButton } from '../actions/button.js';
 
 const commonFamilies = [
   'Microsoft YaHei UI', 'Microsoft YaHei', 'DengXian', 'SimSun', 'SimHei', 'KaiTi', 'FangSong',
@@ -39,20 +39,15 @@ export function createFontSettings() {
   const saved = readTypography();
   const panel = createElement('div', 'md3-font-settings');
   const row = createElement('div', 'md3-font-row');
-  const field = createElement('label', 'md3-font-field');
-  const family = createElement('select', 'md3-font-family');
+  const field = createElement('div', 'md3-font-field');
   const label = bilingual('Interface font', '界面字体');
-  family.setAttribute('aria-label', label);
-  field.append(createElement('span', '', label), family);
+  const family = createSelect({ label, ariaLabel: label, className: 'md3-font-family' });
+  field.append(family);
   row.append(field);
   const populate = (names, selection) => {
     const options = new Set(names);
     if (selection) options.add(selection);
-    const entry = (value, label) => {
-      const item = createElement('option', '', label);
-      item.value = value;
-      return item;
-    };
+    const entry = (value, label) => createSelectOption({ value, label, selected: value === selection });
     const automatic = entry('', bilingual('System default', '系统默认'));
     family.replaceChildren(automatic, ...Array.from(options, name =>
       entry(name, bilingual(name, chineseNames.get(name) || name))));
@@ -62,7 +57,7 @@ export function createFontSettings() {
   const hint = createElement('p', 'md3-theme-note');
   hint.setAttribute('role', 'status');
   if (typeof window.queryLocalFonts === 'function') {
-    const load = createNativeButton({ label: bilingual('All local fonts', '读取本机字体'), className: 'md3-font-load' });
+    const load = createButton({ variant: 'outlined', label: bilingual('All local fonts', '读取本机字体'), className: 'md3-font-load' });
     row.append(load);
     hint.textContent = bilingual('Common fonts are listed. Allow local font access for HLTV to list more.', '已列出常用字体。授权 HLTV 访问本机字体后可查看更多。');
     load.addEventListener('click', async () => {
@@ -106,7 +101,7 @@ export function createFontSettings() {
   applyTypography(preview, saved);
   return {
     panel,
-    get open() { return size.open || weight.open; },
+    get open() { return family.open || size.open || weight.open; },
     save() { saveTypography(value()); },
     reset() {
       family.value = '';

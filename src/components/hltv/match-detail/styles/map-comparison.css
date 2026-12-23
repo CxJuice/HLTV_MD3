@@ -3,7 +3,7 @@
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
   --left-team: var(--md-sys-color-primary);
-  --right-team: #b65b19;
+  --right-team: var(--md-sys-color-tertiary);
   --map-width: clamp(80px, 10cqi, 96px);
   #hltv-md3-match-detail-root &.md3md-card { padding-block: 8px; gap: 6px; }
 
@@ -145,10 +145,10 @@
     font: 700 14px/1.25 Roboto, Arial, sans-serif;
     color: #fff;
     text-shadow: 0 1px 4px #0009;
-    --terrain: #426079;
+    --terrain: var(--md-sys-color-on-primary-fixed-variant);
     background:
       repeating-radial-gradient(ellipse 68% 115% at 0% 115%, transparent 0 8px, #ffffff14 9px 10px, transparent 11px 15px),
-      linear-gradient(115deg,var(--terrain),#203040);
+      linear-gradient(115deg,var(--terrain),var(--md-sys-color-on-secondary-fixed));
     &[data-map="ancient"], &[data-map="cache"] { --terrain: #466c58; }
     &[data-map="dust2"], &[data-map="anubis"] { --terrain: #936637; }
     &[data-map="inferno"], &[data-map="mirage"] { --terrain: #8d5145; }
@@ -163,7 +163,6 @@
     filter: brightness(.53);
   }
 }
-html[data-hltv-md3-theme="dark"] #hltv-md3-match-map-comparison { --right-team: #ffb575; }
 html[lang="zh-CN"] #hltv-md3-match-map-comparison .md3md-map-summary { flex-basis: 114px; }
 @container map-comparison (max-width: 690px) {
   #hltv-md3-match-map-comparison[data-expanded="true"] > .md3md-map-header {

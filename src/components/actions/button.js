@@ -1,5 +1,6 @@
 import { materialControl } from "../foundation/material.js";
-const tags = Object.freeze({ filled: "md-filled-button", tonal: "md-filled-tonal-button", text: "md-text-button" });
+const tags = Object.freeze({ filled: "md-filled-button", tonal: "md-filled-tonal-button", text: "md-text-button",
+  outlined: "md-outlined-button", elevated: "md-elevated-button" });
 function createButton({ variant = "text", href, type = "button", ...options } = {}) {
   if (!tags[variant]) throw new TypeError(`Unsupported button variant: ${variant}`);
   const button = materialControl(tags[variant], "button", options, variant);

@@ -83,9 +83,9 @@
       html[data-hltv-md3] .newsitem { padding: 18px !important; }
       /* Keep the last team, score and row actions clear on narrow screens. */
       html[data-hltv-md3] #hltv-md3-back-to-top {
-        position: static;
-        display: flex;
-        margin: 12px 16px calc(88px + env(safe-area-inset-bottom)) auto;
+        position: fixed;
+        right:16px;
+        bottom:calc(96px + env(safe-area-inset-bottom));
       }
       html[data-hltv-md3] .footer { width: calc(100% - 20px) !important; margin-bottom: 12px !important; padding: 20px !important; }
     }

@@ -6,6 +6,7 @@ import { genericState } from "../components/hltv/generic/state.js";
 import { restorePreservedTypeaheadWidgets, genericRefreshBoundSources } from "../core/page-state.js";
 import { installGenericPageStyles } from "../components/hltv/generic/styles.js";
 import { createElement } from "../components/foundation/element.js";
+import { buildSiteSearch } from "../components/hltv/generic/search.js";
 import { buildGenericColumnContent } from "../components/hltv/generic/column-content.js";
 import { buildFantasyRules } from "../components/hltv/fantasy/rules.js";
 function queueGenericPageRefresh(route = normalizeRoutePath(location.pathname)) {
@@ -74,6 +75,13 @@ function rebuildGenericContentPage() {
   root.id = "hltv-md3-generic-root";
   root.dataset.hltvMd3Route = normalizeRoutePath(location.pathname);
   root.setAttribute("aria-label", title || "HLTV page");
+  const search = route === "/search" && source.querySelector(":scope > .search");
+  if (search) {
+    buildSiteSearch(search, root);
+    columns.classList.add("md3x-mounted");
+    columns.append(root);
+    return;
+  }
   const hero = createElement("header", "md3x-hero");
   hero.append(createElement("p", "md3x-kicker", normalizeRoutePath(location.pathname).split("/").filter(Boolean).slice(0, 2).join(" / ") || "HLTV"), createElement("h1", "md3x-title", title));
   const layout = createElement("div", "md3x-layout");

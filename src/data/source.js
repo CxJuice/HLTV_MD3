@@ -19,7 +19,9 @@ function sourceImage(source, selector, targetCssWidth) {
   let image = source?.matches?.("img") ? source : source?.querySelector(selector || "img");
   if (image && !image.matches("img")) image = image.querySelector("img") || source?.querySelector("img");
   if (!image) return null;
-  const baseWidth = Number.parseInt(image.getAttribute("width") || "", 10) || image.naturalWidth || 200;
+  const largest = targetCssWidth === "largest";
+  const declaredWidth = largest && image.getAttribute("src")?.match(/[?&]w=(\d+)/)?.[1];
+  const baseWidth = Number(declaredWidth) || Number.parseInt(image.getAttribute("width") || "", 10) || image.naturalWidth || 200;
   const srcset = image.getAttribute("srcset") || image.getAttribute("data-srcset") || "";
   const fallbackSources = [
     image.getAttribute("src"),
@@ -54,7 +56,7 @@ function sourceImage(source, selector, targetCssWidth) {
     cached = { signature, candidates: candidates2 };
     sourceImageCandidateCache.set(image, cached);
   }
-  const targetWidth = Math.min(1200, (targetCssWidth || 80) * Math.min(window.devicePixelRatio || 1, 2));
+  const targetWidth = largest ? Number.POSITIVE_INFINITY : Math.min(1200, (targetCssWidth || 80) * Math.min(window.devicePixelRatio || 1, 2));
   const { candidates } = cached;
   const nextLarger = candidates.find((candidate) => candidate.width >= targetWidth);
   let nearestSmaller = null;

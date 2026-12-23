@@ -17,7 +17,8 @@ html[data-hltv-md3] .colCon.md3su-mounted{display:block!important;box-sizing:bor
       #hltv-md3-signup-root .template-label{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;background:var(--md-sys-color-surface-container-low);color:var(--md-sys-color-on-surface);cursor:pointer}
       #hltv-md3-signup-root .submit-row{display:grid;justify-items:start;gap:12px;min-width:0;padding-top:4px}
       #hltv-md3-signup-root .submit-row .submit{display:inline-flex;align-items:center;justify-content:center;min-width:160px;min-height:48px;padding:0 22px;border:0!important;border-radius:999px!important;background:var(--md-sys-color-primary)!important;color:var(--md-sys-color-on-primary)!important;font:inherit!important;font-weight:650!important;cursor:pointer;box-shadow:none!important;transition:background-color 160ms cubic-bezier(.2,0,0,1)}
-      #hltv-md3-signup-root .submit-row .submit:hover{background:var(--md-sys-color-primary-container)!important;color:var(--md-sys-color-on-primary-container)!important;transform:none!important;box-shadow:none!important}
+      #hltv-md3-signup-root .submit-row .submit:hover{background:var(--md3-primary-hover)!important}
+      #hltv-md3-signup-root .submit-row .submit:is(:focus-visible,:active){background:var(--md3-primary-pressed)!important}
       #hltv-md3-signup-root .g-recaptcha{max-width:100%;overflow:auto}
       #hltv-md3-signup-root iframe{max-width:100%;border:0}
       #hltv-md3-signup-root :is(a,button,input,select,textarea,label,[tabindex]):focus-visible{outline-offset:2px}

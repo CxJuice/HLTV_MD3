@@ -1,8 +1,6 @@
 /* Material Web handles ink, selection indicators and control state layers. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-hltv-md3] {
-    --md-sys-motion-duration-short: 150ms;
-    --md-sys-motion-duration-medium: 250ms;
     --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(.05,.7,.1,1);
     --md-sys-motion-easing-standard-decelerate: cubic-bezier(0,0,0,1);
   }
@@ -39,8 +37,6 @@
 @keyframes md3-surface-enter { from { opacity: 0; scale: .94; } }
 @media (prefers-reduced-motion: reduce) {
   html[data-hltv-md3] {
-    --md-sys-motion-duration-short: 0ms;
-    --md-sys-motion-duration-medium: 0ms;
   }
   #hltv-md3-appbar .md3-nav-menu-trigger svg,
   #hltv-md3-appbar .md3-nav-menu-chevron,

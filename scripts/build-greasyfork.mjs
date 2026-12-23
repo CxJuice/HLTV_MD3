@@ -27,7 +27,7 @@ const library = await esbuild.build({
   stdin: {
     resolveDir: root,
     sourcefile: 'material-library.js',
-    contents: await materialSource({ minify: false }) +
+    contents: await materialSource({ minify: false, part: 'base' }) +
       'export { ' + colorExports + ' } from "@material/material-color-utilities";',
   },
   globalName: 'HLTVMD3Material',
@@ -54,6 +54,35 @@ async function loadPublishedStyles() {
 }
 const publishedStyles = await loadPublishedStyles();
 const sheets = JSON.parse(publishedStyles);
+// Reuse unchanged runs of CSS from the hash-pinned resource. All overrides
+// remain plain CSS strings. Check exact reconstruction before emitting code.
+function sharedCSS(key, css) {
+  const base = sheets[key];
+  if (!base || css.length < 500) return null;
+  const parts = [];
+  let start = 0;
+  while (start < css.length) {
+    const end = css.indexOf('\n', start) + 1 || css.length;
+    const pos = base.indexOf(css.slice(start, end));
+    if (pos >= 0 && end - start > 8) {
+      let length = end - start;
+      while (start + length < css.length && css[start + length] === base[pos + length]) length++;
+      if (length > 80) {
+        parts.push([pos, pos + length]);
+        start += length;
+        continue;
+      }
+    }
+    if (typeof parts.at(-1) !== 'string') parts.push('');
+    parts[parts.length - 1] += css.slice(start, end);
+    start = end;
+  }
+  if (parts.map(p => typeof p === 'string' ? p : base.slice(...p)).join('') !== css) throw new Error(key);
+  const expression = parts.map(p => typeof p === 'string' ? JSON.stringify(p) : 'base.slice(' + p.join(', ') + ')').join(' +\n');
+  if (expression.length + 200 >= css.length) return null;
+  return { contents: 'import readStyle from "hltv-styles"; const base = readStyle(' + JSON.stringify(key) + '); export default ' + expression + ';' };
+}
+const extras = await materialSource({ minify: false, part: 'extra' });
 let sharedCount = 0;
 const resources = {
   name: 'greasyfork-resources',
@@ -69,14 +98,14 @@ const resources = {
             return styles[key];
           }` };
       }
-      const names = path.startsWith('@material/') ? colorExports : 'installBundledMaterialComponents';
-      return { contents: 'export const { ' + names + ' } = HLTVMD3Material;' };
+      if (path.startsWith('@material/')) return { contents: 'export const { ' + colorExports + ' } = HLTVMD3Material;' };
+      return { contents: extras };
     });
     build.onLoad({ filter: /\.css$/ }, async ({ path: file }) => {
       const key = path.relative(root, file).split(path.sep).join('/');
       const css = (await readFile(file, 'utf8')).replaceAll('\r\n', '\n');
       if (key === 'src/styles/render-gate.css' || key === 'src/styles/prepaint.css' || sheets[key] !== css) {
-        return { contents: css, loader: 'text' };
+        return sharedCSS(key, css) || { contents: css, loader: 'text' };
       }
       sharedCount++;
       return { contents: 'import readStyle from "hltv-styles"; export default readStyle(' + JSON.stringify(key) + ');' };
@@ -104,7 +133,14 @@ function pinned(name) {
 if (!code.includes('// src/extension/prepaint.js') || code.includes('import("./main.js")')) {
   throw new Error('The userscript must include prepaint and an inlined application.');
 }
-const script = code.replace('// ==/UserScript==', [
+// Use tab indentation in the readable release, never inside literal text.
+const protectedLines = new Set();
+parse(code, { ecmaVersion: 'latest', locations: true, onToken(token) {
+  for (let n = token.loc.start.line + 1; n <= token.loc.end.line; n++) protectedLines.add(n);
+} });
+const readable = code.split('\n').map((line, i) => protectedLines.has(i + 1) ? line :
+  line.replace(/^(?:  )+/, spaces => '\t'.repeat(spaces.length / 2))).join('\n');
+const script = readable.replace('// ==/UserScript==', [
   '// @require      ' + pinned('material.js'),
   '// @resource     hltvStyles ' + pinned('styles.json'),
   '// @grant        GM_getResourceText',

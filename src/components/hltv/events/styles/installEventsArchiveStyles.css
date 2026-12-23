@@ -25,7 +25,8 @@ html[data-hltv-md3] .colCon.md3-events-archive-mounted{display:block!important;b
       #hltv-md3-events-archive-root .md3ea-pagination-count{color:var(--md-sys-color-on-surface-variant);font-size:13px;font-variant-numeric:tabular-nums}
       #hltv-md3-events-archive-root .md3ea-pagination-actions{display:flex;gap:6px}
       #hltv-md3-events-archive-root .md3ea-page-button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)!important;font-size:24px;line-height:1;text-decoration:none!important}
-      #hltv-md3-events-archive-root .md3ea-page-button:hover{background:var(--md-sys-color-primary-container)}
+      #hltv-md3-events-archive-root .md3ea-page-button:hover{background:var(--md3-secondary-hover)}
+      #hltv-md3-events-archive-root .md3ea-page-button:is(:focus-visible,:active){background:var(--md3-secondary-pressed)}
       #hltv-md3-events-archive-root .md3ea-page-button.is-disabled{opacity:.42}
       #hltv-md3-events-archive-root .md3e-status-nav{display:grid;gap:4px;margin-bottom:10px}
       #hltv-md3-events-archive-root .md3e-status-link{display:flex;align-items:center;min-height:40px;padding:0 10px;border-radius:10px;background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant)!important;text-decoration:none!important;font-size:13px;font-weight:620}

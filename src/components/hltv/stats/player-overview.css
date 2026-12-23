@@ -1,11 +1,5 @@
 /* Keep the primary and secondary tabs aligned across all player views. */
 #hltv-md3-player-stats-root.md3ts-root > .stats-player {
-  @media (min-width:1001px) {
-    &:has(> .stats-filters .stats-filter-chip-toggle) > .stats-top-menu {
-      margin-inline-start:calc(-1 * (var(--filter-width) + 20px));
-      width:calc(100% + var(--filter-width) + 20px);
-    }
-  }
   .stats-top-menu > .tabs {box-sizing:border-box;width:100%}
   .stats-top-menu .stats-top-menu-item:is(:hover,:focus-visible) {
     color:var(--ink)!important;text-decoration:none;
@@ -17,14 +11,6 @@
 
 /* Keep the original statistics nodes, including the site's dynamic indicator positions. */
 #hltv-md3-player-stats-root.md3ts-root > .stats-player-overview {
-  .stats-filters .stats-filter-chip-label {font-size:11px;line-height:16px;text-transform:none}
-  .stats-filters .stats-filter-chip-value {font-size:13px;line-height:18px}
-  .stats-filters .stats-filter-chip-toggle {width:100%;text-align:start}
-  .stats-filters .stats-filter-chip.active > button {background:var(--selected)!important;color:var(--md-sys-color-on-secondary-container)}
-  .stats-filter-advanced .stats-filter-chips {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .stats-filter-advanced :is(.stats-role-chip,.stats-filter-chip:first-child) {grid-column:1/-1}
-  .stats-filter-advanced .stats-filter-chip {min-width:0}
-  .stats-filter-advanced .stats-filter-chip-label {white-space:normal}
   .player-summary-stat-box {
     display:grid;grid-template-columns:clamp(172px,20%,216px) minmax(0,1fr);
     height:auto;padding:8px;gap:8px;background:var(--soft);color:var(--ink);

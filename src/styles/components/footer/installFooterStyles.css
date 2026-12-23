@@ -1,5 +1,5 @@
 html[data-hltv-md3] footer.md3f-mounted{box-sizing:border-box;width:min(calc(100% - 32px),1600px)!important;margin:48px auto 16px!important;padding:16px!important;border:1px solid var(--md-sys-color-outline-variant)!important;border-radius:28px!important;background:var(--md-sys-color-surface-container-low)!important;box-shadow:none!important}
-      html[data-hltv-md3][data-hltv-md3-theme='light'] footer.md3f-mounted{background:#fff!important}
+      html[data-hltv-md3][data-hltv-md3-theme='light'] footer.md3f-mounted{background:var(--md-sys-color-surface)!important}
       html[data-hltv-md3] footer.md3f-mounted>:not(#hltv-md3-footer-root){display:none!important}
       #hltv-md3-footer-root{display:grid;gap:12px;min-width:0;color:var(--md-sys-color-on-surface)}
       #hltv-md3-footer-root :is(.md3f-promos,[data-footer-module])[hidden]{display:none!important}

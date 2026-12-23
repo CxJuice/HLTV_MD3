@@ -38,7 +38,9 @@ function translateLabel(text) {
   let result = label(text);
   let m;
   if (!result) {
-    if ((m = text.match(/^max (\d+)$/i))) {
+    if ((m = text.match(/^(Lineup statistics|Team stats) · (.+)$/i))) {
+      result = (/^Lineup/i.test(m[1]) ? '阵容统计' : '战队统计') + ' · ' + (label(m[2]) || m[2]);
+    } else if ((m = text.match(/^max (\d+)$/i))) {
       result = '最多 ' + m[1];
     } else if ((m = text.match(/^Based on ([\d,]+) maps?$/i))) {
       result = '基于 ' + m[1] + ' 张地图';

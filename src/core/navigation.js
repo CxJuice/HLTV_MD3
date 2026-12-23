@@ -1,4 +1,6 @@
 import { showLoadFailure } from "./load-failure.js";
+import { showTabLoading } from "../components/communication/tab-loading.js";
+import tabLoadingStyles from "../components/communication/tab-loading.css";
 import { protectInterface } from "./browser-translation.js";
 import { isSecurityChallenge } from "./security-challenge.js";
 import { createNativeButton } from "../components/actions/native-button.js";
@@ -37,7 +39,7 @@ import { resourcesState, PageResourceScope } from "./resources.js";
 import { VM_SPA } from "./config.js";
 import { usesNativeLayout } from "./native-routes.js";
 import { notifyRouteOwner, prepareRouteFrame, requestParentRoute, routeOwner } from "./route-frame.js";
-import { isTabLink, statsTabPair, canSwapStats, restoreTabPosition, beginEventTabMotion } from "./tab-routing.js";
+import { isTabLink, tabLoadingAnchor, statsTabPair, canSwapStats, restoreTabPosition, beginEventTabMotion } from "./tab-routing.js";
 import { installParsedPins, supportsParsedPins } from "../components/hltv/matches/parsed-pins.js";
 const navigationState = {};
 const nativeLocation = window.location;
@@ -222,7 +224,9 @@ function buildEventOverviewSummary(source) {
   });
   return summary.childElementCount ? summary : null;
 }
-function showNavigationLoading(tab = false) {
+function showNavigationLoading(tab = false, view = window, anchor = null) {
+  navigationState.dismissTabLoading?.();
+  navigationState.dismissTabLoading = null;
   if (!document.getElementById("hltv-md3-navigation-loading-style")) {
     const style = document.createElement("style");
     style.id = "hltv-md3-navigation-loading-style";
@@ -241,6 +245,7 @@ function showNavigationLoading(tab = false) {
           border-top-color:var(--md-sys-color-primary,#465bb5);border-radius:50%;animation:hltv-md3-startup-spin .8s linear infinite; }
         #hltv-md3-navigation-loading button { min-height:40px;padding:0 20px;border:0;border-radius:999px;
           background:var(--md-sys-color-primary-container,#e0e3fa);color:var(--md-sys-color-on-primary-container,#191b23);font:inherit;cursor:pointer; }
+        ${tabLoadingStyles}
         #hltv-md3-navigation-progress { position:fixed!important;inset:0 0 auto!important;z-index:2147483647!important;height:3px!important;overflow:hidden!important;
           margin:0!important;padding:0!important;border:0!important;background:color-mix(in srgb,var(--md-sys-color-primary,#465bb5) 16%,transparent)!important;pointer-events:none!important; }
         #hltv-md3-navigation-progress::before { content:"";display:block;width:34%;height:100%;background:var(--md-sys-color-primary,#465bb5);
@@ -264,11 +269,7 @@ function showNavigationLoading(tab = false) {
     document.documentElement.append(style);
   }
   if (tab) {
-    const progress = createElement("div");
-    progress.id = "hltv-md3-navigation-progress";
-    progress.setAttribute("role", "progressbar");
-    progress.setAttribute("aria-label", "Loading tab");
-    document.documentElement.append(progress);
+    navigationState.dismissTabLoading = showTabLoading(view, anchor, cancelSameDocumentNavigation);
     return;
   }
   if (!navigationState.spaLoading) {
@@ -297,7 +298,8 @@ function showNavigationLoading(tab = false) {
 }
 function closeNavigationLoading() {
   if (navigationState.spaLoading) navigationState.spaLoading.hidden = true;
-  document.getElementById("hltv-md3-navigation-progress")?.remove();
+  navigationState.dismissTabLoading?.();
+  navigationState.dismissTabLoading = null;
   document.documentElement.classList.remove("hltv-md3-route-loading");
 }
 function resetPageBuilderState() {
@@ -437,7 +439,8 @@ function prepareNavigationSource(parsed, url, statsPanel = false) {
   };
   const two = (value) => String(value).padStart(2, "0");
   parsed.querySelectorAll("[data-unix][data-time-format]").forEach((node) => {
-    const format = node.getAttribute("data-time-format");
+    // Search uses a single year token for the full local year.
+    const format = node.getAttribute("data-time-format").replace(/^y-MM-dd$/, "yyyy-MM-dd");
     if (!/^(?:yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE|HH|H|mm|ss|[\s:.,/\-])+$/u.test(format)) return;
     const date = new Date(Number(node.getAttribute("data-unix")));
     if (!Number.isFinite(date.getTime())) return;
@@ -627,7 +630,7 @@ function navigationError(transaction) {
   transaction.phase = "error";
   restoreNavigationTransaction(transaction);
   document.documentElement.dataset.hltvMd3SpaPhase = "error";
-  // Event tabs normally skip the loading overlay, including on a first navigation.
+  // Replace the panel loader with the full recovery controls on failure.
   if (!document.documentElement.classList.contains("hltv-md3-route-loading")) showNavigationLoading();
   showLoadFailure(navigationState.spaLoading, {
     destination: transaction.url,
@@ -853,7 +856,7 @@ async function navigateSameDocument(value, options = {}) {
     useViewTransition: false
   };
   navigationState.spaNavigation = transaction;
-  showNavigationLoading(tab);
+  showNavigationLoading(tab, viewport, tab && tabLoadingAnchor(viewport, url.href, options.tabLink));
   const htmlRoot = document.documentElement;
   htmlRoot.dataset.hltvMd3SpaPhase = "fetch";
   htmlRoot.dataset.hltvMd3NavigationTarget = url.href;
@@ -1057,7 +1060,7 @@ function installSameDocumentNavigation() {
     if (!VM_SPA && document.querySelector("#hltv-md3-match-scoreboard .md3md-native-scorebot")) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    void navigateSameDocument(target.href, { tab });
+    void navigateSameDocument(target.href, { tab, tabLink: tab ? link : null });
   }, true);
   document.addEventListener("submit", (event) => {
     const form = event.target;

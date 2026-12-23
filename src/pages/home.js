@@ -17,7 +17,7 @@ import { createList } from "../components/collections/list.js";
 import { buildHomeEvent } from "../components/hltv/home/event.js";
 import { buildHomeGallery } from "../components/hltv/home/gallery.js";
 import { buildHomePlayerOfWeek } from "../components/hltv/home/player-of-week.js";
-import { createActionLink, createPillAction } from "../components/actions/button.js";
+import { createActionLink } from "../components/actions/button.js";
 import { buildHomeColumns } from "../layout/home.js";
 import { installHomeResponsiveActions } from "../components/hltv/home/responsive-actions.js";
 import { installHomeImageFallbacks } from "../components/hltv/home/image-fallbacks.js";
@@ -59,7 +59,7 @@ function rebuildHomeContent() {
     item.querySelector(".featured-newsimage, picture img") && sourceHref(item));
   const heroSource = banner || lead;
   if (heroSource) {
-    const heroImage = banner ? sourceImage(banner, ".hero-image, img", 720) : collectNewsData(lead, { includePhoto: true }).photo;
+    const heroImage = sourceImage(heroSource, banner ? ".hero-image, img" : ".featured-newsimage, picture img", "largest");
     const hero = dataAnchor(sourceHref(heroSource), "md3n-home-hero");
     const newsId = new URL(hero.href, location.href).pathname.match(/^\/news\/(\d+)(?:\/|$)/)?.[1];
     const news = lead || Array.from(index.querySelectorAll(".newsline.article")).find((item) => {
@@ -87,7 +87,7 @@ function rebuildHomeContent() {
   }
   const matchSources = Array.from(document.querySelectorAll(".rightCol aside .hotmatch-box"));
   const matchModule = buildModule("Today's matches", "/matches", "All matches", "md3n-match-module");
-  const badges = installMatchBadges(root, matchModule);
+  const badges = installMatchBadges(root);
   const matchEngine = installHomeMatchUpdates(root, matchModule, matchSources, badges);
   main.append(matchModule.section);
   for (const group of index.querySelectorAll(".newsgrouping")) {
@@ -296,12 +296,7 @@ function rebuildHomeContent() {
     support.append(module.section);
   }
   buildHomeColumns({ root, main, support });
-  const topActions = createElement("div", "md3n-home-actions");
-  const topButton = createPillAction({ label: "Back to top ↑", className: "md3n-home-top-link", primary: false, compact: false });
-  topButton.type = "button";
-  topButton.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
-  topActions.append(topButton);
-  root.append(topActions, matchEngine);
+  root.append(matchEngine);
   grid.replaceChildren(root);
   root.querySelectorAll(".md3n-news-grid .md3n-row-title").forEach((title) => {
     title.title = title.textContent;

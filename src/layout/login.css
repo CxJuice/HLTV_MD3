@@ -18,7 +18,7 @@ html[data-hltv-md3] #overlay[data-hltv-md3-login] {
   position: fixed !important;
   inset: 0 !important;
   z-index: 2147483600 !important;
-  background: rgb(0 0 0 / .44) !important;
+  background: rgb(0 0 0 / .32) !important;
 }
 html[data-hltv-md3] #overlay[data-hltv-md3-login] #overlay-stack {
   display: flex;
@@ -53,8 +53,7 @@ html[data-hltv-md3] #overlay .fixed-overlay-popup-content:has(.forgot-password-d
   background: transparent !important;
   box-shadow: none !important;
 }
-html[data-hltv-md3] #overlay .forgot-password-dialog,
-html[data-hltv-md3] dialog.md3-login-error {
+html[data-hltv-md3] #overlay .forgot-password-dialog {
   width: min(400px, 100vw - 28px) !important;
   max-width: 100%;
   margin: auto;
@@ -64,31 +63,25 @@ html[data-hltv-md3] dialog.md3-login-error {
   border-radius: 28px;
   border: 0;
 }
-dialog.md3-login-error::backdrop { background: rgb(0 0 0 / .44) }
-dialog.md3-login-error h2 { font: 500 21px/1.4 system-ui; margin: 0 }
-dialog.md3-login-error p { margin: 12px 0 22px }
-dialog.md3-login-error > div { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap }
 html[data-hltv-md3] #overlay .forgot-password-dialog .loginInput {
   box-sizing: border-box;
   width: 100%;
   padding: 14px;
-  border-radius: 10px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
   border: 1px solid var(--md-sys-color-outline);
   background: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
 }
-html[data-hltv-md3] #overlay .forgot-password-dialog button,
-dialog.md3-login-error button {
+html[data-hltv-md3] #overlay .forgot-password-dialog button {
   min-height: 40px;
   padding: 8px 16px;
-  border-radius: 24px;
+  border-radius: var(--md-sys-shape-corner-full);
   border: 0;
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
   cursor: pointer;
 }
-html[data-hltv-md3] #overlay .forgot-password-dialog .recover-button,
-dialog.md3-login-error button:last-child {
+html[data-hltv-md3] #overlay .forgot-password-dialog .recover-button {
   background: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
 }

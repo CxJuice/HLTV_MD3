@@ -12,8 +12,23 @@ const groups = [
   ".event-hub-bottom", ".tab-holder", ".tabs", '[role="tablist"]'
 ];
 
+const tabGroups = groups.join(",");
+const tabLinks = groups.map(group => group + " a[href]").join(",");
+
+function visibleTab(doc, href) {
+  return Array.from(doc.querySelectorAll(tabLinks)).find(link => link.href === href && link.getClientRects().length);
+}
+
 export function isTabLink(link) {
-  return !!link.closest(groups.join(",") + ',a[role="tab"],a.md3-event-tab-link,a.md3r-tab,a.md3p-type-tab');
+  return !!link.closest(tabGroups + ',a[role="tab"],a.md3-event-tab-link,a.md3r-tab,a.md3p-type-tab');
+}
+
+// A click identifies the exact row even when two levels link to the same URL.
+// History traversal and requests forwarded by a route frame only have the URL.
+export function tabLoadingAnchor(view, href, clicked) {
+  const link = clicked?.getClientRects().length ? clicked : visibleTab(view.document, href);
+  if (!link) return null;
+  return { row: link.closest(tabGroups) || link, label: link.textContent.trim(), path: link.pathname };
 }
 
 // Start immediately on the mounted hub. If a tab requires a new runtime,
@@ -90,7 +105,6 @@ export function canSwapStats(root) {
 
 export function restoreTabPosition(view, scroll, href) {
   view.scrollTo({ left: scroll[0], top: scroll[1], behavior: "instant" });
-  const link = Array.from(view.document.querySelectorAll(groups.map(group => group + " a[href]").join(",")))
-    .find(item => item.href === href && item.getClientRects().length);
+  const link = visibleTab(view.document, href);
   link?.focus({ preventScroll: true });
 }

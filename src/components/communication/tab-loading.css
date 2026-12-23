@@ -1,0 +1,119 @@
+#hltv-md3-tab-loading {
+  --placeholder: color-mix(in srgb, var(--md-sys-color-primary) 15%, var(--md-sys-color-surface));
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 2147483646;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface-variant);
+  font: 500 var(--md-sys-typescale-body-medium-size, 14px)/20px var(--md3-font, system-ui);
+  container-type: inline-size;
+  & .md3-tab-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding-block: 12px;
+  }
+  & .md3-tab-spinner {
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--placeholder);
+    border-top-color: var(--md-sys-color-primary);
+    border-radius: 50%;
+    animation: md3-tab-spin .8s linear infinite;
+  }
+  & button {
+    margin-inline-start: auto;
+    min-height: 40px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font: inherit;
+    cursor: pointer;
+  }
+  & button:hover { background: var(--md3-secondary-hover); }
+  & .sk-content, & .sk-days, & .sk-box, & .sk-photo {
+    display: grid;
+    align-content: start;
+    min-width: 0;
+    gap: 14px;
+  }
+  & .sk-content {
+    position: relative;
+    overflow: hidden;
+    --line: color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+  }
+  & .sk-block {
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    background: var(--placeholder);
+    border-radius: 6px;
+  }
+  & .sk-box, & .sk-table {
+    box-sizing: border-box;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--md-sys-shape-corner-medium);
+    gap: 18px;
+  }
+  & .sk-content:has(.sk-tools) { padding-top: 12px; }
+  & .sk-tools { padding-block: 0; gap: 14px; }
+  & .sk-tools > :last-child:not(.md3-tab-status) { margin-bottom: 18px; }
+  & .sk-tools .md3-tab-status { min-height: 46px; padding: 0; }
+  & .sk-tools .md3-tab-status + .sk-row { gap: calc(46% - 52px); }
+  & .sk-row, & .sk-fixture, & .sk-tabs, & .sk-cell, & .sk-rank {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 10px;
+  }
+  & .sk-fixture, & .sk-rank { height: 40px; justify-content: space-between; }
+  & .sk-rank > :first-child, & .sk-cell > :first-child:not(:last-child) { border-radius: 50%; }
+  & .sk-rank > :nth-child(2) { margin-inline-end: auto; }
+  & .sk-tabs {
+    justify-content: space-around;
+    height: 44px;
+    border-bottom: 1px solid var(--line);
+  }
+  & .sk-table { display: grid; overflow: hidden; padding: 0; gap: 0; }
+  & .sk-cell {
+    height: 36px;
+    padding-inline: 8px;
+    justify-content: center;
+    border-bottom: 1px solid var(--line);
+  }
+  & .sk-overview .sk-pair { align-items: center; }
+  & .sk-cell:has(:nth-child(2)) { justify-content: start; }
+  & .sk-pair, & .sk-leaders, & .sk-maps, & .sk-photos, & .sk-overview, & .sk-results {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  & .sk-overview { grid-template-columns: minmax(0, 1fr) min(28%, 320px); }
+  & .sk-results { grid-template-columns: min(28%, 320px) minmax(0, 1fr); }
+  & .sk-leaders { grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+  & .sk-maps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+  & .sk-photos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  @media (prefers-reduced-motion: no-preference) {
+    & .sk-content::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--md-sys-color-surface) 60%, transparent), transparent 70%);
+      animation: md3-tab-shimmer 1.55s ease-in-out infinite;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .md3-tab-spinner { animation: none; }
+  }
+}
+@keyframes md3-tab-spin { to { transform: rotate(360deg); } }
+@keyframes md3-tab-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }

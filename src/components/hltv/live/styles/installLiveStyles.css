@@ -21,7 +21,8 @@ html[data-hltv-md3] .colCon.md3live-mounted{display:block!important;box-sizing:b
       #hltv-md3-live-root .md3l-match-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
       #hltv-md3-live-root .md3l-match-count{color:var(--md-sys-color-on-surface-variant);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
       #hltv-md3-live-root .md3l-text-control{min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;font-size:13px;font-weight:620;cursor:pointer;transition:background-color 150ms cubic-bezier(.2,0,0,1)}
-      #hltv-md3-live-root .md3l-text-control:hover{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+      #hltv-md3-live-root .md3l-text-control:hover{background:var(--md3-secondary-hover)}
+      #hltv-md3-live-root .md3l-text-control:is(:focus-visible,:active){background:var(--md3-secondary-pressed)}
       #hltv-md3-live-root .md3l-match-viewport{display:block;max-height:min(72vh,860px);min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--md-sys-color-outline-variant) transparent}
       #hltv-md3-live-root .md3l-match-list{display:grid;align-content:start;gap:12px;min-width:0}
       #hltv-md3-live-root .md3l-event-group{display:grid;gap:6px;min-width:0}

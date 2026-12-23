@@ -1,8 +1,6 @@
 import { createElement } from "../components/foundation/element.js";
 import { setPlayerCountry } from "../components/media/image.js";
-import { createIcon } from "../components/foundation/svg.js";
 import { mountStatsSection } from "../components/hltv/stats/section.js";
-import { addStatsAgeFilter } from "../components/hltv/stats/age-filter.js";
 import { setPortraitTeam, themePortrait } from "../components/media/player-portrait.js";
 import { decorateStatsPortraits, rememberStatsColor } from "../components/hltv/stats/portraits.js";
 import { decorateLineups } from "./stats-team.js";
@@ -10,11 +8,10 @@ import { dataAnchor } from "../components/navigation/link.js";
 import { installUserscriptStyle } from "../core/styles.js";
 import styles from "../components/hltv/stats/player.css";
 import overviewStyles from "../components/hltv/stats/player-overview.css";
-import statsOverviewStyles from "../components/hltv/stats/overview.css";
 import { buildStatsWeaponChart } from "../components/hltv/stats-leaderboards/stats-weapon-chart.js";
 import { installStatsOverviewStyles } from "../components/hltv/stats/styles.js";
 import { addStatsTabs, mountStatsEvent } from "../components/hltv/stats/index-tabs.js";
-import { eventTabRouteId, location } from "../core/navigation.js";
+import { location } from "../core/navigation.js";
 import { pageBuilderRootId } from "../core/routes.js";
 import { createListingDecorator } from "./stats-listing.js";
 import { decorateLeaderboards } from "./stats-leaderboards.js";
@@ -102,101 +99,10 @@ export function rebuildStatsPlayerPage() {
   mountStatistics("hltv-md3-player-stats-root", "Player statistics");
 }
 
-// Compare the default and first alternative. Reading a single href would
-// mistake an inherited parameter (e.g. csVersion=CS2) for the filter itself.
-function statsFilterKey(group, prefix = "") {
-  const [first, second] = group.querySelectorAll("a[href]");
-  if (!second) return "";
-  const base = new URL(first.href).searchParams;
-  const alternate = new URL(second.href).searchParams;
-  return ["matchType", "playoffMatchType", "startDate", "rankingFilter", "maps", "csVersion", "valveRanked"]
-    .find(key => base.get(prefix + key) !== alternate.get(prefix + key)) || "";
-}
-
-function prepareStatsTools(source, tools) {
-  const scope = source.querySelector(".stats-filter-chip-option[href]")?.href || location.href;
-  const singleEvent = Boolean(eventTabRouteId(scope));
-  const primary = new Set();
-  for (const chips of source.querySelectorAll(".stats-filter-menu > .stats-filter-chips")) {
-    const second = chips.closest(".compare-card + .compare-card");
-    const scoped = second ? new URL(scope).searchParams.getAll("p2event").length === 1 : singleEvent;
-    chips.setAttribute("role", "group");
-    chips.setAttribute("aria-label", "Match filters");
-    for (const chip of chips.querySelectorAll(":scope > .stats-filter-chip")) {
-      const key = statsFilterKey(chip, second ? "p2" : "");
-      if (!key) continue;
-      primary.add(key);
-      // An active restriction remains visible so it can be removed.
-      chip.classList.toggle("md3so-event-default", scoped && ["matchType", "startDate", "csVersion"].includes(key));
-    }
-  }
-  if (!tools) return;
-  // An event context shifts every sidebar level. Discover boxes by content.
-  for (const box of tools.querySelectorAll("#stats-sidebar > .sidebar-box")) {
-    if (box.querySelector(".context-item")) box.classList.add("md3so-context");
-    if (box.querySelector(".search-input-con")) box.classList.add("md3so-search");
-    const versions = box.querySelector(".filter-column-content:has(> a[href*='csVersion=CS2'])");
-    if (versions && !box.querySelector(".filter-column-header, .md3so-filter-group") && statsFilterKey(versions) === "csVersion") {
-      box.classList.add("md3so-versions");
-      const selected = versions.querySelector("a.selected");
-      const active = selected && selected !== versions.querySelector("a[href]");
-      box.classList.toggle("md3so-duplicate", primary.has("csVersion") || (singleEvent && !active));
-    }
-  }
-  for (const link of tools.querySelectorAll(".context-item .deselect")) {
-    link.setAttribute("aria-label", "Remove filter");
-    link.querySelector(".fa-times")?.replaceWith(createIcon("M6 6l12 12M6 18L18 6"));
-  }
-  let index = 0;
-  for (const title of tools.querySelectorAll(".filter-column-con > .filter-column-header")) {
-    const options = title.nextElementSibling;
-    if (!options?.classList.contains("filter-column-content")) continue;
-    const button = createElement("button", "md3so-filter-group");
-    const valve = statsFilterKey(options) === "valveRanked";
-    const selected = options.querySelector("a.selected");
-    const active = selected && selected !== options.querySelector("a[href]");
-    button.append(createElement("span", "", valve && active ? "Valve" : title.textContent.trim()));
-    if (active) {
-      button.classList.add("is-selected");
-      button.append(createElement("span", "md3so-choice", selected.textContent.trim()));
-    }
-    if (valve) {
-      options.classList.add("md3so-valve");
-      button.classList.add("md3so-valve");
-      selected?.setAttribute("aria-current", "true");
-    }
-    button.type = "button";
-    options.id ||= "md3so-options-" + index++;
-    options.hidden = true;
-    options.classList.add("md3so-options");
-    addStatsAgeFilter(options, button);
-    button.setAttribute("aria-controls", options.id);
-    button.setAttribute("aria-expanded", "false");
-    const anchor = createElement("div", "md3so-filter-anchor");
-    title.replaceWith(anchor);
-    anchor.append(button, options);
-  }
-  for (const button of tools.querySelectorAll(".md3so-filter-group")) {
-    const options = button.nextElementSibling;
-    const key = statsFilterKey(options);
-    button.hidden = primary.has(key) || (singleEvent && ["matchType", "startDate", "valveRanked"].includes(key) && !button.classList.contains("is-selected"));
-    if (button.hidden) {
-      options.hidden = true;
-      button.setAttribute("aria-expanded", "false");
-    }
-  }
-}
-
 function statsIndexHeader(source, tools) {
   source.parentElement.classList.add("md3so-index");
   const hero = statsHeader(source, tools, "Statistics");
   addStatsTabs(hero, source, tools);
-  prepareStatsTools(source, tools);
-  if (tools) {
-    const toggle = source.parentElement.querySelector(":scope > .md3ts-toggle");
-    toggle.hidden = !tools.querySelector("#stats-sidebar > :not(.md3so-original-nav, .md3so-duplicate)");
-    tools.hidden = toggle.hidden || toggle.getAttribute("aria-expanded") !== "true";
-  }
   return hero;
 }
 
@@ -216,9 +122,6 @@ export function mountStatsIndex() {
     }
     decorateStatsPortraits(source);
   });
-  const style = createElement('style', '', statsOverviewStyles);
-  style.id = 'hltv-md3-stats-modern-overview-styles';
-  installUserscriptStyle(style);
 }
 
 function decorateOverview(source) {

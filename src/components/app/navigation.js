@@ -1,6 +1,7 @@
 import { openLogin } from "./login.js";
 import { installAccountMenu } from "./account.js";
 import { createIcon } from "../foundation/svg.js";
+import { createIconButton } from "../actions/icon-button.js";
 import { createNativeButton } from "../actions/native-button.js";
 import { createAppBar } from "../navigation/app-bar.js";
 import { createNavigationBar } from "../navigation/navigation-bar.js";
@@ -10,10 +11,9 @@ import { createSearch } from "../inputs/search.js";
 import { createElement } from "../foundation/element.js";
 import { location } from "../../core/navigation.js";
 import { createThemeToggle } from "../../core/theme.js";
-import { createButton } from "../actions/button.js";
 
 import { collectNavigationGroups } from './navigation-model.js';
-import { createHeaderMenu, appendNavigationGroup } from './navigation-menu.js';
+import { createHeaderMenu, createPanelLink, appendNavigationGroup } from './navigation-menu.js';
 import { pageListen } from "../../core/resources.js";
 import { openThemeSettings } from './theme-settings.js';
 function installMd3Navigation() {
@@ -76,7 +76,7 @@ function installMd3Navigation() {
     return { definition, group, link, controller };
   });
   const activePrimary = primaryDefinitions.find((item) => item.matches(currentPath)) || primaryLinks.find(({ group }) => group && matchesGroup(group))?.definition || null;
-  const compactDesktopNav = window.matchMedia("(min-width: 761px) and (max-width: 1399px)");
+  const compactDesktopNav = window.matchMedia("(min-width: 840px) and (max-width: 1399px)");
   const desktopMore = createHeaderMenu({ label: 'More', items: [] }, 'desktop-more', location.href);
   const desktopMoreButton = desktopMore.trigger;
   desktopMore.menu.classList.add('md3-nav-panel-more');
@@ -84,14 +84,14 @@ function installMd3Navigation() {
   const actions = createElement("div", "md3-bar-actions");
   const themeToggle = document.getElementById("hltv-md3-theme-toggle") || createThemeToggle("hltv-md3-theme-toggle");
   themeToggle.classList.add("md3-icon-button");
-  const settingsButton = createNativeButton({ className: "md3-icon-button md3-plugin-settings", ariaLabel: "Plugin settings" });
+  const settingsButton = createIconButton({ className: "md3-icon-button md3-plugin-settings", ariaLabel: "Plugin settings" });
   settingsButton.id = "hltv-md3-plugin-settings";
   settingsButton.title = "Plugin settings";
   settingsButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.2 7.2 0 0 0-1.63-.94l-.36-2.54A.49.49 0 0 0 13.88 2h-3.76a.49.49 0 0 0-.49.42L9.27 4.96c-.59.23-1.14.55-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.72 8.48a.5.5 0 0 0 .12.64l2.03 1.58a6.3 6.3 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.21.37.3.61.22l2.39-.96c.49.39 1.04.71 1.63.94l.36 2.54c.04.24.24.42.49.42h3.76c.25 0 .45-.18.49-.42l.36-2.54c.59-.23 1.14-.55 1.63-.94l2.39.96c.24.09.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.02-1.58ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>';
   settingsButton.addEventListener("click", () => openThemeSettings(settingsButton));
   actions.append(themeToggle, settingsButton);
   const searchForm = createSearch({ label: "Search HLTV", placeholder: "Search HLTV", className: "md3-search" });
-  const narrowSearch = window.matchMedia("(max-width:370px)");
+  const narrowSearch = window.matchMedia("(max-width:370px), (min-width:761px) and (max-width:1000px)");
   const sizeSearch = () => {
     searchForm.firstElementChild.placeholder = narrowSearch.matches ? "Search" : "Search HLTV";
   };
@@ -102,23 +102,21 @@ function installMd3Navigation() {
   document.body.prepend(bar);
   const mobile = createNavigationBar();
   mobile.id = "hltv-md3-navigation-bar";
-  mobile.setAttribute("aria-label", "Mobile primary");
+  mobile.setAttribute("aria-label", "Primary");
   const destinations = [
     ["News", "/", "M4 5h16v2H4zm0 4h16v10H4zm2 2v6h12v-6z"],
     ["Matches", "/matches", "M7 2h2v2h6V2h2v2h3v18H4V4h3zm-1 8v10h12V10zm2 2h3v3H8zm5 0h3v3h-3z"],
-    ["Results", "/results", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v6l4 2-1 1.7-5-2.7z"],
     ["Ranking", "/ranking/teams", "M5 3h4v18H5zm5 6h4v12h-4zm5-4h4v16h-4z"],
-    ["Events", "/events", "M7 2h2v2h6V2h2v2h3v18H4V4h3zm-1 8v10h12V10zm2 2h3v3H8zm5 0h3v3h-3z"]
+    ["Events", "/events", "M6 2h12v2h4v3a5 5 0 0 1-5 5 6 6 0 0 1-4 3v4h4v2H7v-2h4v-4a6 6 0 0 1-4-3 5 5 0 0 1-5-5V4h4zm0 4H4v1a3 3 0 0 0 2 2.83zm12 0v3.83A3 3 0 0 0 20 7V6z"]
   ];
   destinations.forEach(([label, href, icon]) => {
     const link = createElement("a", "md3-mobile-link");
     link.href = href;
     link.setAttribute("aria-label", label);
-    const path = location.pathname.replace(/\/+$/, "") || "/";
-    if (href === "/" && (path === "/" || path.startsWith("/news/")) || href !== "/" && (path === href || path.startsWith(href + "/"))) {
-      link.setAttribute("aria-current", "page");
-    }
-    link.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icon + '"/></svg>';
+    if (activePrimary?.href === href) link.setAttribute("aria-current", "page");
+    const indicator = createElement('span', 'md3-nav-indicator');
+    indicator.append(createIcon(icon));
+    link.append(indicator);
     link.append(createElement("span", "", label));
     mobile.append(link);
   });
@@ -129,7 +127,9 @@ function installMd3Navigation() {
   moreButton.setAttribute("aria-haspopup", "true");
   moreButton.setAttribute("aria-expanded", "false");
   moreButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg>';
-  moreButton.append(createElement("span", "", "More"));
+  const moreIcon = createElement('span', 'md3-nav-indicator');
+  moreIcon.append(moreButton.firstElementChild);
+  moreButton.append(moreIcon, createElement("span", "", "More"));
   const moreMenu = createMenuSurface({ id: "hltv-md3-mobile-more-menu", label: "More destinations", className: "md3-material-menu" });
   moreMenu.id = "hltv-md3-mobile-more-menu";
   moreMenu.setAttribute("aria-label", "More destinations");
@@ -152,11 +152,6 @@ function installMd3Navigation() {
     ...primaryLinks.filter(({ definition }) => ['players', 'stats', 'fantasy', 'forum'].includes(definition.key)).map(({ definition, group }) => ({ group: group || { label: definition.label, href: definition.href, items: [] }, playerGroup: definition.key === "players", overflow: true })),
     ...extras.map(group => ({ group, overflow: false }))
   ];
-  const moreLink = item => {
-    const link = createButton({ variant: "text", href: item.href, className: "md3-nav-panel-link" });
-    link.append(createElement("span", "md3-nav-more-label", item.label));
-    return link;
-  };
   const directLinks = [];
   moreGroups.forEach(({ group, overflow, playerGroup }) => {
     if (!overflow && !group.items.length) {
@@ -170,15 +165,15 @@ function installMd3Navigation() {
     const items = group.items.length ? (group.href && !group.items.some(item => item.href === group.href) ? [{ label: group.label + ' overview', href: group.href }, ...group.items] : group.items) : [group];
     if (items.length > 6) section.classList.add('md3-nav-more-column-long');
     if (group.items.length) section.append(createElement('div', 'md3-nav-more-heading', group.label));
-    items.forEach(item => section.append(moreLink(item)));
+    items.forEach(item => section.append(createPanelLink(item)));
     desktopMore.links.append(section);
     if (!overflow && matchesGroup(group)) desktopExtraMatches.push(group);
   });
   const directSection = createElement('section', 'md3-nav-more-column');
   directSection.append(createElement('div', 'md3-nav-more-heading', 'Explore'));
-  directLinks.forEach(item => directSection.append(moreLink(item)));
+  directLinks.forEach(item => directSection.append(createPanelLink(item)));
   if (directLinks.length) desktopMore.links.append(directSection);
-  const narrowNav = window.matchMedia("(min-width:761px) and (max-width:950px)");
+  const narrowNav = window.matchMedia("(min-width:840px) and (max-width:1199px)");
   const updatePrimarySelection = () => {
     const useOverflowMenu = (narrowNav.matches && activePrimary?.key === "players") || compactDesktopNav.matches && activePrimary && ["stats", "fantasy", "forum"].includes(activePrimary.key);
     primaryLinks.forEach(({ definition, link, controller }) => {
@@ -199,9 +194,11 @@ function installMd3Navigation() {
 
   // Mobile retains every submenu, including categories also present on the bar.
   const mobileDirect = new Set(destinations.map(([, href]) => new URL(href, location.href).href));
-  sourceGroups.filter(group => group.items.length || !mobileDirect.has(group.href)).forEach(group => {
+  const results = sourceGroups.find(group => normLabel(group.label) === 'results') ||
+    { label: 'Results', href: '/results', items: [] };
+  [results, ...sourceGroups.filter(group => group !== results && (group.items.length || !mobileDirect.has(group.href)))].forEach(group => {
     appendNavigationGroup(moreMenu, group, location.href);
-    if (matchesGroup(group) && !['news', 'matches', 'results', 'ranking', 'events'].includes(activePrimary?.key)) moreButton.setAttribute('aria-current', 'page');
+    if (matchesGroup(group) && !mobile.querySelector('[aria-current]')) moreButton.setAttribute('aria-current', 'page');
   });
 
   more.append(moreButton, moreMenu);

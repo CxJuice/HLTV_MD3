@@ -4,7 +4,7 @@ import { pageListen, pageTimeout, pageClearTimeout } from '../../core/resources.
 
 export function createMenuSurface({ id, label, className = '' } = {}) {
   const menu = materialControl('md-menu', 'menu', { id, ariaLabel: label, className });
-  menu.quick = true;
+  menu.quick = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   menu.positioning = 'fixed';
   menu.hasOverflow = true;
   return menu;

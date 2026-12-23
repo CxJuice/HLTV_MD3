@@ -19,7 +19,7 @@ function normalizeThemeColor(value) {
   return /^[a-f\d]{6}$/i.test(hex) ? '#' + hex.toLowerCase() : null;
 }
 const DEFAULT_COLORS = Object.freeze({
-  secondary: null, tertiary: null, lightBackground: '#ffffff', darkBackground: '#000000'
+  secondary: null, tertiary: null, lightBackground: null, darkBackground: null
 });
 function normalizeThemeColors(colors) {
   return Object.fromEntries(Object.entries(DEFAULT_COLORS).map(([key, fallback]) =>
@@ -42,10 +42,23 @@ function buildThemePalette(seed = DEFAULT_THEME_COLOR, colors) {
   const key = [color, ...Object.values(options)].join('/');
   if (cache.has(key)) return cache.get(key);
   const hct = Hct.fromInt(argbFromHex(color));
-  const scheme = background => {
-    const dark = readable('#ffffff', background);
+  const scheme = (custom, darkMode) => {
+    const dark = custom ? readable('#ffffff', custom) : darkMode;
     const source = new SchemeTonalSpot(hct, dark, 0);
     const tokens = Object.fromEntries(roles.map(role => [role, hexFromArgb(source[role])]));
+    const background = custom || tokens.surface;
+    if (custom) {
+      // Preserve the user's exact surface. Shift the container ramp with it,
+      // compressing the steps on mid-tone backgrounds to protect contrast.
+      const base = Hct.fromInt(argbFromHex(custom));
+      const surfaceTone = Hct.fromInt(source.surface).tone;
+      const strength = Math.min(1, Math.abs(base.tone - 50) / 36);
+      for (const role of roles.filter(key => /^surface(Container|Bright|Dim)/.test(key))) {
+        const delta = Hct.fromInt(source[role]).tone - surfaceTone;
+        const tone = Math.max(0, Math.min(100, base.tone + delta * strength));
+        tokens[role] = hexFromArgb(Hct.from(base.hue, Math.min(12, base.chroma), tone).toInt());
+      }
+    }
     tokens.background = tokens.surface = background;
     tokens.onBackground = tokens.onSurface = foregroundFor(background, tokens.onSurface);
     tokens.onSurfaceVariant = foregroundFor(background, tokens.onSurfaceVariant);
@@ -58,7 +71,7 @@ function buildThemePalette(seed = DEFAULT_THEME_COLOR, colors) {
           tokens[token] = hexFromArgb(accent[token.replace(role, 'primary').replace(name, 'Primary')]);
         }
       }
-      if (chosen && readable(chosen, background)) tokens[role] = chosen;
+      if (role !== 'primary' && chosen && readable(chosen, background)) tokens[role] = chosen;
       tokens[role] = foregroundFor(background, tokens[role]);
       tokens['on' + name] = foregroundFor(tokens[role], tokens['on' + name]);
     }
@@ -67,8 +80,8 @@ function buildThemePalette(seed = DEFAULT_THEME_COLOR, colors) {
       '--md-sys-color-' + role.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase()), tokens[role]
     ])));
   };
-  const result = Object.freeze({ seed: color, light: scheme(options.lightBackground), dark: scheme(options.darkBackground) });
+  const result = Object.freeze({ seed: color, light: scheme(options.lightBackground, false), dark: scheme(options.darkBackground, true) });
   if (cache.size >= 24) cache.delete(cache.keys().next().value);
   cache.set(key, result); return result;
 }
-export { DEFAULT_THEME_COLOR, DEFAULT_COLORS, THEME_COLOR_KEY, normalizeThemeColor, normalizeThemeColors, buildThemePalette };
+export { foregroundFor, DEFAULT_THEME_COLOR, DEFAULT_COLORS, THEME_COLOR_KEY, normalizeThemeColor, normalizeThemeColors, buildThemePalette };
