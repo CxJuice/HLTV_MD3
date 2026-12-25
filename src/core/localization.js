@@ -223,6 +223,11 @@ function localize(node, key, value, enabled, write, forecast = false) {
   if (enabled && last?.output === value) return;
   const source = last?.output === value ? last.source : value;
   let output = enabled ? chineseLabel(source) : source;
+  if (enabled && key === 'text' && (source === 'Op.' || source === 'duels') && node.parentElement?.classList.contains('pro-opDuels')) {
+    output = source === 'Op.' ? '首杀' : '首死';
+  }
+  if (enabled && key === 'text' && source === 'on' && node.parentElement?.classList.contains('bombPlant')) output = ' 对 ';
+
   if (forecast && enabled && hasLetters.test(source)) {
     const copy = forecastChinese(source.trim());
     if (copy) output = source.replace(source.trim(), () => copy);

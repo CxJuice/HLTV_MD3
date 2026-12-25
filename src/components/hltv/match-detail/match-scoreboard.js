@@ -14,10 +14,21 @@ import { liveMapFit } from "./live-map-fit.js";
 
 function fitLiveMap(mount) {
   if (!PageResizeObserver) return;
-  const selector = ".gamelog-2d-mini-map:is(.desktopView,.smartphoneView) .gamelog-2d-zoom-viewport";
+  const selector = ".gamelog-2d-mini-map:is(.desktopView,.smartphoneView) .gamelog-2d-zoom-viewport, " +
+    ".live-demo-minimap-frame > .gamelog-2d-mini-map:is(.desktopView,.smartphoneView)";
   let camera, layer;
   const measure = () => {
     if (!layer?.isConnected || !mount.contains(layer)) return;
+    if (camera.classList.contains("gamelog-2d-mini-map")) {
+      // In log mode HLTV projects world coordinates onto the entire radar width.
+      // Fit the image and its points together, using the untransformed layer.
+      const available = camera.clientHeight - 20;
+      const height = layer.offsetHeight;
+      if (available > 0 && height > 0) {
+        layer.style.setProperty("--md3-log-scale", String(Math.min(1, available / height)));
+      }
+      return;
+    }
     const fit = liveMapFit({
       width: camera.clientWidth,
       height: Number.parseFloat(camera.style.height),
@@ -97,6 +108,13 @@ function buildMatchScoreboard(source, updateStats) {
     installLivePanel(sourceBoard);
     // Keep the rating observer off the live map and kill feed. Rebind when
     // Scorebot mounts late or replaces its scoreboard between maps.
+    const teamOne = sourceText(source, [".team1-gradient .teamName"]);
+    const syncTable = () => {
+      // The original client reads CT first. Only change the visual order.
+      if (teamOne) sourceBoard.toggleAttribute("data-md3-t-first",
+        sourceBoard.querySelector(".scoreboard .tTeamHeaderBg .teamName")?.textContent.trim() === teamOne);
+      syncLiveRatings(sourceBoard);
+    };
     let liveTable;
     const ratings = new PageMutationObserver(records => {
       for (const record of records) {
@@ -104,7 +122,7 @@ function buildMatchScoreboard(source, updateStats) {
         if (!node || node.closest(".time, .md3md-est-rating, .hpCell, .weaponCell, .moneyCell, .armorCell, .roundHistory")) continue;
         if (record.type === "childList" && record.addedNodes.length === 1 &&
             record.addedNodes[0].classList?.contains("md3md-est-rating")) continue;
-        syncLiveRatings(sourceBoard);
+        syncTable();
         updateStats?.(sourceBoard);
         break;
       }
@@ -115,7 +133,7 @@ function buildMatchScoreboard(source, updateStats) {
       liveTable = sourceBoard.querySelector(".scoreboard");
       updateStats?.(sourceBoard);
       if (!liveTable) return;
-      syncLiveRatings(sourceBoard);
+      syncTable();
       ratings.observe(liveTable, { subtree: true, childList: true, characterData: true });
     };
     bindRatings();

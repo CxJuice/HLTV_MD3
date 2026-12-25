@@ -1,77 +1,17 @@
-/* Keep the card aligned with its siblings. Scale the native stage in both
-   axes from HLTV's layout width, leaving the card header at normal size. */
-#hltv-md3-match-scoreboard .md3-result-section-body:has(> .md3md-native-scorebot) {
-  container-type: inline-size;
-}
+/* Use the card width directly. The native radar measures its own viewport. */
 #hltv-md3-match-scoreboard .md3md-native-scorebot {
-  --md3-live-width: 638px;
   width: 100%;
-  max-width: var(--md3-live-width);
-  margin-inline: auto;
   min-width: 0;
   isolation: isolate;
-  font: 12px/20px "Open Sans", sans-serif;
+  font-size: 12px;
+  line-height: 20px;
 }
-#hltv-md3-match-scoreboard .md3md-native-scorebot:not(:has(:fullscreen, .live-demo-fullscreen, .live-demo-pip)) {
-  zoom: max(1, 100cqi / var(--md3-live-width));
-}
-#hltv-md3-match-scoreboard .md3md-native-scorebot .scoreboard {
-  margin-inline: auto;
-}
-#hltv-md3-match-scoreboard .headline {
-  font-size: 16px !important;
-  line-height: 24px !important;
-}
-#hltv-md3-match-scoreboard .section-spacer {
-  display: block !important;
-  height: 16px;
-}
-/* Only pair panels that share a host. HLTV may insert the scorebot after
-   page load or move its stage out of the page during fullscreen playback. */
-#hltv-md3-match-scoreboard .md3-result-section-body:has(.scoreboard ~ :is(.live-demo-stage, .gamelog)):not(:has(:fullscreen, .live-demo-fullscreen, .live-demo-pip)) {
-  container-name: md3-live-pair;
-}
-/* Two native 638px panels and a 16px gutter, measured inside card padding. */
-@container md3-live-pair (min-width: 1292px) {
-  #hltv-md3-match-scoreboard .md3md-native-scorebot {
-    --md3-live-width: 1292px;
-  }
-  #hltv-md3-match-scoreboard #scoreboardElement {
-    /* The site's map-specific minimum height reserves two stacked panels. */
-    min-height: 0;
-  }
-  /* Keep the wildcard outside :has(). Otherwise player position changes
-     invalidate the entire grid in Chromium, including both score tables. */
-  :where(#scoreboardElement, #scoreboardElement > .scorebot) > :not(.scorebot) {
-    grid-column: 1 / -1;
-    min-width: 0;
-  }
-  :is(#scoreboardElement, #scoreboardElement > .scorebot):has(> .scoreboard) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: 34px auto;
-    column-gap: 16px;
-    align-items: start;
-
-    & > .scoreboard { grid-area: 1 / 1 / 3 / 2; }
-    & > .scoreboard + .section-spacer { display: none !important; }
-    & > .headline:has(+ .live-demo-stage) { grid-area: 1 / 2; }
-    & > .live-demo-stage { grid-area: 2 / 2; }
-    & > .gamelog { grid-area: 1 / 2 / 3 / 3; }
-  }
-}
+#hltv-md3-match-scoreboard #scoreboardElement { min-height: 0; }
+#hltv-md3-match-scoreboard .section-spacer { display: block !important; height: 16px; }
 /* Keep HLTV's padding and borders outside its fixed row and column sizes. */
 #hltv-md3-match-scoreboard .md3md-native-scorebot .roundHistory :is(.roundHistoryLine, .firstHalf),
 #hltv-md3-match-scoreboard .md3md-native-scorebot .live-demo-page-hud :is(.live-demo-hud-team, .live-demo-hud-clock) {
   box-sizing: content-box;
-}
-@container (width > 630px) {
-  #hltv-md3-match-scoreboard .md3md-native-scorebot .scoreboard .team:not(.advanced) .statCell {
-    box-sizing: content-box;
-  }
-}
-#hltv-md3-match-scoreboard .md3md-native-scorebot .scoreText {
-  line-height: calc(20 / 12);
 }
 #hltv-md3-match-scoreboard :is(.backgroundContainer, .gamelog) {
   min-width: 0;
@@ -84,24 +24,52 @@
 #hltv-md3-match-scoreboard .gamelog.with-minimap .list.desktop .gamelogFact {
   max-width: min(318px, calc(100% - 290px));
 }
-/* The fallback radar has a fixed-size canvas, without a zoom viewport. */
-#hltv-md3-match-scoreboard .live-demo-minimap-frame > .desktopView > .gamelog-2d-mini-map-map-container {
-  width: max-content;
-  max-width: 100%;
+/* The log radar has no live camera. Keep the SVG and the absolute marker
+   coordinates in one width-based space, even on a wide single-column card. */
+#hltv-md3-match-scoreboard .live-demo-minimap-frame > .gamelog-2d-mini-map:is(.desktopView,.smartphoneView) > .gamelog-2d-mini-map-map-container {
+  width: 100%;
   left: 50%;
   top: 50%;
   margin-top: 0;
-  translate: -50% -50%;
+  transform: translate(-50%, -50%) scale(var(--md3-log-scale, 1));
+  & > .gamelog-2d-mini-map-map {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+  }
+  /* Keep icons legible. Resizing should not animate left/top separately. */
+  & > :is(.gamelog-2d-killfeed-cross, .gamelog-2d-killfeed-weapon-container, .gamelog-2d-bomb-plant-container) {
+    transform: translate(-50%, -50%) scale(calc(1 / var(--md3-log-scale, 1)));
+    transition-property: opacity;
+    /* Missing coordinates must not show a cross at the static flow position. */
+    &:not([style*="left:"][style*="top:"]) { visibility: hidden; }
+  }
 }
-/* The desktop map is absolutely positioned. Its tools and the bottom roster
-   sit outside the camera, so reserve their space in the log as well. */
+/* Grow the log and its camera together. Marker positions stay relative
+   to the original map layer, including at non-square aspect ratios. */
+#hltv-md3-match-scoreboard .gamelog:has(.live-demo-minimap-frame > .desktopView) {
+  --log-h: clamp(350px, min(48cqi, 54vh), 550px);
+  max-height: none;
+  & .live-demo-minimap-frame > .desktopView { height: var(--log-h); }
+  --map-space: calc(var(--log-h) + 10px);
+}
 #hltv-md3-match-scoreboard .gamelog:has(.desktopView .gamelog-2d-zoom-viewport) {
   max-height: none;
+  --map-space: calc(var(--md3-map-area, 328px) + 32px);
 }
 #hltv-md3-match-scoreboard .gamelog.with-roster { --md3-roster-height: 80px; }
-#hltv-md3-match-scoreboard .gamelog-body:has(.desktopView .gamelog-2d-zoom-viewport),
-#hltv-md3-match-scoreboard .gamelog-body:has(.desktopView .gamelog-2d-zoom-viewport) > .list.desktop {
-  min-height: calc(var(--md3-map-area, 328px) + 32px + var(--md3-roster-height, 0px));
+/* Stretch the stage, not the virtualized list. Enlarging the list beyond
+   its native render window makes the oldest events unreachable. */
+#hltv-md3-match-scoreboard #scoreboardElement .gamelog-body:has(.desktopView) {
+  min-height: calc(var(--map-space) + var(--md3-roster-height, 0px));
+  background: linear-gradient(270deg, #0009, transparent);
+  & > .list.desktop {
+    max-height: var(--map-space);
+    background: none;
+    mask-image: none;
+    & > div { padding-bottom: 0; }
+  }
 }
 #hltv-md3-match-scoreboard .live-demo-minimap .desktopView {
   min-height: calc(var(--md3-map-area, 328px) + 32px);
@@ -126,68 +94,127 @@
 }
 #hltv-md3-match-scoreboard .scoreboard {
   width: 100%;
-  container-type: inline-size;
+  container: live-table / inline-size;
 }
 #hltv-md3-match-scoreboard .scoreboard .backgroundContainer {
   overflow-x: auto;
   scrollbar-width: thin;
 }
 #hltv-md3-match-scoreboard .scoreboard .content {
-  min-width: 300px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 12px 8px;
+  gap: 10px;
 }
 #hltv-md3-match-scoreboard .scoreboard td {
-  font-size: 12px !important;
+  font-size: clamp(12px, 1.54cqi, 14px) !important;
   white-space: nowrap;
 }
 /* Both teams render separate tables. Size their nine stat columns from the
    same container so a changing number cannot shift one side independently. */
 #hltv-md3-match-scoreboard .scoreboard .statCell {
-  width: clamp(52px, 8.6cqi, 108px);
+  width: 8%;
 }
 #hltv-md3-match-scoreboard .scoreboard .teamName {
   width: auto;
   max-width: 100%;
 }
-@container (max-width: 630px) {
+@container live-table (min-width: 670px) {
+  #hltv-md3-match-scoreboard .scoreboard .team:not(.advanced) {
+    table-layout: fixed;
+    & .identityColumns { width: auto; }
+    & .statCell { box-sizing: border-box; }
+    & :is(.killCell,.assistCell,.deathCell) { width: clamp(42px,5cqi,72px); }
+    & .weaponCell { width: 10%; }
+    & .hpCell { width: 17%; }
+    & .moneyCell { width: 11%; }
+    & .adrCell { width: 9%; }
+  }
+}
+@container live-table (max-width: 669px) {
   #hltv-md3-match-scoreboard .scoreboard .content { padding-inline: 0; }
   #hltv-md3-match-scoreboard .scoreboard .topbarBg {
     position: sticky;
     left: 0;
     width: 100cqi;
+    z-index: 2;
   }
-  #hltv-md3-match-scoreboard .scoreboard td { font-size: 10px !important; }
-  #hltv-md3-match-scoreboard .scoreboard .teamName { width: 85px; }
-  #hltv-md3-match-scoreboard .scoreboard .statCell { width: clamp(18px, 6cqi, 42px); }
-  #hltv-md3-match-scoreboard .scoreboard .moneyCell { min-width: 40px; }
-  #hltv-md3-match-scoreboard .scoreboard .adrCell { min-width: 32px; }
-  #hltv-md3-match-scoreboard .scoreboard .hpCell { min-width: 26px; }
+  #hltv-md3-match-scoreboard .scoreboard td { font-size: clamp(11px, 2.3cqi, 12px) !important; }
+  #hltv-md3-match-scoreboard .scoreboard .statCell { width: clamp(18px, 6cqi, 42px); padding-inline: 2px; }
+  #hltv-md3-match-scoreboard .scoreboard .statCell.hpCell {
+    width: clamp(32px, 10cqi, 68px);
+    min-width: 32px;
+    padding-inline: 2px;
+  }
+  #hltv-md3-match-scoreboard .scoreboard .statCell.moneyCell { min-width: 46px; }
+  #hltv-md3-match-scoreboard .scoreboard .statCell.adrCell { min-width: 37px; }
+}
+@container live-table (max-width: 350px) {
+  #hltv-md3-match-scoreboard .scoreboard .team:not(.advanced) {
+    & .statCell { width: 17px; padding-inline: 1px; }
+    & .statCell.weaponCell { min-width: 28px; }
+    & .statCell.weaponCell img { max-width: 26px; }
+    & .statCell.hpCell { min-width: 29px; }
+    & .statCell.moneyCell { min-width: 43px; }
+    & .statCell.adrCell { min-width: 34px; }
+  }
 }
 /* Leave room for the player name and keep both advanced tables aligned.
    Narrow screens scroll inside the existing scoreboard viewport. */
 #hltv-md3-match-scoreboard .scoreboard .team[data-md3-estimates] {
   table-layout: fixed;
+  & .identityColumns { width: auto; }
 }
 #hltv-md3-match-scoreboard .scoreboard .content:has(.team[data-md3-estimates]) {
   min-width: 610px;
+  &:has(.pro-swing) { min-width: 666px; }
 }
 #hltv-md3-match-scoreboard .scoreboard .team[data-md3-estimates] .statCell {
   box-sizing: border-box;
-  width: 46px;
+  width: max(50px, 7.6cqi);
   padding-inline: 1px;
   text-align: center;
 }
 #hltv-md3-match-scoreboard .scoreboard .team[data-md3-estimates] .pro-swing {
-  width: 56px;
+  width: max(56px, 8cqi);
   display: table-cell;
 }
-@container (max-width: 610px) {
+@container live-table (max-width: 666px) {
+  #hltv-md3-match-scoreboard #scoreboardElement .team[data-md3-estimates] {
+    & .md3md-est-rating {
+      position: sticky;
+      right: 0;
+      z-index: 1;
+      border-left: 1px solid var(--panel-line);
+    }
+    & .identityColumns { border-right: 1px solid var(--panel-line); }
+    & thead .identityColumns .teamName {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 11px;
+    }
+    & .teamName img { vertical-align: middle; }
+  }
+  #hltv-md3-match-scoreboard .scoreboard:has(.team[data-md3-estimates]) .headline::after {
+    content: " ↔";
+    color: var(--panel-muted);
+  }
+  #hltv-md3-match-scoreboard .scoreboard .team .nameCell {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   /* Keep each estimate paired with its player when scrolling to the right. */
-  #hltv-md3-match-scoreboard .scoreboard .team[data-md3-estimates] .identityColumns {
+  #hltv-md3-match-scoreboard .scoreboard .roundHistory {
+    position: sticky;
+    left: 0;
+    align-self: flex-start;
+  }
+  #hltv-md3-match-scoreboard .scoreboard .team .identityColumns {
     position: sticky;
     left: 0;
     z-index: 1;
-    background: #2d3844;
-    box-shadow: 1px 0 #ffffff30;
   }
 }
 #hltv-md3-match-scoreboard .md3md-est-rating {

@@ -1,5 +1,6 @@
 /* Only style the embedded surface. The original demo owns the camera, the
    player markers and the independently mounted fullscreen/PiP documents. */
+#hltv-md3-match-detail-root #hltv-md3-match-scoreboard { border-radius: 20px; gap: 16px; }
 #hltv-md3-match-scoreboard #scoreboardElement {
   --panel-bg: var(--md-sys-color-surface-container-lowest);
   --panel-soft: var(--md-sys-color-surface-container);
@@ -12,11 +13,10 @@
   --panel-night: #172331;
   & .headline {
     color: var(--panel-ink) !important;
-    font-size: 14px !important;
+    font-size: 16px !important;
     font-weight: 600 !important;
     line-height: 32px !important;
   }
-  & .scoreboard > .headline { display: inline-flex; align-items: center; }
   & .pro-toggle-holder:has(> .md3-live-modes) {
     float: right;
     margin: 0;
@@ -29,25 +29,26 @@
     gap: 2px;
     padding: 2px;
     background: var(--panel-soft);
-    border-radius: 18px;
+    border-radius: 20px;
     vertical-align: middle;
     & button {
       cursor: pointer;
       font-weight: 500;
       font-family: inherit;
       font-size: 12px;
-      line-height: 22px;
-      min-width: 56px;
+      min-height: 36px;
+      line-height: 20px;
+      min-width: 64px;
       padding: 0 12px;
-      border-radius: 18px;
+      border-radius: 20px;
       border: 0;
       background: transparent;
       color: var(--panel-muted);
     }
     & button:hover { background: var(--md-sys-color-surface-container-highest); }
     & button[aria-pressed="true"] {
-      background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
       font-weight: 600;
     }
     & button:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
@@ -55,18 +56,32 @@
   & .scoreboard .backgroundContainer {
     color: var(--panel-ink);
     background: var(--panel-bg) !important;
-    box-shadow: inset 0 0 0 1px var(--panel-line);
+    box-shadow: none;
     font-variant-numeric: tabular-nums;
     border-radius: 16px;
   }
   & .scoreboard .topbarBg {
-    height: 36px;
+    box-sizing: border-box;
+    height: 48px;
+    padding-inline: 10px;
+    font-size: clamp(12px, 1.55cqi, 14px);
     background: transparent;
     & :is(.roundText, .currentRoundText, .scoreSeparater) { color: var(--panel-muted); }
     & .ctScore { color: var(--panel-ct); }
     & .tScore { color: var(--panel-t); }
-    & .timeText { color: var(--panel-ink); font-weight: 650; }
-    & .scoreText { font-size: 23px !important; font-weight: 700; line-height: 1.2; text-shadow: none; }
+    & .timeText { font-size: 16px; color: var(--panel-ink); font-weight: 650; }
+    & .scoreText { transform: none; font-size: clamp(22px, 3cqi, 32px) !important; font-weight: 700; line-height: 1.2; text-shadow: none; }
+  }
+  /* Follow the HUD, even when the site swaps sides at halftime. The
+     match header provides a fallback if both HUD and roster are off. */
+  &:is(:has(.live-demo-hud-team.left.t, .live-demo-roster.t-first),
+      [data-md3-t-first]:not(:has(.live-demo-hud-team.left, .live-demo-roster-team.left))) .scoreboard {
+    & .score { flex-direction: row-reverse; }
+    & .ctScore { padding: 0 0 0 2%; text-align: left; }
+    & .tScore { padding: 0 2% 0 0; text-align: right; }
+    & .content > .team:has(.ctTeamHeaderBg) { order: 2; }
+    & .roundHistory { order: 1; }
+    & .roundHistoryLineSideCT { order: 1; border-bottom: 0; border-top: 1px solid var(--panel-line); }
   }
   & .scoreboard .team {
     color: var(--panel-ink);
@@ -79,28 +94,61 @@
       background: color-mix(in srgb, var(--side) 12%, var(--panel-bg));
       color: var(--side);
       font-weight: 650;
-      height: 28px;
+      height: 36px;
+      vertical-align: middle;
     }
     & thead td:first-child { border-radius: 9px 0 0 9px; box-shadow: inset 3px 0 var(--side); }
     & thead :is(td,th):last-child { border-radius: 0 9px 9px 0; }
     & .teamName { display: flex; gap: 4px; align-items: center; margin-left: 8px; }
     & .teamName img { max-height: 20px; max-width: 22px; object-fit: contain; }
-    & .nameCell { color: var(--panel-ink); font-weight: 600; }
-    & .player td { background: var(--panel-bg); color: var(--panel-ink); font-weight: 450; }
+    & .nameCell { margin-left: 10px; color: var(--panel-ink); font-weight: 600; }
+    & .player td { height: clamp(34px, 4cqi, 38px); vertical-align: middle; background: var(--panel-bg); color: var(--panel-ink); font-weight: 450; }
     & .player:not(:last-child) td { box-shadow: inset 0 -1px var(--match-line); }
     & .player:hover td { background: var(--panel-soft); }
-    & .playerDeadText { opacity: .57; }
-    & .playerDeadText:hover { opacity: 1; }
+    & .playerDeadText { opacity: 1; }
+    & .playerDeadText:not(:hover) :is(.nameCell, .statCell:not(.md3md-est-rating)) { color: var(--panel-muted); }
+    & .playerDeadText .nameCell { font-weight: 400; }
     & .statCell img, & .defuseKit img { filter: var(--panel-icon); }
-    & .statCell .hp-column { border-radius: 5px; background: var(--panel-soft); overflow: hidden; }
-    & .hp-column .hp-text { color: white; font-weight: 650; text-shadow: 0 1px 2px #000,0 0 3px #000; }
-    & .hp-column .hp-high { background: #198555; }
-    & .hp-column .hp-medium { background: #ae7012; }
-    & .hp-column .hp-low { background: #b93836; }
+    & .statCell.hpCell.bar { padding-top: 0; }
+    & .statCell .hp-column {
+      display: block;
+      position: relative;
+      height: 20px;
+      background: var(--md-sys-color-surface-container-highest);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    & .hp-column .hp-text {
+      inset: 0;
+      line-height: 20px !important;
+      font-size: 12px !important;
+      font-weight: 650;
+      text-align: center;
+      color: var(--panel-ink);
+      text-shadow: none;
+    }
+    & .hp-column :is(.hp-remaining, .hp-full) { height: 100%; }
+    & .hp-column:has(.hp-medium) { background: color-mix(in srgb, #ecac26 18%, var(--panel-bg)); }
+    & .player:not(.playerDeadText) .hp-column:has(.hp-low) { background: var(--md-sys-color-error-container); }
+    & .player:not(.playerDeadText) .hp-column:has(.hp-low) .hp-text { color: var(--md-sys-color-on-error-container); }
+    & .hp-column .hp-high { background: color-mix(in srgb, #25ba89 44%, transparent); }
+    & .hp-column .hp-medium { background: color-mix(in srgb, #ecac26 54%, transparent); }
+    & .hp-column .hp-low { background: color-mix(in srgb, #ef534a 52%, transparent); }
     & .player td.md3md-est-rating { color: var(--md-sys-color-primary); font-weight: 700; }
   }
   & .scoreboard .roundHistory :is(.roundHistoryLine,.firstHalf) { border-color: var(--panel-line); }
-  & .scoreboard .roundHistory { background: var(--panel-soft); border-radius: 10px; }
+  & .scoreboard .roundHistory {
+    background: var(--panel-soft);
+    border-radius: 12px;
+    padding: 4px 0;
+    align-self: center;
+    width: min(100%, 100cqi, 864px);
+    @container live-table (max-width: 666px) { align-self: flex-start; }
+    & .firstHalf { border-right: 2px solid var(--panel-line); }
+    & .roundHistoryLine img { min-width: 0; object-fit: contain; }
+  }
+  & .scoreboard .roundHistoryLine { padding: 2px 1%; }
+  & .scoreboard .roundHistory:not(:has(img[src]:not([src*="emptyHistory"]))) { display: none; }
   & .scoreboard .time img { filter: var(--panel-icon); }
   & .live-demo-stage:not(:fullscreen, .live-demo-pip) {
     border-radius: 16px;
@@ -113,13 +161,16 @@
     border-radius: 16px;
     & .list { scrollbar-width: thin; scrollbar-color: #94a7bb66 transparent; }
     & .gamelogBox:not(.gamelogFact) {
-      border-radius: 7px;
+      border-radius: 8px;
       background-color: #0d1724e6;
       color: #f4f6fc;
-      border-color: #ffffff30;
+      border-color: transparent;
+      box-shadow: inset 0 0 0 1px #ffffff24;
+      font-size: clamp(12px, 1.25cqi, 14px);
+      font-weight: 500;
     }
-    & .gamelogBox.winnerCT { border-color: #54bcfa; }
-    & .gamelogBox.winnerTERRORIST { border-color: #f9bf45; }
+    & .gamelogBox.winnerCT { box-shadow: inset 3px 0 #54bcfa; background: #183952; }
+    & .gamelogBox.winnerTERRORIST { box-shadow: inset 3px 0 #f9bf45; background: #433623; }
     & .gamelogBox.roundStart { color: #d2deed; background: #26394b; }
   }
   & :is(.live-demo-page-hud,.live-demo-phone-hud) .live-demo-hud {
@@ -128,7 +179,20 @@
     & .live-demo-hud-name { text-transform: none; font-weight: 600; }
     & .live-demo-hud-clock { background: transparent; }
   }
+  & .live-demo-page-hud .live-demo-hud {
+    & .live-demo-hud-team { flex: 1 1 0; gap: clamp(4px, 1cqi, 12px); }
+    & .live-demo-hud-name { font-size: clamp(12px, 1.6cqi, 15px); }
+    & .live-demo-hud-clock { min-width: clamp(58px, 9cqi, 88px); }
+    & .live-demo-hud-score { font-size: clamp(22px, 3cqi, 30px); }
+  }
   & :is(.gamelog-2d-tool,.gamelog-2d-settings-toggle,.gamelog-2d-pip-toggle) {
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    & :is(svg,img) { width: 18px; height: 18px; }
+    &:hover, &[aria-expanded="true"] { background: #526981; }
     background: #374a60;
     color: #f3f7fe;
     border-radius: 50%;
@@ -139,18 +203,30 @@
     color: white;
     box-shadow: 0 4px 16px #0005;
   }
+  & :is(.gamelog-2d-tool,.gamelog-2d-settings-toggle,.gamelog-2d-pip-toggle,.gamelog-2d-settings-item,.win-o-meter-tab):focus-visible {
+    outline: 2px solid #bddcff;
+    outline-offset: -2px;
+  }
+  & .gamelog-2d-settings-item { min-height: 36px; border-radius: 8px; }
   & .gamelog-2d-settings-item:hover { background: #41556f; }
   & .win-o-meter-box { border-radius: 16px; background-color: var(--panel-night); box-shadow: none; }
+  & .win-o-meter-tab {
+    border-radius: 12px;
+    min-height: 36px;
+    padding-inline: 8px;
+    &:hover { background: #ffffff16; }
+    &.selected { color: #d7eaff; background: #304b69; border-color: transparent; }
+  }
   & .win-o-meter-backdrop { background: none !important; }
   & .win-o-meter:not(.with-tabs) {
     border-radius: 16px;
     background: var(--panel-bg);
-    box-shadow: inset 0 0 0 1px var(--panel-line);
+    box-shadow: none;
     color: var(--panel-ink);
-    padding: 14px 16px;
+    padding: 10px 16px;
     gap: 12px;
     font-variant-numeric: tabular-nums;
-    & .win-o-meter-overtime-chance { color: var(--panel-muted); }
+    & .win-o-meter-overtime-chance { color: var(--panel-muted); opacity: 1; font-size: 12px; }
     & .win-o-meter-team {
       display: flex;
       align-items: center;
@@ -172,6 +248,20 @@
     }
     & .win-o-meter-team span:last-child { font-weight: 700; font-size: 16px; text-align: center; }
     & .win-o-meter-line-container { flex: 1 1 auto; min-width: 0; }
+    @container live-panel (min-width: 561px) {
+      & .win-o-meter-team {
+        display: grid;
+        flex-basis: 132px;
+        grid-template-columns: 32px minmax(0,1fr);
+        gap: 0 8px;
+        text-align: center;
+        & img { grid-row: span 2; margin: 0; width: 32px; height: 32px; object-fit: contain; }
+        & span:last-child { font-size: 20px; line-height: 24px; }
+        &::after { font-size: 12px; line-height: 18px; }
+        &:last-child { grid-template-columns: minmax(0,1fr) 32px; }
+        &:last-child img { grid-column: 2; grid-row: 1/3; }
+      }
+    }
     & .win-o-meter-line.team1 { border-radius: 10px 0 0 10px; }
     & .win-o-meter-line.team2 { border-radius: 0 10px 10px 0; }
     & :is(.map-over,.overtime) { color: var(--panel-muted); }
@@ -182,17 +272,64 @@ html[data-hltv-md3-theme="dark"] #hltv-md3-match-scoreboard #scoreboardElement {
   --panel-t: #ffc563;
   --panel-icon: none;
 }
-@container (max-width: 560px) {
+@container live-table (max-width: 560px) {
+  #hltv-md3-match-scoreboard #scoreboardElement .scoreboard .team .nameCell { margin-left: 5px; }
+
   #hltv-md3-match-scoreboard #scoreboardElement .scoreboard .teamName {
     width: auto;
     max-width: 100%;
     gap: 2px;
     padding-right: 0;
+    margin-left: 4px;
   }
+}
+@container live-panel (max-width: 560px) {
   #hltv-md3-match-scoreboard #scoreboardElement .win-o-meter:not(.with-tabs) {
     gap: 6px;
     padding-inline: 8px;
     & .win-o-meter-team { flex-basis: 70px; }
     & .win-o-meter-team span:last-child { font-size: 13px; }
+  }
+}
+
+/* On phones put each team on its own row, in the HUD's reading order. */
+@container live-panel (max-width: 649px) {
+  #hltv-md3-match-scoreboard #scoreboardElement .live-demo-roster.in-flow {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    gap: 0;
+    background: var(--panel-night);
+    &::before { display: none; }
+    & .live-demo-roster-team { flex: auto; padding: 8px 4px; gap: 2px; }
+    & .left { background: var(--left-wash); }
+    & .right { background: var(--right-wash); }
+    & .live-demo-roster-picture { width: 32px; height: 32px; }
+    & .live-demo-roster-kda { gap: 4px; }
+    & .live-demo-roster-kda-value { font-size: 11px; line-height: 12px; }
+    & .live-demo-roster-kda-label { font-size: 8px; line-height: 10px; color: #abbacb; }
+    & .live-demo-roster-nick { font-size: 11px; line-height: 14px; }
+    & .dead .live-demo-roster-nick { color: #a3aebc; }
+  }
+}
+@container live-panel (min-width: 650px) {
+  #hltv-md3-match-scoreboard #scoreboardElement .live-demo-stage:not(:fullscreen,.live-demo-fullscreen,.live-demo-pip) {
+    --strip-height: 108px;
+    & .gamelog.with-roster {
+      --md3-roster-height: var(--strip-height);
+    }
+    & > .live-demo-roster:not(.in-flow) {
+      height: var(--strip-height);
+      font-variant-numeric: tabular-nums;
+      & .live-demo-roster-picture { width: 38px; height: 38px; }
+      & .live-demo-roster-gear { height: 16px; }
+      & .live-demo-roster-hp { font-size: 11px; line-height: 15px; height: 15px; border-radius: 4px; }
+      & .live-demo-roster-kda { gap: clamp(5px,1cqi,12px); }
+      & .live-demo-roster-kda-value { font-size: 12px; line-height: 14px; }
+      & .live-demo-roster-kda-label { font-size: 9px; line-height: 11px; color: #abbacb; }
+      & .live-demo-roster-nick { font-size: clamp(11px,1.2cqi,13px); line-height: 16px; }
+      & .dead .live-demo-roster-nick { color: #a3aebc; }
+      & .live-demo-roster-slot:hover { background: #ffffff12; border-radius: 12px; }
+    }
   }
 }
