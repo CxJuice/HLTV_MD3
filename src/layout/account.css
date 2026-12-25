@@ -28,8 +28,8 @@
 #navBarContainerFull .md3-account-panel:not([data-md3-account-open]) {display:none!important}
 #navBarContainerFull.navbar:has(.md3-account-panel[data-md3-account-open]),
 #navBarContainerFull.navbar:has(.md3-account-panel[data-md3-account-open]) > .navcon {display:contents!important}
-#navBarContainerFull:has(.md3-account-panel) > :not(.navcon),
-#navBarContainerFull:has(.md3-account-panel) > .navcon > :not(.md3-account-panel),
+#navBarContainerFull[data-md3-account-mounted] > :not(.navcon),
+#navBarContainerFull[data-md3-account-mounted] > .navcon > :not(.md3-account-panel),
 #navBarContainerFull .md3-account-panel > :not(.navbell,.navenv,.navdown,.md3-account-active),
 #navBarContainerFull .md3-account-panel :is(.arrow,.arrow2) {display:none!important}
 #navBarContainerFull .md3-account-panel[data-md3-account-open] {

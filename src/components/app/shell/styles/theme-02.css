@@ -2,6 +2,7 @@
     html[data-hltv-md3] {
       background: var(--md-sys-color-surface) !important;
       color: var(--md-sys-color-on-surface);
+      --selection-color: var(--md-sys-color-primary-container);
       scrollbar-color: var(--md-sys-color-outline) var(--md-sys-color-surface-container);
       scroll-behavior: smooth;
     }
@@ -16,7 +17,9 @@
       text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
     }
-    html[data-hltv-md3] ::selection {
+    /* Inherit the highlight from the root. Matching every moving radar
+       marker and its descendants makes each position update expensive. */
+    html[data-hltv-md3]::selection {
       color: var(--md-sys-color-on-primary-container);
       background: var(--md-sys-color-primary-container);
     }

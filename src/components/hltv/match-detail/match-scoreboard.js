@@ -8,6 +8,8 @@ import { sourceImage, sourceText } from "../../../data/source.js";
 import { createTable, createTableCell } from "../../collections/table.js";
 import { createList } from "../../collections/list.js";
 import { pageTimeout, PageMutationObserver, PageResizeObserver, pageListen } from "../../../core/resources.js";
+import { liveRatingRows, setLiveRatingCell, syncLiveRatings } from "./live-rating.js";
+import { installLivePanel } from "./panel-ui.js";
 import { liveMapFit } from "./live-map-fit.js";
 
 function fitLiveMap(mount) {
@@ -51,7 +53,7 @@ function fitLiveMap(mount) {
   connect();
 }
 
-function buildMatchScoreboard(source) {
+function buildMatchScoreboard(source, updateStats) {
   const sourceBoard = source.querySelector("#scoreboardElement");
   if (!sourceBoard) return null;
   const section = createCard({ tag: "section", className: "md3md-card md3md-live-scoreboard", label: void 0 });
@@ -75,6 +77,7 @@ function buildMatchScoreboard(source) {
     const syncMap = () => {
       const name = sourceBoard.className.match(/(?:^|\s)live-map-de_([a-z0-9_]+)\b/i)?.[1];
       activeMap.textContent = name ? name[0].toUpperCase() + name.slice(1) : "";
+      updateStats?.(sourceBoard);
     };
     syncMap();
     new PageMutationObserver(syncMap).observe(sourceBoard, { attributes: true, attributeFilter: ["class"] });
@@ -91,6 +94,32 @@ function buildMatchScoreboard(source) {
     mount.append(host);
     section.append(header, createElement("p", "md3md-awaiting-feed", "Waiting for live data"), mount);
     fitLiveMap(mount);
+    installLivePanel(sourceBoard);
+    // Keep the rating observer off the live map and kill feed. Rebind when
+    // Scorebot mounts late or replaces its scoreboard between maps.
+    let liveTable;
+    const ratings = new PageMutationObserver(records => {
+      for (const record of records) {
+        const node = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+        if (!node || node.closest(".time, .md3md-est-rating, .hpCell, .weaponCell, .moneyCell, .armorCell, .roundHistory")) continue;
+        if (record.type === "childList" && record.addedNodes.length === 1 &&
+            record.addedNodes[0].classList?.contains("md3md-est-rating")) continue;
+        syncLiveRatings(sourceBoard);
+        updateStats?.(sourceBoard);
+        break;
+      }
+    });
+    const bindRatings = () => {
+      if (liveTable && sourceBoard.contains(liveTable)) return;
+      ratings.disconnect();
+      liveTable = sourceBoard.querySelector(".scoreboard");
+      updateStats?.(sourceBoard);
+      if (!liveTable) return;
+      syncLiveRatings(sourceBoard);
+      ratings.observe(liveTable, { subtree: true, childList: true, characterData: true });
+    };
+    bindRatings();
+    new PageMutationObserver(bindRatings).observe(sourceBoard, { childList: true, subtree: true });
     // Picture-in-picture and fullscreen can be portalled outside the page root.
     const markPortals = () => {
       document.querySelectorAll("body > :is(.live-demo-pip,.live-demo-fullscreen)").forEach(node => {
@@ -153,6 +182,7 @@ function buildMatchScoreboard(source) {
     const headerCells = Array.from(rows[0].cells || []);
     const teamCell = headerCells[0];
     const fields = headerCells.slice(1);
+    const rating = liveRatingRows(sourceTable);
     const panel = createElement("section", "md3md-team-score-panel");
     const teamHeader = createElement("header", "md3md-team-score-header");
     const logo = copyImage(teamCell?.querySelector("img"), "md3md-team-score-logo", 48);
@@ -165,6 +195,7 @@ function buildMatchScoreboard(source) {
     const heading = createElement("tr");
     heading.append(createTableCell({ tag: "th", className: "md3md-player-heading", label: "Player" }));
     fields.forEach((cell) => heading.append(createTableCell({ tag: "th", className: "", label: tableLabel(cell) })));
+    if (rating) setLiveRatingCell(heading);
     thead.append(heading);
     table.append(thead);
     const tbody = createElement("tbody");
@@ -205,6 +236,7 @@ function buildMatchScoreboard(source) {
         }
         row.append(cell);
       });
+      if (rating) setLiveRatingCell(row, rating(sourceRow));
       tbody.append(row);
     });
     table.append(tbody);
@@ -344,6 +376,7 @@ function buildMatchScoreboard(source) {
     }
     if (snapshot === lastSnapshot) return;
     lastSnapshot = snapshot;
+    updateStats?.(sourceBoard);
     const fragment = document.createDocumentFragment();
     const topbar = scoreboardData?.querySelector(".topbarBg");
     const round = cleanText(topbar?.querySelector(".round"));

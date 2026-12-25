@@ -6,7 +6,10 @@
     img[data-md3-national-team], img.flag, img.newsflag, img[class$="-flag"], img[class*="-flag "],
     img[src*="/flags/"], img[src^="https://flagcdn.com/"],
     span.flag, svg.hh-flag:not(.hh-globe), .majorMatchesFlagContainer,
-    .md3n-row-news > .md3n-row-image
+    .md3n-row-news > .md3n-row-image,
+    .md3md-team-region, .md3p-player-country, .md3vd-region, .md3-region-label,
+    .players-archive-country, .teamLine .region, .profile-team-info .team-country,
+    .regional-rank-region, .userprofile .top-info tr:has(> td.data > img.flag)
   ) { display:none!important; }
 }
 

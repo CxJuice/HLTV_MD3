@@ -89,6 +89,12 @@
     padding: 0;
     background: linear-gradient(110deg, var(--match-tint), var(--md-sys-color-surface-container-lowest) 50%, var(--match-tint));
   }
+  html[data-hltv-md3-hide-flags] & .md3md-hero {
+    --match-base: var(--md-sys-color-surface-container-lowest);
+    --match-left-tint: color-mix(in srgb, var(--match-team-left, var(--match-base)) 16%, var(--match-base));
+    --match-right-tint: color-mix(in srgb, var(--match-team-right, var(--match-base)) 16%, var(--match-base));
+    background: linear-gradient(90deg, var(--match-left-tint) 12%, var(--match-base) 46% 54%, var(--match-right-tint) 88%);
+  }
   .md3md-summary {
     display: flex;
     justify-content: space-between;

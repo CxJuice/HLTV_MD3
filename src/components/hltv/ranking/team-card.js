@@ -54,7 +54,17 @@ function buildRankingTeamCard(source, targeted = false) {
   const copy = createElement("span", "md3r-team-copy");
   const line = createElement("span", "md3r-team-line");
   line.append(createElement("strong", "md3r-team-name", teamName));
-  if (points || region) line.append(createElement("span", "md3r-team-points", [points, region].filter(Boolean).join(" · ")));
+  if (points) {
+    const metrics = createElement("span", "md3r-team-points", points);
+    if (region) {
+      const label = createElement("span", "md3-region-label");
+      label.append(" · ", createElement("span", "", region));
+      metrics.append(label);
+    }
+    line.append(metrics);
+  } else if (region) {
+    line.append(createElement("span", "md3r-team-points md3-region-label", region));
+  }
   copy.append(line);
   const names = Array.from(source.querySelectorAll(".playersLine .rankingNicknames"), node => node.textContent.trim());
   const preview = (names.length ? names : players.map(({ name }) => name)).join(" · ");

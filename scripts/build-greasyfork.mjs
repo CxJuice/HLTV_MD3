@@ -138,9 +138,17 @@ const protectedLines = new Set();
 parse(code, { ecmaVersion: 'latest', locations: true, onToken(token) {
   for (let n = token.loc.start.line + 1; n <= token.loc.end.line; n++) protectedLines.add(n);
 } });
-const readable = code.split('\n').map((line, i) => protectedLines.has(i + 1) ? line :
-  // Drop only bundler module path markers. Keep metadata, licenses and literal text.
-  line.replace(/^\s*\/\/ src\/[^\s]+\.js$/, '').replace(/^(?:  )+/, spaces => '\t'.repeat(spaces.length / 2))).join('\n');
+// Treat the generated IIFE body as the top level of the readable script.
+// Keep relative indentation, metadata, license notices and multiline literals.
+const lines = code.split('\n');
+const wrapper = lines.indexOf('(() => {');
+const endWrapper = lines.lastIndexOf('})();');
+if (wrapper < 0 || endWrapper <= wrapper) throw new Error('Unexpected userscript wrapper');
+const readable = lines.map((line, i) => {
+  if (protectedLines.has(i + 1) || i <= wrapper || i >= endWrapper) return line;
+  return line.replace(/^\s*\/\/ src\/[^\s]+\.js$/, '').replace(/^  /, '')
+    .replace(/^(?:  )+/, spaces => '\t'.repeat(spaces.length / 2));
+}).join('\n');
 const script = readable.replace('// ==/UserScript==', [
   '// @require      ' + pinned('material.js'),
   '// @resource     hltvStyles ' + pinned('styles.json'),

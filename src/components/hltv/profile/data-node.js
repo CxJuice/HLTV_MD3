@@ -490,6 +490,7 @@ function renderProfileDataNode(source, budget, depth = 0, hiddenAncestor = false
     if (source.matches(".profile-column") && source.querySelector(".playerpage-matchbox")) output.classList.add("md3p-player-matches-card");
     if (source.matches(".headline-with-action") && source.closest(".stats-matches")) output.classList.add("md3p-player-overview-header");
     if (source.matches(".gallery-grid")) output.classList.add("md3p-data-gallery");
+    if (source.classList.contains("regional-rank-region")) output.classList.add("md3-region-label");
     if (source.matches(".forum-search-result")) output.classList.add("md3p-search-result");
     if (source.matches(".forum-search-result-head")) output.classList.add("md3p-search-head");
     if (source.matches(".forum-search-meta")) output.classList.add("md3p-search-meta");

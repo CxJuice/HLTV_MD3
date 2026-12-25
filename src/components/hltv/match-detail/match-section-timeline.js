@@ -116,6 +116,12 @@ function buildMatchSectionTimeline(root) {
     const target = root.querySelector("#hltv-md3-match-scoreboard");
     if (!target || entries.some(entry => entry.target === target)) return;
     const entry = { label: target.querySelector(".md3md-native-scorebot") ? "Live Demo" : "Scoreboard", key: "scoreboard", target };
+    const stats = root.querySelector("#hltv-md3-match-stats");
+    if (stats && !entries.some(item => item.target === stats)) {
+      const added = { label: "Stats", key: "stats", target: stats };
+      entries.unshift(added);
+      addLink(added, true);
+    }
     entries.unshift(entry);
     addLink(entry, true);
     schedule();

@@ -48,13 +48,18 @@ function rebuildMatchDetail() {
     overview.classList.add("has-event");
     overview.append(eventContext);
   }
-  const liveScoreboard = buildMatchScoreboard(source);
+  let stats = buildMatchStats(source, root);
+  const liveScoreboard = buildMatchScoreboard(source, stats?.updateLive);
   if (liveScoreboard) main.append(liveScoreboard.section);
   else if (!complete) {
     const lateBoard = new PageMutationObserver(() => {
       if (!source.querySelector("#scoreboardElement")) return;
       lateBoard.disconnect();
-      const board = buildMatchScoreboard(source);
+      if (!stats) {
+        stats = buildMatchStats(source, root);
+        if (stats) main.prepend(attachExpansion(stats.section, true));
+      }
+      const board = buildMatchScoreboard(source, stats?.updateLive);
       if (!board) return;
       main.prepend(attachExpansion(board.section, true));
       if (timeline) content.dispatchEvent(new Event("md3-scoreboard-added"));
@@ -66,7 +71,6 @@ function rebuildMatchDetail() {
   if (maps) main.append(maps);
   const media = buildMatchMedia(source);
   if (media && !complete) main.append(media);
-  const stats = buildMatchStats(source);
   if (stats) main.append(stats.section);
   const mvp = buildMatchMvp(source);
   if (mvp) main.append(mvp);

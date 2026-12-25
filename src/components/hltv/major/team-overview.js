@@ -46,7 +46,7 @@ export function buildMajorProgression(source) {
   const figure = createElement('figure', 'md3-major-vrs');
   const title = createElement('figcaption', '', 'VRS Progression');
   const region = sourceText(source, ['.region']);
-  if (region) title.append(createElement('span', '', region));
+  if (region) title.append(createElement('span', 'md3-region-label', region));
   const legend = createElement('div', 'md3-major-vrs-legend');
   const plot = createElement('div', 'md3-major-plot');
   const svg = createSvgElement('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });

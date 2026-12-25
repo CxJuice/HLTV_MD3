@@ -64,6 +64,8 @@ export function installAccountMenu(actions, createLogin) {
     dispose?.();
     current = source;
     identity = key;
+    // Avoid a :has() followed by an unqualified descendant in the site-wide CSS.
+    navbar.toggleAttribute("data-md3-account-mounted", !!panel);
     if (panel) {
       dispose = mountAccount(actions, panel);
     } else if (source) {

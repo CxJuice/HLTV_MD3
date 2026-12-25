@@ -20,6 +20,9 @@ export function decorateCommunityProfile(source, output) {
   if (source.matches(".posts > a,.box-item,.author-article")) output.classList.add("md3x-community-entry");
   if (source.matches(".sort-option.active")) output.setAttribute("aria-current", "page");
   if (source.matches(".plus-count")) output.title = "Upvotes";
+  if (source.matches(".top-info tr") && source.querySelector(":scope > td.data > img.flag")) {
+    output.classList.add("md3-region-label");
+  }
   if (source.matches(".author-some-wrapper a[href]") && !source.textContent.trim()) {
     output.textContent = source.title || source.getAttribute("aria-label") || source.hostname.replace(/^www\./, "");
   }

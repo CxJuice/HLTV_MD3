@@ -4,6 +4,7 @@ import { createElement } from "../../foundation/element.js";
 import { sourceText, sourceImage } from "../../../data/source.js";
 import { dataAnchor } from "../../navigation/link.js";
 import { appendDataImage } from "../../media/image.js";
+import { logoPalette } from "../../media/team-logo.js";
 import { nodeText } from "../../foundation/text.js";
 import { createSvgElement } from "../../foundation/svg.js";
 import { matchRound } from "./match-round.js";
@@ -45,6 +46,23 @@ export function buildMatchHero(root, teamsBox) {
   let timer, previousStart, previousScore, previousCountdown, kickoff, mapWins;
   let reloadAtStart = false;
   let nativeTeams, teamCards, pending;
+  function syncTeamColors() {
+    const hidden = document.documentElement.hasAttribute("data-hltv-md3-hide-flags");
+    teamCards.forEach((card, index) => {
+      const key = index ? "--match-team-right" : "--match-team-left";
+      hero.style.removeProperty(key);
+      if (!hidden) return;
+      const image = card.querySelector(".md3md-team-logo:not([data-md3-national-team])");
+      const url = image?.src;
+      if (!url || url.includes("/flags/")) return;
+      void logoPalette(image, url).then(({ accent }) => {
+        // The team or its light/dark artwork may change while the image decodes.
+        if (accent && hero.contains(image) && image.src === url && document.documentElement.hasAttribute("data-hltv-md3-hide-flags")) {
+          hero.style.setProperty(key, accent);
+        }
+      });
+    });
+  }
   function renderTeams() {
     // HLTV uses team2-gradient for BOTH empty slots. Preserve their document order.
     nativeTeams = Array.from(teamsBox.querySelectorAll(".team1-gradient, .team2-gradient")).slice(0, 2);
@@ -81,6 +99,7 @@ export function buildMatchHero(root, teamsBox) {
       score.replaceChildren(badge, total, format);
     }
     scoreline.replaceChildren(teamCards[0], score, teamCards[1]);
+    syncTeamColors();
     previousStart = previousScore = undefined;
   }
   function refresh() {
@@ -159,6 +178,9 @@ export function buildMatchHero(root, teamsBox) {
     if (root.dataset.matchPhase === "live") refresh();
   }
   renderTeams();
+  const colorObserver = new PageMutationObserver(syncTeamColors);
+  colorObserver.observe(document.documentElement, { attributeFilter: ["data-hltv-md3-hide-flags"] });
+  colorObserver.observe(scoreline, { subtree: true, attributeFilter: ["src"] });
   refresh();
   new PageMutationObserver(records => {
     if (records.some(record => {

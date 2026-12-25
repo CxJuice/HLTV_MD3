@@ -1,0 +1,198 @@
+/* Only style the embedded surface. The original demo owns the camera, the
+   player markers and the independently mounted fullscreen/PiP documents. */
+#hltv-md3-match-scoreboard #scoreboardElement {
+  --panel-bg: var(--md-sys-color-surface-container-lowest);
+  --panel-soft: var(--md-sys-color-surface-container);
+  --panel-ink: var(--md-sys-color-on-surface);
+  --panel-muted: var(--md-sys-color-on-surface-variant);
+  --panel-line: var(--md-sys-color-outline-variant);
+  --panel-ct: #00649b;
+  --panel-t: #925300;
+  --panel-icon: brightness(.36);
+  --panel-night: #172331;
+  & .headline {
+    color: var(--panel-ink) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 32px !important;
+  }
+  & .scoreboard > .headline { display: inline-flex; align-items: center; }
+  & .pro-toggle-holder:has(> .md3-live-modes) {
+    float: right;
+    margin: 0;
+    padding: 0;
+    align-self: center;
+    & > .pro-toggle { display: none !important; }
+  }
+  & .md3-live-modes {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--panel-soft);
+    border-radius: 18px;
+    vertical-align: middle;
+    & button {
+      cursor: pointer;
+      font-weight: 500;
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 22px;
+      min-width: 56px;
+      padding: 0 12px;
+      border-radius: 18px;
+      border: 0;
+      background: transparent;
+      color: var(--panel-muted);
+    }
+    & button:hover { background: var(--md-sys-color-surface-container-highest); }
+    & button[aria-pressed="true"] {
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 600;
+    }
+    & button:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  }
+  & .scoreboard .backgroundContainer {
+    color: var(--panel-ink);
+    background: var(--panel-bg) !important;
+    box-shadow: inset 0 0 0 1px var(--panel-line);
+    font-variant-numeric: tabular-nums;
+    border-radius: 16px;
+  }
+  & .scoreboard .topbarBg {
+    height: 36px;
+    background: transparent;
+    & :is(.roundText, .currentRoundText, .scoreSeparater) { color: var(--panel-muted); }
+    & .ctScore { color: var(--panel-ct); }
+    & .tScore { color: var(--panel-t); }
+    & .timeText { color: var(--panel-ink); font-weight: 650; }
+    & .scoreText { font-size: 23px !important; font-weight: 700; line-height: 1.2; text-shadow: none; }
+  }
+  & .scoreboard .team {
+    color: var(--panel-ink);
+    border-spacing: 0;
+    border-collapse: separate;
+    & :is(.ctTeamHeaderBg, .ctPlayerBg) { --side: var(--panel-ct); }
+    & :is(.tTeamHeaderBg, .tPlayerBg) { --side: var(--panel-t); }
+    & :is(.ctTeamHeaderBg, .tTeamHeaderBg, .ctPlayerBg, .tPlayerBg) { background: none; }
+    & thead td, & thead th {
+      background: color-mix(in srgb, var(--side) 12%, var(--panel-bg));
+      color: var(--side);
+      font-weight: 650;
+      height: 28px;
+    }
+    & thead td:first-child { border-radius: 9px 0 0 9px; box-shadow: inset 3px 0 var(--side); }
+    & thead :is(td,th):last-child { border-radius: 0 9px 9px 0; }
+    & .teamName { display: flex; gap: 4px; align-items: center; margin-left: 8px; }
+    & .teamName img { max-height: 20px; max-width: 22px; object-fit: contain; }
+    & .nameCell { color: var(--panel-ink); font-weight: 600; }
+    & .player td { background: var(--panel-bg); color: var(--panel-ink); font-weight: 450; }
+    & .player:not(:last-child) td { box-shadow: inset 0 -1px var(--match-line); }
+    & .player:hover td { background: var(--panel-soft); }
+    & .playerDeadText { opacity: .57; }
+    & .playerDeadText:hover { opacity: 1; }
+    & .statCell img, & .defuseKit img { filter: var(--panel-icon); }
+    & .statCell .hp-column { border-radius: 5px; background: var(--panel-soft); overflow: hidden; }
+    & .hp-column .hp-text { color: white; font-weight: 650; text-shadow: 0 1px 2px #000,0 0 3px #000; }
+    & .hp-column .hp-high { background: #198555; }
+    & .hp-column .hp-medium { background: #ae7012; }
+    & .hp-column .hp-low { background: #b93836; }
+    & .player td.md3md-est-rating { color: var(--md-sys-color-primary); font-weight: 700; }
+  }
+  & .scoreboard .roundHistory :is(.roundHistoryLine,.firstHalf) { border-color: var(--panel-line); }
+  & .scoreboard .roundHistory { background: var(--panel-soft); border-radius: 10px; }
+  & .scoreboard .time img { filter: var(--panel-icon); }
+  & .live-demo-stage:not(:fullscreen, .live-demo-pip) {
+    border-radius: 16px;
+  }
+  & .live-demo-stage:not(:fullscreen, .live-demo-pip) > .live-demo-roster {
+    border-radius: 0 0 16px 16px;
+  }
+  & .gamelog:not(.live-demo-fullscreen .gamelog) {
+    background: var(--panel-night) !important;
+    border-radius: 16px;
+    & .list { scrollbar-width: thin; scrollbar-color: #94a7bb66 transparent; }
+    & .gamelogBox:not(.gamelogFact) {
+      border-radius: 7px;
+      background-color: #0d1724e6;
+      color: #f4f6fc;
+      border-color: #ffffff30;
+    }
+    & .gamelogBox.winnerCT { border-color: #54bcfa; }
+    & .gamelogBox.winnerTERRORIST { border-color: #f9bf45; }
+    & .gamelogBox.roundStart { color: #d2deed; background: #26394b; }
+  }
+  & :is(.live-demo-page-hud,.live-demo-phone-hud) .live-demo-hud {
+    background: #101a27;
+    & .live-demo-hud-team { background: #1e2c3d; border-bottom-width: 2px; }
+    & .live-demo-hud-name { text-transform: none; font-weight: 600; }
+    & .live-demo-hud-clock { background: transparent; }
+  }
+  & :is(.gamelog-2d-tool,.gamelog-2d-settings-toggle,.gamelog-2d-pip-toggle) {
+    background: #374a60;
+    color: #f3f7fe;
+    border-radius: 50%;
+  }
+  & .gamelog-2d-settings-menu {
+    border-radius: 12px;
+    background: #233449;
+    color: white;
+    box-shadow: 0 4px 16px #0005;
+  }
+  & .gamelog-2d-settings-item:hover { background: #41556f; }
+  & .win-o-meter-box { border-radius: 16px; background-color: var(--panel-night); box-shadow: none; }
+  & .win-o-meter-backdrop { background: none !important; }
+  & .win-o-meter:not(.with-tabs) {
+    border-radius: 16px;
+    background: var(--panel-bg);
+    box-shadow: inset 0 0 0 1px var(--panel-line);
+    color: var(--panel-ink);
+    padding: 14px 16px;
+    gap: 12px;
+    font-variant-numeric: tabular-nums;
+    & .win-o-meter-overtime-chance { color: var(--panel-muted); }
+    & .win-o-meter-team {
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--panel-ink);
+      flex: 0 0 110px;
+      min-width: 0;
+    }
+    & .win-o-meter-team[data-md3-team]::after {
+      content: attr(data-md3-team);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--panel-muted);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    & .win-o-meter-team span:last-child { font-weight: 700; font-size: 16px; text-align: center; }
+    & .win-o-meter-line-container { flex: 1 1 auto; min-width: 0; }
+    & .win-o-meter-line.team1 { border-radius: 10px 0 0 10px; }
+    & .win-o-meter-line.team2 { border-radius: 0 10px 10px 0; }
+    & :is(.map-over,.overtime) { color: var(--panel-muted); }
+  }
+}
+html[data-hltv-md3-theme="dark"] #hltv-md3-match-scoreboard #scoreboardElement {
+  --panel-ct: #80cbff;
+  --panel-t: #ffc563;
+  --panel-icon: none;
+}
+@container (max-width: 560px) {
+  #hltv-md3-match-scoreboard #scoreboardElement .scoreboard .teamName {
+    width: auto;
+    max-width: 100%;
+    gap: 2px;
+    padding-right: 0;
+  }
+  #hltv-md3-match-scoreboard #scoreboardElement .win-o-meter:not(.with-tabs) {
+    gap: 6px;
+    padding-inline: 8px;
+    & .win-o-meter-team { flex-basis: 70px; }
+    & .win-o-meter-team span:last-child { font-size: 13px; }
+  }
+}
