@@ -5,8 +5,7 @@ import { createMaterialListItem } from "../../collections/list-item.js";
 import { sourceImage, sourceText } from "../../../data/source.js";
 import { appendDataImage } from "../../media/image.js";
 import { renderEventDataNode } from "./event-data-node.js";
-import { buildEventInviteStakes } from "./event-invite-stakes.js";
-function appendEventInformation(source, main, side) {
+function appendEventInformation(source, side) {
   const info = source.querySelector(".event-two-col");
   if (!info) return;
   const map = buildEventMapPool(info.querySelector(".map-pool"));
@@ -41,7 +40,6 @@ function appendEventInformation(source, main, side) {
       if (!section.parentNode && section.childElementCount > 1) side.append(section);
     });
   });
-  return buildEventInviteStakes(info.querySelector(".vrs-event-stakes"));
 }
 export {
   appendEventInformation

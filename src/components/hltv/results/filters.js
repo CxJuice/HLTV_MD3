@@ -1,13 +1,17 @@
 import { createFilterPanel, createFilterGroup, createFilterOption, createFilterField, adoptFilterPanel } from '../../selection/filters.js';
 import { createElement } from "../../foundation/element.js";
 import { location } from "../../../core/navigation.js";
-import { pageTimeout, pageClearTimeout } from "../../../core/resources.js";
+import { pageTimeout, pageClearTimeout, resourcesState } from "../../../core/resources.js";
 
-// Parsed results have no date picker or typeahead listeners to mirror into.
+import { bilingual } from "../../../core/language.js";
+import { requestSuggestions } from "../../../core/data-client.js";
+
+// The same controls own both initial and parsed pages. Only unknown inputs need native mirroring.
 function bindResultField(control, field) {
   const base = new URL(location.href);
   base.searchParams.delete("offset");
   if (control.matches(".filter-date") && ["startDate", "endDate"].includes(control.name)) {
+    control.classList.remove("filter-date");
     control.type = "date";
     control.value = base.searchParams.get(control.name) || "";
     control.addEventListener("change", () => {
@@ -15,15 +19,20 @@ function bindResultField(control, field) {
       else base.searchParams.delete(control.name);
       location.assign(base.href);
     });
-    return;
+    return true;
   }
   const endpoint = control.dataset.searchUrl;
   const key = endpoint?.match(/^\/search(Team|Player|Event)\?term=$/)?.[1].toLowerCase();
   if (!key) return;
+  // Do not expose a second autocomplete target to the host initializer.
+  control.classList.remove("filter-" + key + "-input");
+  for (const name of ["url", "redirect", key]) control.removeAttribute("data-search-" + name);
+  control.dataset.md3Search = key;
   const suggestions = createElement("div", "md3-filter-options");
   suggestions.setAttribute("aria-live", "polite");
   field.after(suggestions);
   let timer, request;
+  resourcesState.activePageScope.cleanups.add(() => request?.abort());
   control.addEventListener("input", () => {
     request?.abort();
     if (timer) pageClearTimeout(timer);
@@ -32,12 +41,10 @@ function bindResultField(control, field) {
     if (term.length < 2) return;
     timer = pageTimeout(async () => {
       if (!control.isConnected) return;
-      request = new AbortController();
+      const current = request = new AbortController();
       try {
-        const response = await fetch(endpoint + encodeURIComponent(term), { signal: request.signal });
-        if (!response.ok) return;
-        const rows = await response.json();
-        if (!control.isConnected || term !== control.value.trim() || !Array.isArray(rows)) return;
+        const rows = await requestSuggestions(endpoint + encodeURIComponent(term), current.signal);
+        if (request !== current || current.signal.aborted || !control.isConnected || term !== control.value.trim() || !Array.isArray(rows)) return;
         for (const row of rows.slice(0, 8)) {
           const label = row.nickName || row.name;
           if (!label || !Number.isSafeInteger(row.id)) continue;
@@ -45,9 +52,15 @@ function bindResultField(control, field) {
           if (!target.searchParams.getAll(key).includes(String(row.id))) target.searchParams.append(key, row.id);
           suggestions.append(createFilterOption({ href: target.href, label, className: "md3r-filter-option" }));
         }
-      } catch { /* Cancelled input or temporarily unavailable suggestions. */ }
+        if (!suggestions.childElementCount) suggestions.textContent = bilingual("No results", "没有匹配结果");
+      } catch {
+        if (control.isConnected && !current.signal.aborted && request === current) {
+          suggestions.textContent = bilingual("Search unavailable. Edit to retry.", "搜索暂不可用，请修改关键词重试。");
+        }
+      }
     }, 200);
   });
+  return true;
 }
 function buildResultsFilters(source) {
   const panel = createFilterPanel({ className: "md3r-filter-card" });
@@ -87,10 +100,7 @@ function buildResultsFilters(source) {
       const field = createFilterField({ label: name, control, className: 'md3r-filter-field' });
       field.htmlFor = control.id;
       options.append(field);
-      if (source.ownerDocument !== document) {
-        bindResultField(control, field);
-        return;
-      }
+      if (bindResultField(control, field) || source.ownerDocument !== document) return;
       const mirrorValue = (type) => {
         input.value = control.value;
         input.dispatchEvent(new Event(type, { bubbles: true }));

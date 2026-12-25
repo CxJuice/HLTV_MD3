@@ -1,3 +1,4 @@
+import { cachedCrest, rememberCrest, flushCrests } from "../../media/crest-cache.js";
 import { sourceImage } from "../../../data/source.js";
 
 function nameKey(name) {
@@ -36,16 +37,21 @@ export function createTeamLogoIndex() {
       if (img.matches(".night-only") && logo.lightSrc) continue;
       const id = linkedTeamId(img) || scheduleTeamId(team);
       const entry = { id, logo, placeholder: /\/teamplaceholder\b/i.test(logo.src) };
-      if (id && id !== "0") add(byId, id, entry);
+      if (id && id !== "0") {
+        add(byId, id, entry);
+        rememberCrest(id, logo);
+      }
       add(byName, nameKey(name), entry);
       if (img.alt && img.alt !== name) add(byName, nameKey(img.alt), entry);
     }
+    flushCrests();
   }
   function find(name, id, failed) {
     const usable = item => !failed.has(item.logo.src);
     const exact = byId.get(id) || [];
     const named = byName.get(nameKey(name)) || [];
-    const candidates = [...exact, ...named.filter(item => !id || !item.id || id === item.id)];
+    const cached = cachedCrest(id);
+    const candidates = [...exact, ...(cached ? [{ id, logo: cached }] : []), ...named.filter(item => !id || !item.id || id === item.id)];
     return candidates.find(item => !item.placeholder && usable(item)) || candidates.find(usable);
   }
   return { index, find };

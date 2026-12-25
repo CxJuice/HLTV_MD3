@@ -1,4 +1,4 @@
-import { pageFrame, pageListen } from "../../../core/resources.js";
+import { pageListen } from "../../../core/resources.js";
 import { createElement } from "../../foundation/element.js";
 import { materialControl } from "../../foundation/material.js";
 import { createIcon } from "../../foundation/svg.js";
@@ -60,11 +60,9 @@ export function decorateFilterControls(root) {
   }
 }
 
-// Native handlers normally own these menus. If they did not respond to a click,
-// expose the original option links, including every active query parameter.
+// Both sets of triggers share one menu controller and retain the original option URLs.
 export function supportFilterMenus(root) {
-  let fallback;
-  let pending;
+  let opened;
   function position(button, menu) {
     const anchor = button.getBoundingClientRect();
     const below = window.innerHeight - anchor.bottom - 16;
@@ -84,58 +82,41 @@ export function supportFilterMenus(root) {
     menu.style.left = Math.max(12 - left, shift) + "px";
   }
   function close() {
-    if (!fallback) return;
-    if (fallback.menu.classList.contains("md3so-options")) fallback.menu.hidden = true;
-    else fallback.menu.classList.add("hidden");
-    fallback.button.setAttribute("aria-expanded", "false");
-    fallback = null;
+    if (!opened) return;
+    if (opened.menu.classList.contains("md3so-options")) opened.menu.hidden = true;
+    else opened.menu.classList.add("hidden");
+    opened.button.setAttribute("aria-expanded", "false");
+    opened = null;
   }
   pageListen(document, "keydown", event => {
     if (event.key !== "Escape") return;
-    // A fast Escape can dismiss the native menu before the fallback frame runs.
-    pending = null;
-    if (!fallback) return;
+    if (!opened) return;
     event.preventDefault();
-    fallback.button.focus();
+    opened.button.focus();
     close();
   }, true);
   pageListen(window, "resize", close);
   pageListen(document, "focusin", event => {
-    if (fallback && !fallback.button.contains(event.target) && !fallback.menu.contains(event.target)) close();
+    if (opened && !opened.button.contains(event.target) && !opened.menu.contains(event.target)) close();
   });
   pageListen(document, "click", event => {
-    pending = null;
     const button = event.target.closest?.(".stats-filter-chip-toggle,.md3so-filter-group");
-    if (fallback?.menu.contains(event.target)) return;
-    const closing = button && button === fallback?.button;
+    if (opened?.menu.contains(event.target)) return;
+    const own = button && root.contains(button);
+    const local = own && button.classList.contains("md3so-filter-group");
+    const menu = own && (local ? button.nextElementSibling : button.parentElement.querySelector(".stats-filter-chip-options"));
+    const closing = button && button === opened?.button && button.getAttribute("aria-expanded") === "true";
     close();
-    if (!button || closing || !root.contains(button)) return;
-    if (button.classList.contains("md3so-filter-group")) {
-      const menu = button.nextElementSibling;
-      fallback = { button, menu };
-      button.setAttribute("aria-expanded", "true");
-      menu.hidden = false;
-      position(button, menu);
-      return;
-    }
-    const menu = button.parentElement.querySelector(".stats-filter-chip-options");
-    if (!menu?.classList.contains("hidden")) return;
-    const request = { button, menu };
-    pending = request;
-    pageFrame(() => {
-      if (pending !== request) return;
-      pending = null;
-      if (!menu.isConnected) return;
-      if (menu.classList.contains("hidden") && button.getAttribute("aria-expanded") !== "true") {
-        close();
-        fallback = request;
-        menu.classList.remove("hidden");
-        button.setAttribute("aria-expanded", "true");
-      }
-      const desktop = window.innerWidth > 1000;
-      if (fallback !== request && !desktop) return;
-      if (desktop) position(button, menu);
-      else align(menu);
-    });
+    if (!menu) return;
+    // Own only the trigger. Keep links, form input and native option handlers intact.
+    event.preventDefault();
+    event.stopPropagation();
+    if (closing) return;
+    opened = { button, menu };
+    button.setAttribute("aria-expanded", "true");
+    if (local) menu.hidden = false;
+    else menu.classList.remove("hidden");
+    if (window.innerWidth > 1000 || local) position(button, menu);
+    else align(menu);
   }, true);
 }

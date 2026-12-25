@@ -1,6 +1,6 @@
 import { createMaterialListItem } from "../components/collections/list-item.js";
 import { isEventOverviewRoute } from "../core/routes.js";
-import { location, buildEventTabContext, buildEventOverviewSummary } from "../core/navigation.js";
+import { location, navigationState, buildEventTabContext, buildEventOverviewSummary } from "../core/navigation.js";
 import { installEventDetailStyles } from "../components/hltv/event-detail/styles.js";
 import { installResultComponentStyles } from "../components/styles/result.js";
 import { createElement } from "../components/foundation/element.js";
@@ -14,12 +14,14 @@ import { createTable, createTableCell } from "../components/collections/table.js
 import { createPillAction, createActionLink } from "../components/actions/button.js";
 import { renderEventDataNode } from "../components/hltv/event-detail/event-data-node.js";
 import { createCardHeader } from "../components/containment/card-header.js";
-import { PageMutationObserver, pageFrame } from "../core/resources.js";
+import { PageMutationObserver, pageFrame, pageTimeout, PageIntersectionObserver } from "../core/resources.js";
 import { createMaterialList } from "../components/collections/list.js";
 import { isDark } from "../core/theme.js";
 import { appendEventInformation } from "../components/hltv/event-detail/event-information.js";
+import { buildEventInviteStakes } from "../components/hltv/event-detail/event-invite-stakes.js";
 import { buildEventSwissFlow } from "../components/hltv/event-detail/event-swiss-flow.js";
 import { attachExpansion } from "../components/containment/expansion.js";
+
 function rebuildEventDetail(source = document.querySelector(".contentCol .event-page"), columns = source?.closest(".colCon")) {
   if (!isEventOverviewRoute(location.pathname)) return;
   const hub = source?.querySelector(":scope > .event-hub");
@@ -63,12 +65,63 @@ function rebuildEventDetail(source = document.querySelector(".contentCol .event-
     addLink(sticker.getAttribute("href"), (sourceText(sticker,[".sticker-version"]) || "") + " stickers",true);
   }
   if (links.childElementCount) root.append(links);
+  const groupPlaySource = source.querySelector(".event-groups-container");
+  const swiss = buildEventSwissFlow(groupPlaySource);
+  if (swiss) root.append(prepareEventCard(swiss));
   const content = createElement("div", "md3ed-content");
+  root.append(content);
+  const sections = buildEventContent(source, groupPlaySource, content);
+  if (swiss && PageIntersectionObserver && columns.isConnected && !navigationState.spaNavigation &&
+      !location.hash && document.documentElement.classList.contains("hltv-md3-startup-pending")) {
+    scheduleEventContent(content, sections);
+  } else {
+    // Tab swaps, anchors and short event pages need their final geometry now.
+    while (!sections.next().done) { /* Finish all batches before mounting. */ }
+  }
+  columns.classList.add("md3ed-mounted");
+  columns.append(root);
+}
+
+// Keep the placeholder with the event panel, even when a tab swap caches it.
+// The page scope cancels pending work on navigation. A tall viewport or a
+// restored collapsed Swiss stage brings the first batch forward.
+function scheduleEventContent(content, sections) {
+  content.setAttribute("aria-busy", "true");
+  let started = false;
+  const visible = new PageIntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) start();
+  }, { rootMargin: "480px 0px" });
+  function renderBatch() {
+    let more = false;
+    try {
+      more = !sections.next().done;
+    } finally {
+      if (!more) content.removeAttribute("aria-busy");
+    }
+    if (more) pageTimeout(renderBatch, 0);
+  }
+  function start() {
+    if (started) return;
+    started = true;
+    visible.disconnect();
+    pageTimeout(renderBatch, 0);
+  }
+  visible.observe(content);
+}
+
+function* buildEventContent(source, groupPlaySource, content) {
   const main = createElement("div", "md3ed-main");
   const side = createElement("aside", "md3ed-side");
-  main.append(...buildEventBracketSections(source));
-  const groupPlaySource = source.querySelector(".event-groups-container");
   if (groupPlaySource?.querySelector(".group-details-class-id table")) {
+    const histories = new WeakMap();
+    const setHistoryOpen = (row, expanded) => {
+      if (expanded && histories.has(row)) {
+        const matches = histories.get(row);
+        row.querySelector(".md3ed-group-match-list").append(...matches.map(createSwissMatchCard));
+        histories.delete(row);
+      }
+      row.hidden = !expanded;
+    };
     let createSwissMatchCard = function(matchSource) {
       const card = dataAnchor(matchSource.getAttribute("href"), "md3ed-group-match");
       const dateSource = matchSource.querySelector(".group-left [data-unix]");
@@ -135,24 +188,27 @@ function rebuildEventDetail(source = document.querySelector(".contentCol .event-
             });
             const matchSources = Array.from(sourceRow.querySelectorAll('.bottom-row-container a.bottom-row[href*="/matches/"]'));
             const actionCell = createTableCell({ tag: "td", className: "md3ed-group-cell md3ed-group-action-cell", label: void 0 });
-            const detailRow = createElement("tr", "md3ed-group-detail-row");
-            detailRow.hidden = true;
-            const detailCell = createTableCell({ tag: "td", className: "", label: void 0 });
-            detailCell.colSpan = columns2.length;
-            const details = createElement("div", "md3ed-group-match-list");
-            details.id = `hltv-md3-group-matches-${rowIndex + 1}`;
-            matchSources.forEach((matchSource) => details.append(createSwissMatchCard(matchSource)));
-            detailCell.append(details);
-            detailRow.append(detailCell);
+            row.append(actionCell);
+            tbody.append(row);
             if (matchSources.length) {
+              const detailRow = createElement("tr", "md3ed-group-detail-row");
+              detailRow.hidden = true;
+              const detailCell = createTableCell({ tag: "td" });
+              detailCell.colSpan = columns2.length;
+              const details = createElement("div", "md3ed-group-match-list");
+              details.id = `hltv-md3-group-matches-${rowIndex + 1}`;
+              detailCell.append(details);
+              detailRow.append(detailCell);
+              tbody.append(detailRow);
+              histories.set(detailRow, matchSources);
               const rowToggle = createPillAction({ label: `Matches (${matchSources.length})`, className: "md3ed-group-row-toggle", primary: false, compact: true });
               rowToggle.type = "button";
               rowToggle.dataset.matchCount = String(matchSources.length);
               rowToggle.setAttribute("aria-expanded", "false");
               rowToggle.setAttribute("aria-controls", details.id);
               rowToggle.addEventListener("click", () => {
-                detailRow.hidden = !detailRow.hidden;
-                const expanded = !detailRow.hidden;
+                const expanded = detailRow.hidden;
+                setHistoryOpen(detailRow, expanded);
                 rowToggle.setAttribute("aria-expanded", String(expanded));
                 rowToggle.textContent = expanded ? "Hide matches" : `Matches (${matchSources.length})`;
                 const detailRows = Array.from(tableHost.querySelectorAll(".md3ed-group-detail-row"));
@@ -163,11 +219,7 @@ function rebuildEventDetail(source = document.querySelector(".contentCol .event-
               actionCell.append(rowToggle);
             } else {
               actionCell.append(createElement("span", "md3ed-group-no-matches", "—"));
-              details.hidden = true;
             }
-            row.append(actionCell);
-            tbody.append(row);
-            if (matchSources.length) tbody.append(detailRow);
           });
           table.append(thead, tbody);
         } else {
@@ -211,7 +263,7 @@ function rebuildEventDetail(source = document.querySelector(".contentCol .event-
       const detailRows = Array.from(tableHost.querySelectorAll(".md3ed-group-detail-row"));
       const expand = detailRows.some((row) => row.hidden);
       detailRows.forEach((row) => {
-        row.hidden = !expand;
+        setHistoryOpen(row, expand);
         const rowToggle = row.previousElementSibling?.querySelector(".md3ed-group-row-toggle");
         if (rowToggle) {
           rowToggle.setAttribute("aria-expanded", String(expand));
@@ -242,8 +294,14 @@ function rebuildEventDetail(source = document.querySelector(".contentCol .event-
     });
     const groupDetailsSource = groupPlaySource.querySelector(".group-details-class-id");
     if (groupDetailsSource) groupPlayObserver.observe(groupDetailsSource, { subtree: true, childList: true, characterData: true });
-    main.append(section);
+    main.append(prepareEventCard(section));
   }
+  main.append(...buildEventBracketSections(source).map(prepareEventCard));
+  appendEventInformation(source, side);
+  for (const section of side.children) prepareEventCard(section);
+  content.append(main);
+  if (side.childElementCount) content.append(side);
+  yield;
   const placements = source.querySelector(".placements-holder .placements");
   if (placements) {
     const section = createCard({ tag: "section", className: "md3ed-card", label: void 0 });
@@ -287,7 +345,7 @@ function rebuildEventDetail(source = document.querySelector(".contentCol .event-
       const maxPrize = Math.max(1, ...Array.from(rows.children, (row) => Number(row.dataset.prize)));
       rows.querySelectorAll(".md3ed-placement").forEach((row) => row.style.setProperty("--md3ed-prize-width", `${Number(row.dataset.prize) / maxPrize * 100}%`));
       section.append(rows);
-      main.append(section);
+      main.append(prepareEventCard(section));
     }
   }
   const attending = source.querySelector(".teams-attending.grid");
@@ -298,7 +356,7 @@ function rebuildEventDetail(source = document.querySelector(".contentCol .event-
     titleRow.querySelector("h2").classList.add("md3ed-card-title");
     const teamGrid = createElement("div", "md3ed-team-grid");
     teamGrid.id = "hltv-md3-event-lineups";
-    let lineupCount = 0;
+    const lineups = [];
     const preferDarkLogos = isDark();
     Array.from(attending.querySelectorAll(":scope > .team-box")).forEach((item) => {
       const teamLink = item.querySelector('a[href*="/team/"]');
@@ -325,9 +383,8 @@ function rebuildEventDetail(source = document.querySelector(".contentCol .event-
       const lineupSource = item.querySelector(".lineup-box");
       const playerRows = lineupSource ? Array.from(lineupSource.querySelectorAll(".player")) : [];
       const coachRows = Array.from(item.querySelectorAll(".coach-text .player"));
-      if (playerRows.length || coachRows.length) {
+      if (playerRows.length || coachRows.length) lineups.push(() => {
         const lineup = createElement("div", "md3ed-lineup");
-        lineup.hidden = true;
         playerRows.concat(coachRows).forEach((playerSource, index) => {
           const playerLink = playerSource.querySelector("a[href]");
           if (!playerLink) return;
@@ -339,15 +396,12 @@ function rebuildEventDetail(source = document.querySelector(".contentCol .event-
           if (index >= playerRows.length) row.append(createElement("span", "md3ed-lineup-role", "Coach"));
           lineup.append(row);
         });
-        if (lineup.childElementCount) {
-          card.append(lineup);
-          lineupCount += 1;
-        }
-      }
+        if (lineup.childElementCount) card.append(lineup);
+      });
       teamGrid.append(card);
     });
     if (teamGrid.childElementCount) {
-      if (lineupCount) {
+      if (lineups.length) {
         const toggle = createPillAction({ label: "Show lineups", className: "md3ed-card-action md3ed-lineup-toggle", primary: false, compact: true });
         toggle.type = "button";
         toggle.setAttribute("aria-expanded", "false");
@@ -356,6 +410,7 @@ function rebuildEventDetail(source = document.querySelector(".contentCol .event-
           const expanded = (toggle.getAttribute("aria-expanded") ?? toggle.ariaExpanded) !== "true";
           toggle.setAttribute("aria-expanded", String(expanded));
           toggle.textContent = expanded ? "Hide lineups" : "Show lineups";
+          if (expanded) for (const build of lineups.splice(0)) build();
           teamGrid.querySelectorAll(".md3ed-lineup").forEach((lineup) => {
             lineup.hidden = !expanded;
           });
@@ -364,7 +419,7 @@ function rebuildEventDetail(source = document.querySelector(".contentCol .event-
       }
       section.prepend(titleRow);
       section.append(teamGrid);
-      main.append(section);
+      main.append(prepareEventCard(section));
     }
   }
   const gallerySource = source.querySelector(".galleries-padding .galleries");
@@ -381,7 +436,7 @@ function rebuildEventDetail(source = document.querySelector(".contentCol .event-
     });
     if (grid.childElementCount) {
       section.append(grid);
-      main.append(section);
+      main.append(prepareEventCard(section));
     }
   }
   const newsSource = source.querySelector(".col-6 .news");
@@ -416,38 +471,31 @@ function rebuildEventDetail(source = document.querySelector(".contentCol .event-
     });
     if (list.childElementCount) {
       section.append(list);
-      main.append(section);
+      main.append(prepareEventCard(section));
     }
   }
-  const stakes = appendEventInformation(source, main, side);
-  const swiss = buildEventSwissFlow(groupPlaySource);
-  const standings = main.querySelector(":scope > .md3ed-group-play-card");
-  if (standings) main.prepend(standings);
-  content.append(main);
-  if (side.childElementCount) content.append(side);
-  if (swiss) root.append(swiss);
-  root.append(content);
-  if (stakes) root.append(stakes);
-  root.querySelectorAll(".md3ed-card").forEach((card) => {
-    let title = card.querySelector(":scope > h2");
-    if (title) {
-      const cardHeader = createCardHeader({ title: title.textContent });
-      cardHeader.classList.add("md3ed-card-header");
-      cardHeader.querySelector("h2").classList.add("md3ed-card-title");
-      title.replaceWith(cardHeader);
-    } else {
-      const cardHeader = card.querySelector(":scope > header");
-      if (cardHeader && !cardHeader.classList.contains("md3-card-header")) {
-        cardHeader.classList.add("md3-card-header");
-        const actions = createElement("span", "md3-card-header-actions");
-        Array.from(cardHeader.children).filter((child) => !child.matches("h2,h3")).forEach((child) => actions.append(child));
-        cardHeader.append(actions);
-      }
+  yield;
+  const stakes = buildEventInviteStakes(source.querySelector(".event-two-col .vrs-event-stakes"));
+  if (stakes) content.after(prepareEventCard(stakes));
+}
+
+function prepareEventCard(card) {
+  const title = card.querySelector(":scope > h2");
+  if (title) {
+    const cardHeader = createCardHeader({ title: title.textContent });
+    cardHeader.classList.add("md3ed-card-header");
+    cardHeader.querySelector("h2").classList.add("md3ed-card-title");
+    title.replaceWith(cardHeader);
+  } else {
+    const cardHeader = card.querySelector(":scope > header");
+    if (cardHeader && !cardHeader.classList.contains("md3-card-header")) {
+      cardHeader.classList.add("md3-card-header");
+      const actions = createElement("span", "md3-card-header-actions");
+      Array.from(cardHeader.children).filter((child) => !child.matches("h2,h3")).forEach((child) => actions.append(child));
+      cardHeader.append(actions);
     }
-    attachExpansion(card);
-  });
-  columns.classList.add("md3ed-mounted");
-  columns.append(root);
+  }
+  return attachExpansion(card);
 }
 export {
   rebuildEventDetail

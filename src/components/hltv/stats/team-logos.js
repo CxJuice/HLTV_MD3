@@ -1,30 +1,33 @@
 import { pageListen } from "../../../core/resources.js";
 import { isNationalTeam } from "../../../data/national-team.js";
-import { sourceImage } from "../../../data/source.js";
 import { appendDataImage } from "../../media/image.js";
+import { cachedCrest, rememberCrest, flushCrests } from "../../media/crest-cache.js";
+import { requestPageText } from "../../../core/data-client.js";
 
 const teamCells = "td.teamCol-teams-overview, td.factor-team";
 const teamId = link => link?.getAttribute("href")?.match(/^\/stats\/teams\/(\d+)\//)?.[1];
-const logos = new Map();
 const pending = new Map();
 
 // Team tables only contain flags. The corresponding player list supplies
 // both logo variants, keyed by the same team ID even when names change.
 function indexTeams(scope) {
+  const seen = new Set();
   for (const link of scope.querySelectorAll('a[href^="/stats/teams/"]')) {
     const id = teamId(link);
-    if (!id || logos.has(id)) continue;
-    const logo = sourceImage(link, 'img[src*="/teamlogo/"]:not(.night-only)', 22);
-    if (logo) logos.set(id, logo);
+    if (!id || seen.has(id)) continue;
+    const image = link.querySelector('img[src*="/teamlogo/"]:not(.night-only)');
+    if (!image) continue;
+    seen.add(id);
+    // Read the signed attributes directly. No image measurements or srcset parsing.
+    rememberCrest(id, { src: image.getAttribute("src"), darkSrc: link.querySelector("img.night-only")?.getAttribute("src") });
   }
+  flushCrests();
 }
 
 async function loadTeams(path) {
-  const response = await fetch(path, { priority: "low", signal: window.AbortSignal.timeout(10000) });
-  if (!response.ok) return;
   // The all-time player list is several MB. Parse only the team links,
   // without constructing thousands of unrelated rows or loading their images.
-  const html = await response.text();
+  const html = await requestPageText(path, { priority: "low", timeout: 10000, ttl: 60000 });
   const template = document.createElement("template");
   const links = html.match(/<a\b[^>]*href="\/stats\/teams\/\d+\/[^"]*"[^>]*>\s*<img\b[^<]*(?:<img\b[^<]*)*<\/a>/gi);
   if (!links) return;
@@ -55,6 +58,7 @@ export function createStatsTeamLogos() {
   async function sync() {
     const source = section;
     if (!source?.isConnected || !document.documentElement.hasAttribute("data-hltv-md3-team-logos")) return;
+    indexTeams(source);
     const cells = source.querySelectorAll(teamCells);
     if (!cells.length) return;
     const missing = [];
@@ -63,7 +67,8 @@ export function createStatsTeamLogos() {
       const link = cell.querySelector('a[href^="/stats/teams/"]');
       const id = teamId(link);
       if (!flag || !id || isNationalTeam(link.textContent, flag)) continue;
-      if (logos.has(id)) showLogo(flag, logos.get(id));
+      const logo = cachedCrest(id);
+      if (logo) showLogo(flag, logo);
       else missing.push({ flag, id, link });
     }
     if (!missing.length) return;
@@ -76,7 +81,8 @@ export function createStatsTeamLogos() {
     } catch { return; } // Keep the original flags when offline.
     if (source !== section || !source.isConnected || !document.documentElement.hasAttribute("data-hltv-md3-team-logos")) return;
     for (const { flag, id } of missing) {
-      if (logos.has(id)) showLogo(flag, logos.get(id));
+      const logo = cachedCrest(id);
+      if (logo) showLogo(flag, logo);
     }
   }
   pageListen(document, "md3-team-logos", sync);

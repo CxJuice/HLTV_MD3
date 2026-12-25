@@ -1,4 +1,4 @@
-import { normalizeRoutePath, usesNativeDocument } from "./native-routes.js";
+import { isEventOverviewRoute, normalizeRoutePath, usesNativeDocument } from "./native-routes.js";
 const exact = (value) => (route) => route === value;
 const family = (value) => (route) => route === value || route.startsWith(value + "/");
 const pattern = (value) => (route) => value.test(route);
@@ -6,10 +6,6 @@ const isEventMatchesRoute = (path) => /^\/events\/\d+\/matches$/.test(normalizeR
 const isValveRankingTeamsRoute = (path) => /^\/valve-ranking\/teams(?:\/\d{4}\/[a-z]+\/\d{1,2}(?:\/(?:region|country)\/[^/]+)?)?$/.test(normalizeRoutePath(path));
 const isValveRankingDetailsRoute = (path) => /^\/valve-ranking\/teams\/details\/\d{4}\/[a-z]+\/\d{1,2}$/.test(normalizeRoutePath(path));
 const isWorldRankingDetailsRoute = (path) => /^\/ranking\/teams\/\d{4}\/[a-z]+\/\d{1,2}\/details\/\d+$/.test(normalizeRoutePath(path));
-function isEventOverviewRoute(path) {
-  const route = normalizeRoutePath(path);
-  return /^\/events\/\d+(?:\/[^/]+)?$/.test(route) && !/^\/events\/\d+\/(?:matches|results|stats|overview)$/.test(route);
-}
 function isForumSubpageRoute(path) {
   const route = normalizeRoutePath(path);
   return route.startsWith("/forums/threads/") || !["/forums/search", "/forums/rules"].includes(route) && /^\/forums\/[^/]+(?:\/\d+)?$/.test(route);

@@ -72,7 +72,7 @@ function decorateStats(source) {
       const nickname = source.querySelector(".player-summary-stat-box-left-nickname")?.textContent.trim();
       wrapper.dataset.initial = nickname?.[0]?.toUpperCase() || "";
       watchImage(portrait, wrapper);
-      themePortrait(portrait);
+      themePortrait(portrait, panel.querySelector('a[href^="/player/"]')?.href || location.href);
     }
   }
   for (const link of source.querySelectorAll(".pagination-prev,.pagination-next")) {
@@ -108,7 +108,7 @@ function statsIndexHeader(source, tools) {
 
 export function mountStatsIndex() {
   const rootId = pageBuilderRootId(location.pathname);
-  let listing;
+  let listing, portraits;
   mountStatistics(rootId, "Statistics", statsIndexHeader, source => {
     decorateStats(source);
     mountStatsEvent(source);
@@ -120,7 +120,8 @@ export function mountStatsIndex() {
         listing(source);
         break;
     }
-    decorateStatsPortraits(source);
+    portraits?.disconnect();
+    portraits = decorateStatsPortraits(source);
   });
 }
 

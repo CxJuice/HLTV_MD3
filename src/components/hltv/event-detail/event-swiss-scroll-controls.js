@@ -1,6 +1,6 @@
 import { createElement } from "../../foundation/element.js";
 import { createIconButton } from "../../actions/icon-button.js";
-import { PageResizeObserver, pageFrame } from "../../../core/resources.js";
+import { PageResizeObserver } from "../../../core/resources.js";
 
 export function createEventSwissLegend() {
   const legend = createElement("div", "md3ed-swiss-legend");
@@ -29,10 +29,12 @@ function createEventSwissScrollControls(scroll) {
   const sync = () => {
     const rounds = scroll.firstElementChild?.querySelectorAll(":scope > .md3ed-swiss-round").length || 0;
     const label = rounds > 1 ? `Rounds 1–${rounds}` : rounds === 1 ? "Round 1" : "";
+    const overflow = scroll.scrollWidth - scroll.clientWidth;
+    const left = scroll.scrollLeft;
     if (status.textContent !== label) status.textContent = label;
-    controls.hidden = rounds < 2 || scroll.scrollWidth <= scroll.clientWidth + 1;
-    previous.disabled = scroll.scrollLeft < 2;
-    next.disabled = scroll.scrollWidth - scroll.clientWidth - scroll.scrollLeft < 2;
+    controls.hidden = rounds < 2 || overflow <= 1;
+    previous.disabled = left < 2;
+    next.disabled = overflow - left < 2;
   };
   controls.append(previous, status, next);
   scroll.addEventListener("scroll", sync, { passive: true });
@@ -42,7 +44,6 @@ function createEventSwissScrollControls(scroll) {
   });
   resize.observe(scroll);
   scroll.addEventListener("md3-swiss-rounds-changed", sync);
-  pageFrame(sync);
   return controls;
 }
 export {

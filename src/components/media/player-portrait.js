@@ -1,3 +1,4 @@
+import { sharedIndex } from "../../core/data-client.js";
 import { logoPalette } from "./team-logo.js";
 
 export function setPortraitTeam(target, team, logo) {
@@ -40,31 +41,62 @@ export function clearPortraitBackdrop({ data, width, height }, rgb) {
   return queue.length > 0 && queue.length < width * height;
 }
 
-export function themePortrait(image) {
-  if (!image?.src) return;
+const portraits = sharedIndex("player-portraits-v1", 240, 3600000);
+const cdn = "https://img-cdn.hltv.org/playerbodyshot/";
+const processed = new Map();
+let flush;
+
+function preparePortrait(url, bg) {
+  if (processed.has(url.href)) return processed.get(url.href);
+  const task = (async () => {
+    const photo = new window.Image();
+    photo.crossOrigin = "anonymous";
+    photo.src = url.href;
+    await photo.decode();
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 400 / Math.max(photo.naturalWidth, photo.naturalHeight));
+    canvas.width = Math.round(photo.naturalWidth * scale);
+    canvas.height = Math.round(photo.naturalHeight * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const rgb = bg.match(/../g).map(hex => Number.parseInt(hex, 16));
+    if (!clearPortraitBackdrop(pixels, rgb)) return;
+    ctx.putImageData(pixels, 0, 0);
+    return canvas.toDataURL();
+  })().catch(() => null);
+  processed.set(url.href, task);
+  if (processed.size > 12) processed.delete(processed.keys().next().value);
+  void task.then(data => {
+    if (!data && processed.get(url.href) === task) processed.delete(url.href);
+  });
+  return task;
+}
+
+export function themePortrait(image, href = image?.closest?.("a[href]")?.href) {
+  if (!image) return;
+  const id = href && new URL(href, window.location.href).pathname.match(/^\/(?:stats\/)?players?\/(\d+)(?:\/|$)/)?.[1];
+  const cached = id && portraits.get(id);
+  // A different signed URL from the current response always takes priority.
+  if (cached?.startsWith?.(cdn) && (!image.src || image.src.includes("/player_silhouette."))) {
+    const original = image.src;
+    image.addEventListener("error", () => {
+      if (image.src === cached && original) image.src = original;
+    }, { once: true });
+    image.src = cached;
+  }
+  if (!image.src?.startsWith(cdn)) return;
   const url = new URL(image.src);
   const bg = url.searchParams.get("bg");
-  if (url.hostname !== "img-cdn.hltv.org" || !url.pathname.startsWith("/playerbodyshot/") || !/^[a-f0-9]{6}$/i.test(bg)) return;
   const prepare = async () => {
-    try {
-      // Keep the signed source intact and let CSS handle all subsequent theme changes.
-      const photo = new window.Image();
-      photo.crossOrigin = "anonymous";
-      photo.src = url.href;
-      await photo.decode();
-      if (image.src !== url.href || !image.isConnected) return;
-      const canvas = document.createElement("canvas");
-      const scale = Math.min(1, 400 / Math.max(photo.naturalWidth, photo.naturalHeight));
-      canvas.width = Math.round(photo.naturalWidth * scale);
-      canvas.height = Math.round(photo.naturalHeight * scale);
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
-      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const rgb = bg.match(/../g).map(hex => Number.parseInt(hex, 16));
-      if (!clearPortraitBackdrop(pixels, rgb)) return;
-      ctx.putImageData(pixels, 0, 0);
-      image.style.content = 'url("' + canvas.toDataURL() + '")';
-    } catch { /* Keep the original portrait when canvas access is unavailable. */ }
+    if (image.src !== url.href || !image.isConnected) return;
+    if (id && url.href !== cached) {
+      portraits.set(id, url.href);
+      if (!flush) flush = window.setTimeout(() => { flush = 0; portraits.flush(); }, 50);
+    }
+    if (!/^[a-f0-9]{6}$/i.test(bg)) return;
+    const data = await preparePortrait(url, bg);
+    if (data && image.src === url.href && image.isConnected) image.style.content = 'url("' + data + '")';
   };
   if (image.complete && image.naturalWidth) void prepare();
   else image.addEventListener("load", prepare, { once: true });

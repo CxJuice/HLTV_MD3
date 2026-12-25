@@ -1,6 +1,10 @@
 function normalizeRoutePath(path) {
   return String(path || "/").replace(/\/+$/, "") || "/";
 }
+export function isEventOverviewRoute(path) {
+  const route = normalizeRoutePath(path);
+  return /^\/events\/\d+(?:\/[^/]+)?$/.test(route) && !/^\/events\/\d+\/(?:matches|results|stats|overview)$/.test(route);
+}
 // Standalone layouts and interactive applications have no static article to rebuild.
 function usesNativeDocument(path) {
   const route = normalizeRoutePath(path);

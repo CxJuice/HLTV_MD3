@@ -228,11 +228,18 @@ function commitStartupPageRender() {
 function waitForStartupComponents(root, generation) {
   if (startupState.startupComponentWait) return;
   const pending = [];
+  const eventOverview = root.id === "hltv-md3-event-detail-root";
   const height = window.innerHeight;
   for (const region of [document.getElementById("hltv-md3-appbar"), root]) {
     if (!region) continue;
     for (const element of region.querySelectorAll('[data-md3-component]')) {
       if (!element.localName.startsWith("md-")) continue;
+      // Event controls are built together from static markup. Their Lit
+      // updates can settle before the first frame, without forcing layout.
+      if (eventOverview) {
+        if (element.updateComplete) pending.push(element.updateComplete);
+        continue;
+      }
       // Measuring a control inside an offscreen card defeats content-visibility.
       const card = element.closest(".md3m-match-card");
       if (card && card.getBoundingClientRect().top >= height) continue;
@@ -242,7 +249,9 @@ function waitForStartupComponents(root, generation) {
       }
     }
   }
-  if (document.fonts?.status === "loading") pending.push(document.fonts.ready);
+  // The event embeds also load fonts for hidden HLTV widgets. Use the
+  // visible layout stability check below instead of waiting for those.
+  if (!eventOverview && document.fonts?.status === "loading") pending.push(document.fonts.ready);
   const wait = Promise.allSettled(pending);
   startupState.startupComponentWait = wait;
   wait.then(() => {
@@ -257,6 +266,10 @@ function scheduleStartupCoverRelease() {
   const generation = startupState.startupCoverGeneration;
   const root = document.getElementById("hltv-md3-theme-settings") || document.getElementById(pageBuilderRootId(normalizeRoutePath(location.pathname)));
   if (startupState.startupComponentWait) return;
+  if (root?.id === "hltv-md3-event-detail-root" && startupState.startupComponentRoot !== root) {
+    waitForStartupComponents(root, generation);
+    return;
+  }
   startupState.startupCoverReleaseFrame = window.requestAnimationFrame(() => {
     startupState.startupCoverReleaseFrame = 0;
     if (generation !== startupState.startupCoverGeneration || !routeRootIsReadyForStartupCover()) return;

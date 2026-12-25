@@ -3,6 +3,8 @@ import { dataAnchor } from "../../navigation/link.js";
 import { buildEventTabContext, eventTabRouteId, location } from "../../../core/navigation.js";
 import { normalizeRoutePath, statsTabPath } from "../../../core/routes.js";
 import { safeStatsPageHref } from "./model.js";
+import { cachedEventHub, rememberEventHub } from "../../../data/event-hub.js";
+import { requestPageText } from "../../../core/data-client.js";
 
 const sections = [
   ["/stats", "Overview"], ["/stats/players", "Players"], ["/stats/teams", "Teams"],
@@ -12,25 +14,13 @@ const sections = [
 ];
 
 // The events list and comparison have event-aware links but no event hub.
-// Keep only one public header across navigations, keyed by the event URL.
-const hubKey = "hltv-md3-stats-event";
-function rememberHub(hub, id) {
-  const overview = hub.querySelector("a.event-hub-top")?.getAttribute("href");
-  if (!id || !overview?.startsWith("/events/" + id + "/")) return;
-  const data = {
-    overview, title: hub.querySelector(".event-hub-title")?.textContent.trim(),
-    status: hub.querySelector(".event-hub-indicator")?.textContent.trim(),
-    banner: hub.querySelector(".event-hub-image")?.getAttribute("src"),
-    tabs: Array.from(hub.querySelectorAll(".event-hub-bottom a[href]"), a => [a.getAttribute("href"), a.textContent.trim()])
-  };
-  try { window.sessionStorage.setItem(hubKey, JSON.stringify(data)); } catch { /* Storage may be disabled. */ }
-}
-
+// Reuse recent public headers by event ID across navigations.
 function savedHub(id) {
   try {
-    const data = JSON.parse(window.sessionStorage.getItem(hubKey));
+    const data = cachedEventHub(id);
     if (!data?.overview.startsWith("/events/" + id + "/") || !data.title) return null;
     const hub = createElement("div", "event-hub");
+    hub.dataset.md3CachedHub = "true";
     const top = dataAnchor(data.overview, "event-hub-top");
     top.append(createElement("span", "event-hub-title", data.title), createElement("span", "event-hub-indicator", data.status));
     if (data.banner && new URL(data.banner, location.href).origin === "https://img-cdn.hltv.org") {
@@ -54,11 +44,13 @@ export function mountStatsEvent(source) {
   const current = root.querySelector(":scope > .md3-event-tab-context");
   const overview = current?.querySelector(".md3-event-tab-context-title-link");
   if (id && overview && eventTabRouteId(overview.href) === id) {
-    if (hub) hub.hidden = true;
+    if (hub) {
+      rememberEventHub(hub);
+      hub.hidden = true;
+    }
     return;
   }
   current?.remove();
-  if (hub) rememberHub(hub, id);
   const context = buildEventTabContext(hub || (id ? savedHub(id) : null));
   if (context) {
     if (hub) hub.hidden = true;
@@ -66,14 +58,12 @@ export function mountStatsEvent(source) {
   } else if (id && normalizeRoutePath(location.pathname) !== "/stats") {
     // A direct link in a fresh tab has no previous header. Never block the
     // comparison inputs on this optional request or install a stale response.
-    fetch("/stats?event=" + id, { credentials: "same-origin", signal: window.AbortSignal.timeout(8000) })
-      .then(response => response.ok ? response.text() : "")
+    requestPageText("/stats?event=" + id, { timeout: 8000, ttl: 60000 })
       .then(html => {
         if (!html || !source.isConnected || eventTabRouteId(location.href) !== id) return;
         const doc = new DOMParser().parseFromString(html, "text/html");
         const fetched = doc.querySelector(".event-hub");
         if (!fetched?.querySelector('a[href^="/events/' + id + '/"]')) return;
-        rememberHub(fetched, id);
         const header = buildEventTabContext(fetched);
         if (header && !root.querySelector(":scope > .md3-event-tab-context")) root.prepend(header);
       }).catch(() => {});

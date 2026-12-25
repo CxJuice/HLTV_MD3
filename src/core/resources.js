@@ -35,12 +35,12 @@ class PageResourceScope {
 resourcesState.activePageScope = new PageResourceScope();
 function scopedObserverClass(NativeObserver) {
   return class {
-    constructor(callback) {
+    constructor(callback, options) {
       this.scope = resourcesState.activePageScope;
       this.targets = /* @__PURE__ */ new Map();
       this.native = new NativeObserver((...args) => {
         if (this.scope.active) callback(args[0], this);
-      });
+      }, options);
       this.scope.observers.add(this);
     }
     observe(target, options) {
@@ -73,6 +73,7 @@ function scopedObserverClass(NativeObserver) {
     }
   };
 }
+const PageIntersectionObserver = window.IntersectionObserver && scopedObserverClass(window.IntersectionObserver);
 const PageMutationObserver = scopedObserverClass(window.MutationObserver);
 const PageResizeObserver = typeof window.ResizeObserver === "function" ? scopedObserverClass(window.ResizeObserver) : void 0;
 function pageListen(target, type, listener, options) {
@@ -138,6 +139,7 @@ function pageCancelFrame(id) {
   else window.cancelAnimationFrame(id);
 }
 export {
+  PageIntersectionObserver,
   PageMutationObserver,
   PageResizeObserver,
   PageResourceScope,

@@ -5,7 +5,7 @@ import { RENDER_GATE_STYLES } from "../core/render-gate.js";
 import { consumeOriginalConsent, openOriginal, originalWarning } from "../core/original-view.js";
 import { revealSecurityChallenge } from "../core/security-challenge.js";
 import { SCRIPT_VERSION } from "../core/config.js";
-import { usesNativeLayout } from "../core/native-routes.js";
+import { isEventOverviewRoute, usesNativeLayout } from "../core/native-routes.js";
 
 const gateId = "hltv-md3-render-gate-style";
 const errorId = "hltv-md3-prepaint-error";
@@ -94,9 +94,37 @@ function protect(root) {
     return;
   }
 
-  // These listing pages rebuild their columns from markup. Skip laying out
+  // Consent managers may activate these *inert* analytics templates later.
+  // Leave executable code, consent itself, structured data and site controllers alone.
+  if (document.readyState === "loading" && /^\/(?:events\/\d+|stats|matches|results|ranking|news|team|player|$)(?:\/|$)/.test(url.pathname)) {
+    const optional = node => {
+      if (node.nodeName !== "SCRIPT" || !["text/plain", "text/plan"].includes(node.type) ||
+          !node.matches(".optanon-category-C0002,.optanon-category-C0004")) return;
+      if (node.src ? /^(?:https:\/\/www\.hltv\.org\/js\/ht\.js$|https:\/\/resources\.hltv\.org\/hltv-tracking\.js\/|https:\/\/www\.googletagmanager\.com\/gtag\/js\?)/.test(node.src) :
+          /\b(?:adm\.pixid|twq|fbq|sdk\.mrf\.io|function gtag\()/.test(node.textContent)) node.remove();
+    };
+    const head = new MutationObserver(records => {
+      if (records[0].target === root) return watch();
+      for (const record of records) for (const node of record.addedNodes) optional(node);
+    });
+    const watch = () => {
+      if (!document.head) return;
+      head.disconnect();
+      head.observe(document.head, { childList: true });
+      document.head.querySelectorAll("script").forEach(optional);
+    };
+    if (document.head) watch();
+    else head.observe(root, { childList: true });
+    document.addEventListener("DOMContentLoaded", () => {
+      head.disconnect();
+      // Inline templates may not have had their text yet when inserted.
+      document.head?.querySelectorAll("script[type^='text/pla']").forEach(optional);
+    }, { once: true });
+  }
+
+  // These pages rebuild their columns from markup. Skip laying out
   // the hidden source while the parser and userscript loader are still busy.
-  if (/^\/(?:matches|results|ranking\/teams)?\/?$/.test(url.pathname) && document.readyState === 'loading') {
+  if (document.readyState === 'loading' && (isEventOverviewRoute(url.pathname) || /^\/(?:matches|results|ranking\/teams)?\/?$/.test(url.pathname))) {
     root.dataset.hltvMd3DeferColumns = 'true';
     document.addEventListener('DOMContentLoaded', () => { delete root.dataset.hltvMd3DeferColumns; }, { once: true });
   }

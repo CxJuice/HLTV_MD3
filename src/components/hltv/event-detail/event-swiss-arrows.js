@@ -12,23 +12,27 @@ function installEventSwissArrows(chart) {
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("width", "100%");
   svg.setAttribute("height", "100%");
-  svg.setAttribute("preserveAspectRatio", "none");
   const id = nextComponentId("md3ed-swiss-arrow");
   chart.append(svg);
   let pending = false, activeTarget = null;
   const draw = () => {
     pending = false;
-    if (!chart.isConnected || !chart.getBoundingClientRect().width || chart.closest("[hidden]")) return;
-    svg.setAttribute("viewBox", `0 0 ${chart.clientWidth} ${chart.clientHeight}`);
+    if (!chart.isConnected || chart.closest("[hidden]") || !chart.clientWidth) return;
+    // With no viewBox the SVG uses CSS pixels. Read each box once and
+    // commit all connectors together so path writes never force layout.
     const inverse = svg.getScreenCTM()?.inverse();
     if (!inverse) return;
+    const boxes = new Map();
     const bounds = (element) => {
+      if (boxes.has(element)) return boxes.get(element);
       const rect = element.getBoundingClientRect();
       const start = new DOMPoint(rect.left, rect.top).matrixTransform(inverse);
       const end = new DOMPoint(rect.right, rect.bottom).matrixTransform(inverse);
-      return { left: start.x, top: start.y, right: end.x, bottom: end.y, height: end.y - start.y };
+      const box = { left: start.x, top: start.y, right: end.x, height: end.y - start.y };
+      boxes.set(element, box);
+      return box;
     };
-    svg.replaceChildren();
+    const connectors = document.createDocumentFragment();
     const defs = document.createElementNS(ns, "defs");
     ["win", "loss"].forEach((kind) => {
       const marker = document.createElementNS(ns, "marker");
@@ -48,7 +52,7 @@ function installEventSwissArrows(chart) {
       marker.append(head);
       defs.append(marker);
     });
-    svg.append(defs);
+    connectors.append(defs);
     const nodes = new Map(Array.from(chart.querySelectorAll("[data-swiss-record]"), (node) => [node.dataset.swissRecord, node]));
     const incoming = /* @__PURE__ */ new Map();
     nodes.forEach((node, record) => {
@@ -84,15 +88,15 @@ function installEventSwissArrows(chart) {
         path.setAttribute("stroke-width", "2.2");
         if (index) path.setAttribute("stroke-dasharray", "5 4");
         path.setAttribute("marker-end", `url(#${id}-${kind})`);
-        svg.append(path);
         const port = document.createElementNS(ns, "circle");
         port.setAttribute("cx", String(sx));
         port.setAttribute("cy", String(sy));
         port.setAttribute("r", "2.5");
         port.setAttribute("fill", `var(--md-sys-color-${index ? "error" : "primary"})`);
-        svg.append(port);
+        connectors.append(path, port);
       });
     });
+    svg.replaceChildren(connectors);
     if (activeTarget?.isConnected) highlight(activeTarget);
   };
   const repaint = () => {
@@ -107,7 +111,7 @@ function installEventSwissArrows(chart) {
   });
   observer.observe(chart);
   if (chart.parentElement) observer.observe(chart.parentElement);
-  chart.querySelectorAll(".md3ed-swiss-group,.md3ed-swiss-round-head").forEach((node) => observer.observe(node));
+  chart.querySelectorAll(".md3ed-swiss-group,.md3ed-swiss-round-head,.md3ed-swiss-outcome").forEach((node) => observer.observe(node));
   const highlight = (target) => {
     activeTarget = target;
     const group = target?.closest(".md3ed-swiss-group");
@@ -132,8 +136,7 @@ function installEventSwissArrows(chart) {
   chart.addEventListener("focusin", (event) => highlight(event.target));
   chart.addEventListener("focusout", (event) => highlight(chart.contains(event.relatedTarget) ? event.relatedTarget : null));
   chart.addEventListener("md3-swiss-redraw", repaint);
-  document.fonts?.ready.then(repaint);
-  repaint();
+  // ResizeObserver supplies the initial layout and subsequent font changes.
   return repaint;
 }
 export {

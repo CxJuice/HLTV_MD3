@@ -1,8 +1,9 @@
 import { isNationalTeam } from "../../../data/national-team.js";
-import { pageListen } from "../../../core/resources.js";
+import { pageListen, PageIntersectionObserver } from "../../../core/resources.js";
 import { createTeamLogoIndex, linkedTeamId } from "./team-logos.js";
 import { createElement } from "../../foundation/element.js";
 import { appendDataImage } from "../../media/image.js";
+import { requestPageText } from "../../../core/data-client.js";
 
 export function installMatchBadges(root) {
   let showLogos;
@@ -10,8 +11,19 @@ export function installMatchBadges(root) {
   const requested = new Set();
   const failed = new Set();
   let indexed = false;
+  let fetching = false;
+  let nearby = !PageIntersectionObserver;
+  if (!nearby) {
+    const observer = new PageIntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      nearby = true;
+      observer.disconnect();
+      sync();
+    }, { rootMargin: "240px 0px" });
+    observer.observe(root);
+  }
   function render(badge) {
-    if (!showLogos) return;
+    if (!showLogos || !nearby) return;
     if (!indexed) {
       logos.index(document);
       indexed = true;
@@ -20,8 +32,8 @@ export function installMatchBadges(root) {
     if (!entry || entry.placeholder) {
       // Compact rows only have flags. Share each lookup across all rows and
       // include the results archive for teams no longer on the schedule.
-      if (!requested.has("/matches")) void loadMissing("/matches");
-      if (!requested.has("/results")) void loadMissing("/results");
+      const next = ["/matches", "/results"].find(path => !requested.has(path));
+      if (!fetching && next) void loadMissing(next);
       if (!entry) return;
     }
     const { logo } = entry;
@@ -45,15 +57,17 @@ export function installMatchBadges(root) {
     });
   }
   async function loadMissing(path) {
+    fetching = true;
     requested.add(path);
     try {
-      const response = await fetch(path, { credentials: "same-origin" });
-      if (!response.ok) return;
       const template = document.createElement("template");
-      template.innerHTML = await response.text();
-      logos.index(template.content);
-      root.querySelectorAll(".md3-team-badge").forEach(render);
-    } catch { /* Retain the initial when the listing is unavailable. */ }
+      template.innerHTML = await requestPageText(path, { ttl: 30000, priority: "low" });
+      if (root.isConnected) logos.index(template.content);
+    } catch { /* Try the other listing if still needed. */ }
+    finally {
+      fetching = false;
+      if (root.isConnected) sync();
+    }
   }
   function sync() {
     showLogos = document.documentElement.hasAttribute("data-hltv-md3-team-logos");

@@ -139,7 +139,8 @@ parse(code, { ecmaVersion: 'latest', locations: true, onToken(token) {
   for (let n = token.loc.start.line + 1; n <= token.loc.end.line; n++) protectedLines.add(n);
 } });
 const readable = code.split('\n').map((line, i) => protectedLines.has(i + 1) ? line :
-  line.replace(/^(?:  )+/, spaces => '\t'.repeat(spaces.length / 2))).join('\n');
+  // Drop only bundler module path markers. Keep metadata, licenses and literal text.
+  line.replace(/^\s*\/\/ src\/[^\s]+\.js$/, '').replace(/^(?:  )+/, spaces => '\t'.repeat(spaces.length / 2))).join('\n');
 const script = readable.replace('// ==/UserScript==', [
   '// @require      ' + pinned('material.js'),
   '// @resource     hltvStyles ' + pinned('styles.json'),

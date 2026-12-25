@@ -38,6 +38,8 @@ import { eventPanelFor, buildEventPanel } from "./event-panel.js";
 import { resourcesState, PageResourceScope } from "./resources.js";
 import { VM_SPA } from "./config.js";
 import { usesNativeLayout } from "./native-routes.js";
+import { rememberEventHub } from "../data/event-hub.js";
+import { clearPageDataCache, prefetchTab, requestNavigation } from "./data-client.js";
 import { notifyRouteOwner, prepareRouteFrame, requestParentRoute, routeOwner } from "./route-frame.js";
 import { isTabLink, tabLoadingAnchor, statsTabPair, canSwapStats, restoreTabPosition, beginEventTabMotion } from "./tab-routing.js";
 import { installParsedPins, supportsParsedPins } from "../components/hltv/matches/parsed-pins.js";
@@ -169,6 +171,7 @@ function buildEventTabNavigation(source) {
 function buildEventTabContext(source) {
   const hub = source?.matches?.(".event-hub") ? source : source?.querySelector(".event-hub");
   if (!hub) return null;
+  rememberEventHub(hub);
   const featured = hub.querySelector('a.event-hub-featured-playoff-match, a.event-hub-featured-match, a[href*="/matches/"]');
   const overview = hub.querySelector('.event-hub-bottom a[href*="/events/"]');
   const title = sourceText(hub, [".event-hub-title"]) || sourceText(featured, [".featured-playoff-match-name", ".featured-match-name"]) || overview?.textContent.replace(/\s+/g, " ").trim();
@@ -818,10 +821,7 @@ async function renderRuntimeRoute(transaction, destination) {
   next.frame.focus({ preventScroll: true });
   return true;
 }
-async function navigateSameDocument(value, options = {}) {
-  const url = new URL(value, navigationState.spaCommittedUrl);
-  if (!navigationState.spaRuntimeReady || !canNavigateSameDocument(url)) return false;
-  const from = new URL(navigationState.spaCommittedUrl);
+function panelRoute(from, url) {
   const statsPair = statsTabPair(from, url);
   const viewport = navigationState.frame?.frame.contentDocument?.defaultView || window;
   const eventPanel = eventPanelFor(from, url, viewport.document);
@@ -830,6 +830,13 @@ async function navigateSameDocument(value, options = {}) {
   const panel = statsPair && !navigationState.frame && !document.body.dataset.hltvMd3SpaSource &&
     document.querySelector(".md3ts-mounted > .md3ts-root");
   const swap = panel && canSwapStats(panel);
+  return { statsPair, viewport, eventTabNavigation, eventHeader, panel, swap };
+}
+async function navigateSameDocument(value, options = {}) {
+  const url = new URL(value, navigationState.spaCommittedUrl);
+  if (!navigationState.spaRuntimeReady || !canNavigateSameDocument(url)) return false;
+  const from = new URL(navigationState.spaCommittedUrl);
+  const { statsPair, viewport, eventTabNavigation, eventHeader, panel, swap } = panelRoute(from, url);
   if (routeOwner() && !swap && !eventHeader) return requestParentRoute(url, options.history === "replace", options.tab);
   const pending = navigationState.spaNavigation;
   if (options.tab && pending?.tab && pending.url === url.href && ["frame", "fetch"].includes(pending.phase)) return true;
@@ -863,7 +870,13 @@ async function navigateSameDocument(value, options = {}) {
   const timeout = window.setTimeout(() => transaction.controller.abort(new Error("The page request timed out.")), 3e4);
   try {
     if (VM_SPA && !swap && !eventHeader && (tab || needsSiteRuntime(url))) return await renderRuntimeRoute(transaction, url);
-    const response = await fetch(url.href, { credentials: "same-origin", signal: transaction.controller.signal, headers: { Accept: "text/html" } });
+    if (navigationState.challengeTab === url.href && navigationState.prefetchPausedUntil > Date.now()) {
+      navigationState.challengeTab = null;
+      loadDestinationDocument(transaction, url.href);
+      return true;
+    }
+    const response = await requestNavigation(url.href, transaction.controller.signal);
+    if (navigationState.spaNavigation !== transaction || transaction.controller.signal.aborted) return false;
     // A challenge needs a top-level browser navigation, even on a successful HTTP response.
     if (response.headers.get("cf-mitigated") === "challenge") {
       loadDestinationDocument(transaction, url.href);
@@ -872,7 +885,7 @@ async function navigateSameDocument(value, options = {}) {
     const destination = new URL(response.url || url.href);
     destination.hash = url.hash;
     if (!canNavigateSameDocument(destination)) throw new Error("The destination redirected outside supported HLTV pages.");
-    const html = /text\/html/i.test(response.headers.get("content-type") || "") ? await response.text() : null;
+    const { html } = response;
     if (navigationState.spaNavigation !== transaction || transaction.controller.signal.aborted) return false;
     window.clearTimeout(timeout);
     const parsed = html === null ? null : new DOMParser().parseFromString(html, "text/html");
@@ -1029,6 +1042,51 @@ function installSameDocumentNavigation() {
   document.documentElement.dataset.hltvMd3SpaDocument = spaDocumentId;
   notifyRouteOwner();
   document.documentElement.dataset.hltvMd3SpaPhase = "idle";
+  // Only locally replaceable panels can consume a prefetched HTML response.
+  let timer, candidate, busy = false;
+  function cancelIntent() {
+    window.clearTimeout(timer);
+    candidate = null;
+  }
+  function schedule(event) {
+    const link = event.target?.closest?.("a.md3-event-tab-link, a.md3so-nav-link");
+    if (!link || candidate === link || link.target || link.hasAttribute("download") || event.pointerType === "touch") return;
+    cancelIntent();
+    candidate = link;
+    timer = window.setTimeout(() => {
+      candidate = null;
+      const network = window.navigator.connection;
+      if (!link.isConnected || busy || navigationState.spaNavigation || document.hidden || navigationState.prefetchPausedUntil > Date.now() ||
+          network?.saveData || network?.effectiveType?.includes("2g") || link.matches('[aria-current="page"],[aria-selected="true"]')) return;
+      const url = new URL(link.href, nativeLocation.href);
+      const current = navigationState.spaCommittedUrl;
+      if (!canNavigateSameDocument(url) || startupPageKey(url.href) === startupPageKey(current)) return;
+      const { swap, eventHeader } = panelRoute(new URL(current), url);
+      if (!swap && !eventHeader) return;
+      busy = true;
+      void prefetchTab(url).then(response => {
+        // Never store the challenge response or navigate on hover. A subsequent
+        // explicit click should go directly to the site's verification flow.
+        const challenge = response.headers.get("cf-mitigated") === "challenge" ||
+          (response.status === 403 && response.html && isSecurityChallenge(new DOMParser().parseFromString(response.html, "text/html"), url.hostname));
+        if (challenge || response.status === 403 || response.status === 429) {
+          navigationState.prefetchPausedUntil = Date.now() + 60000;
+          navigationState.challengeTab = challenge ? url.href : null;
+        }
+      }).catch(() => {}).finally(() => { busy = false; });
+    }, 140);
+  }
+  for (const type of ["pointerover", "focusin"]) document.addEventListener(type, schedule, { passive: true });
+  for (const type of ["pointerout", "focusout"]) document.addEventListener(type, event => {
+    if (candidate?.contains(event.target) && !candidate.contains(event.relatedTarget)) cancelIntent();
+  }, { passive: true });
+  document.addEventListener("click", cancelIntent, true);
+  window.addEventListener("pagehide", () => {
+    cancelIntent();
+    navigationState.challengeTab = null;
+    navigationState.prefetchPausedUntil = 0;
+    clearPageDataCache();
+  });
   window.history.replaceState({ ...window.history.state, hltvMd3Spa: true }, "", nativeLocation.href);
   window.history.scrollRestoration = "manual";
   document.addEventListener("click", (event) => {
