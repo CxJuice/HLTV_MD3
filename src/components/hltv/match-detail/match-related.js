@@ -26,7 +26,6 @@ function buildMatchRelated(columns, badges) {
     group.setAttribute("aria-labelledby", heading.id);
     const list = createElement("div", "md3md-related-list");
     group.append(heading);
-    if (state === "live") group.append(createElement("p", "md3md-muted", "Live scores show rounds, with maps won in parentheses."));
     group.append(list);
     groups.set(state, { group, list, count });
     section.append(group);

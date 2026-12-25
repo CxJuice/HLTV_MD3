@@ -97,7 +97,7 @@
       height: 36px;
       vertical-align: middle;
     }
-    & thead td:first-child { border-radius: 9px 0 0 9px; box-shadow: inset 3px 0 var(--side); }
+    & thead td:first-child { border-radius: 9px 0 0 9px; }
     & thead :is(td,th):last-child { border-radius: 0 9px 9px 0; }
     & .teamName { display: flex; gap: 4px; align-items: center; margin-left: 8px; }
     & .teamName img { max-height: 20px; max-width: 22px; object-fit: contain; }
@@ -169,8 +169,8 @@
       font-size: clamp(12px, 1.25cqi, 14px);
       font-weight: 500;
     }
-    & .gamelogBox.winnerCT { box-shadow: inset 3px 0 #54bcfa; background: #183952; }
-    & .gamelogBox.winnerTERRORIST { box-shadow: inset 3px 0 #f9bf45; background: #433623; }
+    & .gamelogBox.winnerCT { background: #183952; }
+    & .gamelogBox.winnerTERRORIST { background: #433623; }
     & .gamelogBox.roundStart { color: #d2deed; background: #26394b; }
   }
   & :is(.live-demo-page-hud,.live-demo-phone-hud) .live-demo-hud {

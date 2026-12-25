@@ -1,14 +1,72 @@
 import { playerPagination } from "../components/hltv/player-pagination.js";
-import { createFilterPanel, mountMobileFilters } from '../components/selection/filters.js';
+import { createFilterGroup, createFilterPanel, mountMobileFilters } from '../components/selection/filters.js';
 import { readMiniGames } from "../data/mini-games.js";
-import { sourceText, sourceImage } from "../data/source.js";
+import { sourceText } from "../data/source.js";
 import { createElement } from "../components/foundation/element.js";
 import { createCard } from "../components/containment/card.js";
-import { appendDataImage, appendPlayerFlag } from "../components/media/image.js";
+import { setPlayerCountry } from "../components/media/image.js";
+import { createNativeControl } from "../components/inputs/native-control.js";
+import { location } from "../core/navigation.js";
 import { dataAnchor } from "../components/navigation/link.js";
+import { addStatsAgeFilter } from "../components/hltv/stats/age-filter.js";
 
 import { createActionLink } from "../components/actions/button.js";
 import { installPlayerExplorerStyles } from "../components/hltv/player-explorer/styles.js";
+
+// The source has one container for all headers. Give each header its own
+// disclosure so the generic filter decorator can bind them independently.
+function advancedFilters(source) {
+  const filters = createElement("div", "md3pe-filter-source");
+  filters.append(createElement("h2", "md3-filter-title", "Advanced filters"));
+  for (const header of source.querySelectorAll(".filter-column-header")) {
+    const title = header.textContent.trim();
+    const content = header.nextElementSibling;
+    if (!content || ["Period", "Status", "Team level", "Maps"].includes(title)) continue;
+    const group = createFilterGroup({ title, open: header.classList.contains("open") || !!content.querySelector(".selected:not(:first-child)") });
+    const body = group.lastElementChild;
+    const range = content.querySelector(".filter-age-range");
+    const search = content.querySelector("[data-country-search]");
+    if (range) {
+      body.append(range);
+      addStatsAgeFilter(body, group.firstElementChild);
+      range.remove();
+      body.querySelectorAll("input").forEach(input => input.classList.add("filter-age-input"));
+    } else if (search) {
+      // Preserve repeated country keys and the server's remove-one links.
+      const params = new URLSearchParams(location.search);
+      params.delete("offset");
+      const input = createNativeControl({ className: "md3pe-search", ariaLabel: title });
+      input.type = "search";
+      input.placeholder = search.placeholder;
+      const matches = createElement("div", "md3pe-matches");
+      const selected = params.getAll("country");
+      let countries;
+      try { countries = JSON.parse(search.dataset.countrySearch).filter(c => !selected.includes(c)); }
+      catch { countries = []; }
+      input.oninput = () => {
+        matches.replaceChildren();
+        const term = input.value.trim().toLowerCase();
+        if (!term) return;
+        for (const country of countries.filter(c => c.toLowerCase().includes(term)).slice(0, 10)) {
+          const next = new URLSearchParams(params);
+          next.append("country", country);
+          matches.append(dataAnchor(location.pathname + "?" + next, "md3-filter-option", country));
+        }
+      };
+      input.onkeydown = e => {
+        if (e.key === "Enter" && !e.isComposing) matches.firstElementChild?.click();
+      };
+      body.append(input, matches, ...content.querySelectorAll(".filter-country"));
+    } else {
+      const links = content.querySelectorAll("a.sidebar-single-line-item");
+      if (links.length) body.append(...links);
+      else body.append(...content.children);
+    }
+    filters.append(group);
+  }
+  return filters;
+}
+
 function rebuildPlayerExplorerPage() {
   const columns = document.querySelector(".colCon");
   const source = document.querySelector(".contentCol .player-explorer");
@@ -30,6 +88,16 @@ function rebuildPlayerExplorerPage() {
   quickHeading.append(createElement("h2", "md3pe-section-title", "Filters"), createActionLink("/players/explore", "md3pe-reset", "Reset", { compact: true }));
   quickCard.append(quickHeading);
   quickFilters.classList.add("md3pe-quick-filters");
+  for (const form of quickFilters.querySelectorAll("form[data-select-navigation]")) {
+    const select = form.querySelector("select")?.cloneNode(true);
+    if (!select?.querySelector("option[data-link]")) continue;
+    select.setAttribute("aria-label", form.previousElementSibling.textContent.trim());
+    for (const option of select.options) option.value = option.dataset.link;
+    select.onchange = () => {
+      if (/^\/players\/explore(?:\?|$)/.test(select.value)) location.assign(select.value);
+    };
+    form.replaceWith(select);
+  }
   quickCard.append(quickFilters);
   const directory = createCard({ tag: "section", className: "md3pe-card md3pe-directory", label: void 0 });
   const directoryHeader = createElement("header", "md3pe-directory-header");
@@ -40,10 +108,13 @@ function rebuildPlayerExplorerPage() {
   if (count) {
     const previous = listSource.querySelector(".pagination-prev[href]:not(.inactive)");
     const next = listSource.querySelector(".pagination-next[href]:not(.inactive)");
-    actions.append(playerPagination("Player explorer pages", count, previous, next));
+    const pager = playerPagination("Player explorer pages", count, previous, next);
+    actions.append(pager);
+    listSource.querySelector(".pagination-bottom")?.replaceWith(pager.cloneNode(true));
   }
   directoryHeader.append(directoryTitle, actions);
   directory.append(directoryHeader);
+  listSource.classList.remove("standard-box");
   listSource.classList.add("md3pe-list-source");
   head.classList.add("md3pe-head");
   head.setAttribute("aria-label", "Sort player results");
@@ -58,93 +129,59 @@ function rebuildPlayerExplorerPage() {
   rows.forEach((row) => {
     const summary = row.querySelector(":scope > summary.explorer-summary");
     if (!summary) return;
-    const playerSource = summary.querySelector(".explorer-player");
-    const teamSource = summary.querySelector(".explorer-team");
-    const faceitSource = summary.querySelector(".explorer-faceit");
-    const formSource = summary.querySelector(".explorer-form");
-    const imageData = sourceImage(playerSource, ".explorer-picture", 80);
-    const nickname = sourceText(playerSource, [".explorer-nick-line"]) || imageData?.alt?.match(/'([^']+)'/)?.[1] || imageData?.alt?.split(/\s+/)[0] || "Player";
-    const realName = sourceText(playerSource, [".explorer-realname"]);
-    const status = sourceText(playerSource, [".explorer-status"]);
-    const teamImage = sourceImage(teamSource, ".explorer-team-logo", 48);
-    const teamName = sourceText(teamSource, [".explorer-team-name"]) || teamImage?.alt || "";
-    const identity = createElement("div", "md3pe-cell md3pe-player");
-    const portrait = createElement("span", "md3pe-player-portrait");
-    if (imageData) appendDataImage(portrait, imageData, "md3pe-player-image", imageData.alt || nickname);
-    else portrait.setAttribute("aria-hidden", "true");
-    const playerCopy = createElement("span", "md3pe-player-copy");
-    const nick = createElement("strong", "md3pe-nickname", nickname);
-    const flag = sourceImage(playerSource, ".explorer-flag", 30);
-    if (flag) {
-      const image = appendPlayerFlag(nick, flag, "md3pe-flag");
-      if (image) nick.prepend(image);
-    }
-    playerCopy.append(nick);
-    if (realName) playerCopy.append(createElement("span", "md3pe-real-name", realName));
-    if (status && status !== teamName && (teamName || status !== "Free agent")) playerCopy.append(createElement("span", "md3pe-status", status));
-    identity.append(portrait, playerCopy);
-    const team = createElement("div", "md3pe-cell md3pe-team");
-    if (teamImage) appendDataImage(team, teamImage, "md3pe-team-logo", teamName || teamImage.alt);
-    team.append(createElement("span", "md3pe-team-name", teamName || (status === "Free agent" ? "Free agent" : "No team")));
-    const makeValue = (selector, className, fallback = "—") => {
-      const value = sourceText(summary, [selector]);
-      const cell = createElement("span", "md3pe-cell " + className, value || fallback);
-      return cell;
+    // Keep the original images, links and outcome text. Only the summary
+    // changes, so HTMX still owns the details target and its toggle handler.
+    const cell = key => {
+      const el = summary.querySelector(".explorer-col-" + key) || createElement("div");
+      el.className = "md3pe-cell md3pe-" + key;
+      return el;
     };
-    const age = makeValue(".explorer-col-age", "md3pe-age");
-    const maps = makeValue(".explorer-col-maps", "md3pe-maps");
-    const form = createElement("span", "md3pe-cell md3pe-form");
-    const formItems = Array.from(formSource?.querySelectorAll(".explorer-outcome") || []);
-    if (formItems.length) {
-      formItems.forEach((item) => {
-        const outcome = createElement("span", "md3pe-form-item", item.textContent.trim());
-        if (item.classList.contains("explorer-outcome-win")) outcome.classList.add("is-win");
-        else if (item.classList.contains("explorer-outcome-loss")) outcome.classList.add("is-loss");
-        else outcome.classList.add("is-draw");
-        outcome.setAttribute("aria-label", item.textContent.trim() === "W" ? "Win" : item.textContent.trim() === "L" ? "Loss" : "Draw");
-        form.append(outcome);
-      });
-    } else form.append(createElement("span", "md3pe-muted", "—"));
-    const faceit = createElement("span", "md3pe-cell md3pe-faceit");
-    const faceitLink = faceitSource?.querySelector("a[href]");
-    const faceitValue = sourceText(faceitSource, ["a", ".explorer-col-faceit"]) || "—";
-    if (faceitLink) {
-      const link = dataAnchor(faceitLink.getAttribute("href"), "md3pe-faceit-link", faceitValue);
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      if (faceitLink.title) link.title = faceitLink.title;
-      faceit.append(link);
-    } else faceit.append(createElement("span", "md3pe-muted", faceitValue));
-    const rating = makeValue(".explorer-col-rating", "md3pe-rating");
-    rating.setAttribute("aria-label", "Rating 3.0");
+    const player = cell("player");
+    const team = cell("team");
+    player.querySelector(".explorer-mobile-team")?.remove();
+    const status = player.querySelector(".explorer-status");
+    const names = player.querySelector(".explorer-names");
+    const nick = player.querySelector(".explorer-nick-line");
+    const flag = nick?.querySelector(".explorer-flag");
+    if (flag) setPlayerCountry(nick, flag);
+    if (status && names) {
+      if (!team.textContent.trim() && status.classList.contains("explorer-status-free-agent")) team.append(status);
+      else names.append(status);
+    }
+    for (const [selector, cls] of Object.entries({
+      ".explorer-picture":"player-image", ".explorer-names":"player-copy", ".explorer-nick-line":"nickname",
+      ".explorer-realname":"real-name", ".explorer-status":"status", ".explorer-flag":"flag",
+      ".explorer-team-name":"team-name", ".explorer-team-logo":"team-logo"
+    })) {
+      for (const el of summary.querySelectorAll(selector)) el.classList.replace(selector.slice(1), "md3pe-" + cls);
+    }
+    if (!team.textContent.trim()) team.append("—");
+    const form = cell("form");
+    for (const item of form.children) {
+      const result = item.textContent.trim();
+      const outcome = result === "W" ? "Win" : result === "L" ? "Loss" : "Draw";
+      item.className = "md3pe-form-item is-" + outcome.toLowerCase();
+      item.setAttribute("aria-label", outcome);
+    }
+    if (!form.textContent.trim()) form.append("—");
+    const faceit = cell("faceit");
+    faceit.querySelector("a")?.classList.add("md3pe-faceit-link");
+    const age = cell("age"), maps = cell("maps"), rating = cell("rating");
+    for (const [el, label] of [[age, "Age"], [maps, "Maps"], [faceit, "FACEIT"], [rating, "Rating 3.0"]]) {
+      if (!el.textContent.trim()) el.append("—");
+      el.prepend(createElement("small", "md3pe-label", label));
+    }
+    summary.replaceChildren(player, team, age, maps, form, faceit, rating);
     summary.classList.add("md3pe-summary");
-    summary.replaceChildren(identity, team, age, maps, form, faceit, rating);
     row.classList.add("md3pe-row");
   });
-  if (!rows.length && !listSource.textContent.replace(head.textContent, "").trim()) {
+  if (!rows.length && !table.querySelector(".explorer-empty")) {
     directory.append(createElement("p", "md3pe-muted", "No players match these filters."));
   }
   directory.append(listSource);
   const context = createElement("div", "md3pe-context");
   const filterCard = createFilterPanel({ tag: "section", className: "md3pe-card md3pe-filter-card" });
-  filterSource.classList.add("md3pe-filter-source");
-  const duplicateQuickFilters = /* @__PURE__ */ new Set(["period", "status", "team level", "maps"]);
-  Array.from(filterSource.querySelectorAll(".filter-column-con > .filter-column-header")).forEach((filterHeading) => {
-    const label = filterHeading.textContent.replace(/\s+/g, " ").trim().toLocaleLowerCase();
-    if (!duplicateQuickFilters.has(label)) return;
-    filterHeading.nextElementSibling?.remove();
-    filterHeading.remove();
-  });
-  const filterTitle = filterSource.querySelector(".sidebar-headline");
-  if (filterTitle) filterTitle.textContent = "Advanced filters";
-  filterSource.querySelectorAll('.filter-age-input').forEach((input, index) => {
-    if (input.labels?.length || input.hasAttribute('aria-label') || input.hasAttribute('aria-labelledby')) return;
-    const label = input.parentElement?.querySelector(':scope > .text-ellipsis');
-    if (!label?.textContent.trim()) return;
-    label.id ||= `md3pe-age-label-${index}`;
-    input.setAttribute('aria-labelledby', label.id);
-  });
-  filterCard.append(filterSource);
+  filterCard.append(advancedFilters(filterSource));
   if (readMiniGames().has("/game/timeline")) {
     actions.prepend(createActionLink("/game/timeline", "md3pe-game-action", "Play Timeline", { compact: true }));
   }

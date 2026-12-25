@@ -93,7 +93,7 @@ html[data-hltv-md3] #hltv-md3-theme-settings .md3-settings-back:hover {backgroun
 #hltv-md3-theme-settings .md3-settings-row:last-child {padding-bottom:0}
 #hltv-md3-theme-settings .md3-settings-row+.md3-settings-row {border-top:1px solid var(--md-sys-color-outline-variant)}
 #hltv-md3-theme-settings :is(button,md-switch,md-outlined-text-field,md-outlined-select,select,summary,input) {scroll-margin-top:88px}
-#hltv-md3-theme-settings .md3-theme-advanced {border-top:1px solid var(--md-sys-color-outline-variant);margin-bottom:-8px}
+#hltv-md3-theme-settings .md3-theme-advanced {background:transparent;padding:0;border:0;border-radius:0;min-width:0;border-top:1px solid var(--md-sys-color-outline-variant);margin-bottom:-8px}
 #hltv-md3-theme-settings .md3-theme-advanced summary {
   display:flex;
   align-items:center;
