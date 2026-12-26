@@ -1,3 +1,4 @@
+import { createPageRoot, createPageLayout } from "../layout/page-root.js";
 import { mountMobileFilters } from '../components/selection/filters.js';
 import { buildOngoingEventsSection } from '../components/hltv/events/ongoing-section.js';
 import { createElement } from "../components/foundation/element.js";
@@ -9,16 +10,25 @@ import { buildEventsFilters } from "../components/hltv/events/filters.js";
 import { installEventsArchiveStyles, installEventsStyles } from "../components/hltv/events/styles.js";
 
 import { buildUpcomingEventCard } from "../components/hltv/events/upcoming-event-card.js";
+
+function appendEventLayout(root, layout, sidebar, asideClass) {
+  const filters = buildEventsFilters(sidebar);
+  if (filters) {
+    const aside = createElement("aside", asideClass);
+    aside.append(filters);
+    layout.prepend(aside);
+  }
+  root.append(layout);
+  mountMobileFilters(layout, filters, "events");
+}
+
 function rebuildEventsArchivePage() {
   const columns = document.querySelector(".colCon");
   const source = document.querySelector(".contentCol > .events-page");
   const sidebar = document.querySelector(".leftCol .events-page");
   if (!columns || !source || document.getElementById("hltv-md3-events-archive-root")) return;
-  const root = createElement("main", "md3ea-root");
-  root.id = "hltv-md3-events-archive-root";
-  root.setAttribute("aria-label", "Events archive");
-  const layout = createElement("div", "md3ea-layout");
-  const main = createElement("div", "md3ea-main");
+  const root = createPageRoot("events-archive", "md3ea-root", "Events archive");
+  const { layout, main } = createPageLayout("md3ea");
   const heading = createElement("header", "md3ea-heading");
   const headingCopy = createElement("div", "md3ea-heading-copy");
   headingCopy.append(createElement("p", "md3ea-eyebrow", "HLTV · EVENTS"));
@@ -48,13 +58,7 @@ function rebuildEventsArchivePage() {
   }
   const bottomPagination = buildEventsArchivePagination(source.querySelector(".pagination-component.pagination-bottom") ? source : null, "pagination-bottom");
   if (bottomPagination) main.append(bottomPagination);
-  const aside = createElement("aside", "md3ea-aside");
-  const filters = buildEventsFilters(sidebar);
-  if (filters) aside.append(filters);
-  layout.append(main);
-  if (aside.childElementCount) layout.insertBefore(aside, filters ? main : null);
-  root.append(layout);
-  mountMobileFilters(layout, filters, 'events');
+  appendEventLayout(root, layout, sidebar, "md3ea-aside");
   columns.classList.add("md3-events-archive-mounted");
   columns.append(root);
   installEventsArchiveStyles();
@@ -64,11 +68,8 @@ function rebuildEventsPage() {
   const source = document.querySelector(".contentCol .events-page");
   const sidebar = document.querySelector(".leftCol .events-page");
   if (!grid || !source || document.getElementById("hltv-md3-events-root")) return;
-  const root = createElement("main", "md3-events-root");
-  root.id = "hltv-md3-events-root";
-  root.setAttribute("aria-label", "Counter-Strike events");
-  const layout = createElement("div", "md3e-layout");
-  const main = createElement("div", "md3e-main");
+  const root = createPageRoot("events", "md3-events-root", "Counter-Strike events");
+  const { layout, main } = createPageLayout("md3e");
   const ongoing = buildOngoingEventsSection(source);
   if (ongoing) main.append(ongoing);
   const months = Array.from(source.querySelectorAll('.events-holder > .events-month'));
@@ -88,13 +89,7 @@ function rebuildEventsPage() {
     }
     if (section.children.length > 1) main.append(section);
   });
-  const aside = createElement("aside", "md3e-aside");
-  const filters = buildEventsFilters(sidebar);
-  if (filters) aside.append(filters);
-  layout.append(main);
-  if (aside.childElementCount) layout.insertBefore(aside, filters ? main : null);
-  root.append(layout);
-  mountMobileFilters(layout, filters, 'events');
+  appendEventLayout(root, layout, sidebar, "md3e-aside");
   grid.classList.add("md3-events-mounted");
   grid.append(root);
   installEventsStyles();

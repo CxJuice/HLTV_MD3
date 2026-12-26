@@ -1,3 +1,4 @@
+import { createPageRoot, createPageLayout } from "../layout/page-root.js";
 import { normalizeRoutePath } from "../core/routes.js";
 import { commitStartupPageRender } from "../core/startup.js";
 import { location } from "../core/navigation.js";
@@ -71,10 +72,7 @@ function rebuildGenericContentPage() {
   const sideSources = Array.from(columns.children).filter((child) => child !== source && child.matches(".leftCol,.rightCol") && child.textContent.replace(/\s+/g, " ").trim().length > 12);
   if (!source.children.length && !sideSources.length) return;
   installGenericPageStyles();
-  const root = createElement("main", "md3x-root");
-  root.id = "hltv-md3-generic-root";
-  root.dataset.hltvMd3Route = normalizeRoutePath(location.pathname);
-  root.setAttribute("aria-label", title || "HLTV page");
+  const root = createPageRoot("generic", "md3x-root", title || "HLTV page", normalizeRoutePath(location.pathname));
   const search = route === "/search" && source.querySelector(":scope > .search");
   if (search) {
     buildSiteSearch(search, root);
@@ -84,8 +82,7 @@ function rebuildGenericContentPage() {
   }
   const hero = createElement("header", "md3x-hero");
   hero.append(createElement("p", "md3x-kicker", normalizeRoutePath(location.pathname).split("/").filter(Boolean).slice(0, 2).join(" / ") || "HLTV"), createElement("h1", "md3x-title", title));
-  const layout = createElement("div", "md3x-layout");
-  const main = createElement("div", "md3x-main");
+  const { layout, main } = createPageLayout("md3x");
   if (source.querySelector(".bc-article-not-available-hubs")) main.classList.add("md3x-regional");
   const rules = source.querySelector(".fantasy-rules");
   const mainContent = rules ? buildFantasyRules(rules) : buildGenericColumnContent(source, { title });
@@ -97,7 +94,6 @@ function rebuildGenericContentPage() {
     if (content) aside.append(content);
   });
   if (!main.childElementCount && !aside.childElementCount) return;
-  layout.append(main);
   if (aside.childElementCount) layout.insertBefore(aside, aside.querySelector(".md3-filter-panel,.md3-filter-group") ? main : null);
   root.append(hero, layout);
   columns.classList.add("md3x-mounted");

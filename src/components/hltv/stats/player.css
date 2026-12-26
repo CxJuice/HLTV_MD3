@@ -2,20 +2,23 @@
   .md3sp-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
   .md3ts-copy{margin-right:auto}
   .md3ts-profile{display:inline-flex;align-items:center;gap:5px;min-height:36px}
-  .md3sp-content>.standard-box,.compare-card,.compare-box,.columns .standard-box{border-radius:16px;background:var(--sheet);border:1px solid var(--line);color:var(--ink)}
-  .stats-top-menu>.tabs{display:grid;grid-template-columns:repeat(var(--tab-count),minmax(0,1fr));margin:6px 0;width:100%;height:auto;gap:4px;padding:5px;border:1px solid var(--line);border-radius:22px;background:var(--sheet);overflow:visible}
+  .md3sp-content>.standard-box,.compare-card,.compare-box,.columns .standard-box{border-radius:var(--md3-panel-corner);background:var(--sheet);border:1px solid var(--line);color:var(--ink)}
+  .stats-top-menu>.tabs{display:grid;grid-template-columns:repeat(var(--tab-count),minmax(0,1fr));margin:6px 0;width:100%;height:auto;gap:4px;padding:5px;border:1px solid var(--line);border-radius:var(--md3-panel-corner);background:var(--sheet);overflow:visible}
   .stats-top-menu .tabs:not(.context-tabs){background:var(--soft);border:0}
   .stats-top-menu .stats-top-menu-item{white-space:normal;min-width:0;overflow-wrap:anywhere}
   .stats-top-menu .stats-top-menu-item.selected{background:var(--selected);color:var(--md-sys-color-on-secondary-container)}
   .stats-filter-title-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
   .summary,.md3sp-content>.columns,.stats-quick-navigation-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin:0 0 16px}
   :is(.summary,.md3sp-content>.columns)>.col{width:auto;max-width:none;min-width:0;margin:0}
-  .summary-box{border-radius:16px;padding:12px;background:var(--soft);height:100%}
+  .summary-box{border-radius:var(--md3-panel-corner);padding:12px;background:var(--soft);height:100%}
   .summary-box .value{font-size:22px;line-height:1.3;font-weight:650;color:var(--ink)}
   .summary-box .description{font-size:13px;color:var(--muted)}
   .md3ts-scroll table.stats-table{table-layout:auto;min-width:100%;width:max-content;max-width:none}
   .md3ts-scroll .stats-table :is(th,td){width:auto;max-width:none;white-space:nowrap;text-overflow:clip}
+  .stats-player-career .stats-table :is(th,td){text-align:center}
+  .stats-player-career .stats-table tfoot{background:var(--soft);font-weight:600}
   .md3ts-scroll .stats-table :is(.time,.dynamic-map-name-full){max-width:none;width:auto}
+  .md3ts-scroll .stats-matches-table :is(th,td):first-child{text-align:center}
   .md3ts-scroll :is(td,th).gtSmartphone-only{display:table-cell!important}
   .md3ts-scroll td>div.gtSmartphone-only{display:block!important}
   .md3ts-scroll :is(td,th,td>div).smartphone-only{display:none!important}
@@ -24,20 +27,20 @@
   .md3ts-tools #stats-sidebar .search-input-con{grid-column:1/-1}
   .md3ts-tools #stats-sidebar :is(.search-typeahead,.navsearchinput){width:100%;max-width:none}
   .role-stats-section-title-wrapper :is(.row-stats-section-score-100,.role-stats-section-role-note,.role-stats-section-role-note span){color:var(--muted)!important}
-  .similar-player-row,.toggle-fast-multi-kills-only{background:var(--soft);border-radius:12px}
+  .similar-player-row,.toggle-fast-multi-kills-only{background:var(--soft);border-radius:var(--md-sys-shape-corner-medium)}
   .toggle-fast-multi-kills-only a[href]{display:block;color:var(--accent)!important;padding:6px 10px;font-size:13px;white-space:nowrap}
   :is(.similar-player-team span,.similar-player-similarity,.similar-radar-hint,.weapon-type-label,.weapon-type-share,.compare-card-maps,.compare-card-add){color:var(--muted)}
   .similar-player-similarity .bold{color:var(--ink)}
   .pagination-component{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 0;color:var(--muted)}
   .pagination-component :is(.pagination-prev,.pagination-next){display:grid;place-items:center;width:38px;height:38px;margin:0;background:var(--soft);border-radius:50%}
-  .stats-quick-navigation{margin:0;min-width:0;width:auto;background:var(--soft);border-radius:16px;box-shadow:none}
+  .stats-quick-navigation{margin:0;min-width:0;width:auto;background:var(--soft);border-radius:var(--md3-panel-corner);box-shadow:none}
   .stats-quick-navigation-description{color:var(--ink)}
   .top-x-box{overflow:hidden}
   /* The comparison filters share one left rail on desktop. Keep each player
      and their menus together when the native section updates in place. */
   .stats-player-compare > .compare-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:16px;align-items:start;background:transparent;border:0;padding:0}
   .compare-card{width:auto;margin:0;min-width:0;padding:14px;gap:12px}
-  .compare-card-picture{border-radius:12px;object-fit:cover}
+  .compare-card-picture{border-radius:var(--md-sys-shape-corner-medium);object-fit:cover}
   .compare-card-nick{white-space:normal;overflow-wrap:anywhere}
   .compare-card-remove,.compare-card-add{color:var(--muted)}
   .compare-card-remove:hover{color:var(--accent);text-decoration:underline}

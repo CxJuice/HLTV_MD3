@@ -1,7 +1,7 @@
 :is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root) .md3r-player-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.5cqi,14px);padding:10px 12px}
 :is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root) .md3r-player-link{
   min-width:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;overflow:hidden;
-  border-radius:14px;background:var(--md-sys-color-surface-container-low);
+  border-radius:var(--md3-panel-corner);background:var(--md-sys-color-surface-container-low);
   color:var(--md-sys-color-on-surface)!important;text-decoration:none!important;
 }
 :is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root) .md3r-player-art{display:block;position:relative;aspect-ratio:1;overflow:hidden}
@@ -14,13 +14,13 @@
   font-size:clamp(12px,1.45cqi,15px);line-height:22px;
 }
 :is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root) .md3r-player-caption strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-:is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root) .md3r-player-flag{flex:none;width:18px;height:12px;object-fit:contain;border-radius:2px}
+:is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root) .md3r-player-flag{flex:none;width:18px;height:12px;object-fit:contain;border-radius:var(--md3-detail-corner)}
 :is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root) .md3r-player-link:is(:hover,:focus-visible){
   background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)!important;
 }
 @container (max-width:550px){
   :is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root) .md3r-player-list{grid-template-columns:repeat(6,minmax(0,1fr));padding:8px}
-  :is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root) .md3r-player-link{grid-column:span 2;border-radius:9px}
+  :is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root) .md3r-player-link{grid-column:span 2;border-radius:var(--md-sys-shape-corner-small)}
   :is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root) .md3r-player-link:nth-child(4):nth-last-child(2){grid-column:2/span 2}
   :is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root) .md3r-player-caption{gap:4px;padding:6px;font-size:clamp(11px,3.2cqi,13px);line-height:18px}
   :is(#hltv-md3-ranking-root,#hltv-md3-valve-ranking-details-root) .md3r-player-flag{width:15px;height:10px}

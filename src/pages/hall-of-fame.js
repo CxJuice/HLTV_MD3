@@ -1,3 +1,4 @@
+import { createPageRoot } from "../layout/page-root.js";
 import { normalizeRoutePath } from "../core/routes.js";
 import { location } from "../core/navigation.js";
 import { installHallOfFameStyles } from "../components/hltv/hall-of-fame/styles.js";
@@ -13,10 +14,7 @@ function rebuildHallOfFamePage() {
   const source = sourceColumn?.querySelector(".hallOfFame-container");
   if (!columns || !source || document.getElementById("hltv-md3-hall-of-fame-root")) return;
   installHallOfFameStyles();
-  const root = createElement("main", "md3hof-root");
-  root.id = "hltv-md3-hall-of-fame-root";
-  root.dataset.hltvMd3Route = route;
-  root.setAttribute("aria-label", "HLTV Hall of Fame");
+  const root = createPageRoot("hall-of-fame", "md3hof-root", "HLTV Hall of Fame", route);
   const intro = createElement("header", "md3hof-hero");
   intro.append(createElement("h1", "md3hof-title", "Hall of Fame"));
   const description = sourceText(source, [".hof-text"]);

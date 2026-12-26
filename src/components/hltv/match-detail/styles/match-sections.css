@@ -4,11 +4,11 @@
   .md3md-channel {
     border: 0;
     padding: 0 4px;
-    border-radius: 12px;
+    border-radius: var(--md-sys-shape-corner-medium);
     background: var(--md-sys-color-surface-container-low);
     /* Material Web forwards ARIA state to its inner button. */
     &:has([data-aria-pressed="true"], [aria-pressed="true"]) { background: var(--md-sys-color-secondary-container); }
-    .md3md-vod-row { min-height: 48px; border-radius: 8px; }
+    .md3md-vod-row { min-height: 48px; border-radius: var(--md-sys-shape-corner-small); }
     .md3md-vod-row small { font-size: 12px; line-height: 16px; }
     .md3md-vod-row:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
   }
@@ -51,7 +51,7 @@
     gap: 4px 12px;
     min-height: 44px;
     padding: 8px 12px;
-    border-radius: 12px;
+    border-radius: var(--md-sys-shape-corner-medium);
     background: var(--md-sys-color-surface-container-low);
   }
   .md3md-history-record, .md3md-history-copy small, .md3md-history-format {
@@ -99,7 +99,7 @@
     padding: 12px;
     gap: 4px 12px;
     border: 0;
-    border-radius: 12px;
+    border-radius: var(--md3-component-card-corner);
     background: var(--md-sys-color-surface-container-low);
     &:is(:hover, :focus-visible) { background: var(--md-sys-color-surface-container-high); }
     .md3n-match-team { font-size: 14px; line-height: 20px; }

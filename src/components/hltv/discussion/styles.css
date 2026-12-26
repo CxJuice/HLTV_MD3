@@ -1,4 +1,4 @@
-html[data-hltv-md3] .md3-discussion.md3-discussion { display:grid!important; gap:20px; min-width:0; padding:clamp(16px,3vw,28px)!important; border:1px solid var(--md-sys-color-outline-variant); border-radius:20px; background:var(--md-sys-color-surface-container-lowest); }
+html[data-hltv-md3] .md3-discussion.md3-discussion { display:grid!important; gap:20px; min-width:0; padding:clamp(16px,3vw,28px)!important; border:1px solid var(--md-sys-color-outline-variant); border-radius:var(--md3-panel-corner); background:var(--md-sys-color-surface-container-lowest); }
 html[data-hltv-md3] .md3-discussion .md3-discussion-header { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
 html[data-hltv-md3] .md3-discussion>.md3-result-section-body { display:grid; gap:20px; min-width:0; }
 html[data-hltv-md3] .md3-discussion .context-comment-embed .text-ellipsis { color:var(--md-sys-color-on-surface-variant)!important; }
@@ -9,14 +9,14 @@ html[data-hltv-md3] .md3-discussion .md3-result-disclosure-toggle svg { width:24
 html[data-hltv-md3] .md3-discussion[data-expanded=true]>.md3-discussion-header .md3-result-disclosure-toggle svg { transform:rotate(180deg); }
 html[data-hltv-md3] .md3-discussion { scroll-margin-top:90px; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-title { margin:0; font-size:22px!important; line-height:1.3; }
-html[data-hltv-md3] .md3-discussion .md3-discussion-count { padding:4px 10px; border-radius:20px; color:var(--md-sys-color-on-secondary-container); background:var(--md-sys-color-secondary-container); font-size:12px; }
+html[data-hltv-md3] .md3-discussion .md3-discussion-count { padding:4px 10px; border-radius:var(--md3-panel-corner); color:var(--md-sys-color-on-secondary-container); background:var(--md-sys-color-secondary-container); font-size:12px; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-source { display:block; grid-area:auto!important; grid-column:1/-1!important; width:100%!important; min-width:0; margin:0!important; padding:0!important; content-visibility:visible!important; contain:none!important; }
 html[data-hltv-md3] .md3-discussion .forum { width:100%!important; min-width:0; margin:0!important; padding:0!important; }
 html[data-hltv-md3] .md3-discussion :is(.children,.threading) { min-width:0; margin:0!important; padding:0!important; border:0!important; }
 html[data-hltv-md3] .md3-discussion .threading[data-threading-reply-parent] { display:block!important; }
 html[data-hltv-md3] .md3-discussion .threading::before,html[data-hltv-md3] .md3-discussion .threading::after { display:none!important; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-conversations { display:grid; gap:16px; min-width:0; }
-html[data-hltv-md3] .md3-discussion .md3-discussion-conversation { min-width:0; padding:0 16px; border:1px solid var(--md-sys-color-outline-variant); border-radius:16px; background:var(--md-sys-color-surface-container-lowest); }
+html[data-hltv-md3] .md3-discussion .md3-discussion-conversation { min-width:0; padding:0 16px; border:1px solid var(--md-sys-color-outline-variant); border-radius:var(--md3-panel-corner); background:var(--md-sys-color-surface-container-lowest); }
 html[data-hltv-md3] .md3-discussion .md3-discussion-replies { min-width:0; margin-inline-start:18px; padding-inline-start:14px; border-inline-start:2px solid var(--md-sys-color-outline-variant); border-top:1px solid var(--md-sys-color-outline-variant); }
 html[data-hltv-md3] .md3-discussion .md3-discussion-post { position:relative!important; min-width:0; max-width:100%; margin:0!important; padding:0!important; border:0!important; border-radius:0!important; background:transparent!important; box-shadow:none!important; scroll-margin-top:90px; content-visibility:visible!important; contain:none!important; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-post::before { display:none!important; }
@@ -30,16 +30,16 @@ html[data-hltv-md3] .md3-discussion .md3-discussion-meta > * { position:static!i
 html[data-hltv-md3] .md3-discussion .md3-discussion-meta::before,html[data-hltv-md3] .md3-discussion .md3-discussion-meta::after { display:none!important; content:none!important; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-number { order:5; flex:none!important; margin-inline-start:auto!important; color:var(--md-sys-color-on-surface-variant)!important; font-size:11px; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-badges { display:inline-flex; order:2; flex:none!important; align-items:center; gap:4px; margin:0!important; padding:0!important; font-size:0; }
-html[data-hltv-md3] .md3-discussion .md3-discussion-flag { order:3; flex:none; width:16px!important; height:11px!important; max-width:16px!important; border-radius:2px!important; }
+html[data-hltv-md3] .md3-discussion .md3-discussion-flag { order:3; flex:none; width:16px!important; height:11px!important; max-width:16px!important; border-radius:var(--md3-detail-corner)!important; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-author { order:1; flex:0 1 auto!important; min-width:0; color:var(--md-sys-color-on-surface)!important; font-size:14px!important; font-weight:650; overflow-wrap:anywhere; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-meta .time { order:4; flex:none!important; min-width:0; color:var(--md-sys-color-on-surface-variant); font-size:11px!important; }
-html[data-hltv-md3] .md3-discussion .md3-discussion-parent { display:grid; grid-column:2; gap:3px; min-width:0; margin-top:8px; padding:8px 12px; border-inline-start:2px solid var(--md-sys-color-primary); border-radius:0 10px 10px 0; background:var(--md-sys-color-surface-container-low); text-decoration:none!important; color:var(--md-sys-color-on-surface-variant)!important; }
+html[data-hltv-md3] .md3-discussion .md3-discussion-parent { display:grid; grid-column:2; gap:3px; min-width:0; margin-top:8px; padding:8px 12px; border-inline-start:2px solid var(--md-sys-color-primary); border-radius:0 var(--md-sys-shape-corner-medium) var(--md-sys-shape-corner-medium) 0; background:var(--md-sys-color-surface-container-low); text-decoration:none!important; color:var(--md-sys-color-on-surface-variant)!important; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-quote-author { font-size:11px; font-weight:650; color:var(--md-sys-color-primary); }
 html[data-hltv-md3] .md3-discussion .md3-discussion-quote-text { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-body { grid-column:2; min-width:0; padding:8px 0 10px!important; margin:0; color:var(--md-sys-color-on-surface)!important; font-size:14px!important; line-height:1.7!important; white-space:pre-wrap; overflow-wrap:anywhere; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-body :is(pre,code) { max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-body a { color:var(--md-sys-color-primary)!important; text-decoration:underline; }
-html[data-hltv-md3] .md3-discussion .md3-discussion-image { display:block; width:auto!important; height:auto!important; max-width:min(100%,480px)!important; max-height:300px; object-fit:contain; border-radius:12px!important; }
+html[data-hltv-md3] .md3-discussion .md3-discussion-image { display:block; width:auto!important; height:auto!important; max-width:min(100%,480px)!important; max-height:300px; object-fit:contain; border-radius:var(--md-sys-shape-corner-medium)!important; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-footer { position:static!important; display:flex!important; grid-column:2; flex-wrap:wrap; align-items:center; justify-content:flex-start!important; gap:6px 12px; min-width:0; height:auto!important; min-height:40px; padding:0!important; border:0!important; color:var(--md-sys-color-on-surface-variant); background:transparent!important; font-size:12px!important; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-footer > :not([data-md3-component=button],.plus-button-container) { position:static!important; float:none!important; }
 /* HLTV's absolute fire layer is 200% of its containing block before scaling.
@@ -52,7 +52,7 @@ html[data-hltv-md3] .md3-discussion .plus-button-container > .fire {
   left:50%; top:15px; bottom:auto; z-index:-1; pointer-events:none;
 }
 html[data-hltv-md3] .md3-discussion .plus-button-container > .md3-discussion-vote { margin:0!important; }
-html[data-hltv-md3] .md3-discussion .md3-discussion-vote { display:inline-flex!important; position:static!important; align-items:center; justify-content:center; gap:4px; min-width:48px; min-height:40px; padding:4px 8px!important; border:1px solid var(--md-sys-color-outline-variant)!important; border-radius:20px!important; background:transparent!important; color:var(--md-sys-color-on-surface-variant)!important; font-size:12px!important; line-height:1!important; }
+html[data-hltv-md3] .md3-discussion .md3-discussion-vote { display:inline-flex!important; position:static!important; align-items:center; justify-content:center; gap:4px; min-width:48px; min-height:40px; padding:4px 8px!important; border:1px solid var(--md-sys-color-outline-variant)!important; border-radius:var(--md3-panel-corner)!important; background:transparent!important; color:var(--md-sys-color-on-surface-variant)!important; font-size:12px!important; line-height:1!important; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-vote.lit {
   background:var(--litForumCounterBg,#efa446)!important;
   color:var(--litForumCounterText,#650707)!important;
@@ -63,16 +63,16 @@ html[data-hltv-md3] .md3-discussion .md3-discussion-vote .slide-wrapper,html[dat
 html[data-hltv-md3] .md3-discussion .md3-discussion-thread-toggle { position:relative!important; order:1; --md-text-button-container-height:40px; font-size:12px; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-fan { order:3; display:flex; flex:0 1 auto!important; flex-wrap:wrap; align-items:center; gap:4px; min-width:0; margin-inline-start:auto!important; font-size:0!important; color:var(--md-sys-color-on-surface-variant); }
 html[data-hltv-md3] .md3-discussion .md3-discussion-fan > * { font-size:11px; }
-html[data-hltv-md3] .md3-discussion :is(.fan-con,.badges) img { width:auto!important; height:16px!important; max-width:24px!important; max-height:16px!important; object-fit:contain; border-radius:2px!important; }
+html[data-hltv-md3] .md3-discussion :is(.fan-con,.badges) img { width:auto!important; height:16px!important; max-width:24px!important; max-height:16px!important; object-fit:contain; border-radius:var(--md3-detail-corner)!important; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-status,html[data-hltv-md3] .md3-discussion .md3-discussion-empty { margin:0; color:var(--md-sys-color-on-surface-variant); font-size:12px; }
-html[data-hltv-md3] .md3-discussion .thread-message { margin-top:12px; padding:14px; border-radius:12px; background:var(--md-sys-color-surface-container-low); }
+html[data-hltv-md3] .md3-discussion .thread-message { margin-top:12px; padding:14px; border-radius:var(--md-sys-shape-corner-medium); background:var(--md-sys-color-surface-container-low); }
 html[data-hltv-md3] .md3-discussion :is(a,[role=button]):focus-visible { outline:2px solid var(--md-sys-color-primary); outline-offset:2px; }
-html[data-hltv-md3] .md3-discussion .md3-discussion-post:focus { outline:2px solid var(--md-sys-color-primary); outline-offset:3px; border-radius:8px!important; }
+html[data-hltv-md3] .md3-discussion .md3-discussion-post:focus { outline:2px solid var(--md-sys-color-primary); outline-offset:3px; border-radius:var(--md-sys-shape-corner-small)!important; }
 html[data-hltv-md3] .md3-discussion .md3-discussion-source img { max-width:100%; }
 html[data-hltv-md3] .md3-discussion .forumgallerypicture .thumb {
   display:inline-grid; min-width:44px; min-height:44px; max-width:100%; vertical-align:middle;
-  align-items:center; justify-items:center; overflow:hidden; border-radius:10px;
+  align-items:center; justify-items:center; overflow:hidden; border-radius:var(--md-sys-shape-corner-medium);
   background:var(--md-sys-color-surface-container-high);
 }
 html[data-hltv-md3] .md3-discussion .forumgallerypicture .thumb picture { min-width:0; max-width:100%; }

@@ -4,6 +4,7 @@ import { installUserscriptStyle } from "../../../core/styles.js";
 import { supportFilterMenus, installToolsToggle, decorateFilterControls } from "./filter-controls.js";
 import styles from "../team-stats/team-stats.css";
 import { prepareStatsTools } from "./tools.js";
+import { installStatsSort } from "./table-sort.js";
 import overviewStyles from "./overview.css";
 import controlStyles from "./filter-controls.css";
 
@@ -56,6 +57,7 @@ function decorateSection(root, source, label, header, decorate) {
     });
   }
   for (const table of source.querySelectorAll(":scope > table.stats-table, :scope > .fullCareer > table.stats-table")) {
+    if (table.matches(".player-ratings-table:not(.no-sort)") && !table.querySelector("th.md3ts-sort")) installStatsSort(table);
     const scroll = createElement("div", "md3ts-scroll");
     scroll.tabIndex = 0;
     scroll.setAttribute("role", "region");

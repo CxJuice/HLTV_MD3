@@ -1,3 +1,4 @@
+import { createPageRoot, createPageLayout } from "../layout/page-root.js";
 import { createStatus } from "../components/communication/status.js";
 import { installNewsArchiveStyles, installArticleStyles } from "../components/hltv/news/styles.js";
 import { createElement } from "../components/foundation/element.js";
@@ -17,15 +18,12 @@ function rebuildNewsArchivePage() {
   const listSource = source?.querySelector(".standard-box.standard-list");
   if (!columns || !source || !listSource || columns.querySelector("#hltv-md3-news-archive-root")) return;
   installNewsArchiveStyles();
-  const root = createElement("main", "md3na-root");
-  root.id = "hltv-md3-news-archive-root";
-  root.setAttribute("aria-label", "HLTV news archive");
+  const root = createPageRoot("news-archive", "md3na-root", "HLTV news archive");
   const heading = createElement("header", "md3na-heading");
   heading.append(createElement("h1", "md3na-title", sourceText(source, [".newsheader"]) || "News archive"));
   const sourceCount = source.querySelectorAll(".standard-box.standard-list > .newsline.article").length;
   heading.append(createElement("span", "md3na-count", sourceCount + (sourceCount === 1 ? " story" : " stories")));
-  const layout = createElement("div", "md3na-layout");
-  const main = createElement("div", "md3na-main");
+  const { layout, main } = createPageLayout("md3na");
   const archive = createCard({ tag: "section", className: "md3na-card", label: void 0 });
   archive.setAttribute("aria-label", "Archived news stories");
   const rows = Array.from(listSource.querySelectorAll(":scope > .newsline.article"));
@@ -78,7 +76,6 @@ function rebuildNewsArchivePage() {
     });
     main.append(navigation);
   }
-  layout.append(main);
   if (filters) layout.prepend(filters);
   root.append(layout);
   columns.classList.add("md3na-mounted");

@@ -46,22 +46,6 @@ html[data-hltv-md3] :is(#hltv-md3-match-detail-root, #hltv-md3-match-stats-root)
       .md3-settings-hint, .md3-settings-version, .md3-settings-row-copy span, .md3-theme-note) {
     color: var(--md-sys-color-on-surface-variant) !important;
   }
-  html[data-hltv-md3] :is(.md3md-timeline, .md3md-event-context, .md3-filter-panel, .md3m-calendar-card,
-      aside.md3n-home-stack .md3n-module:not(.md3n-featured-list), .md3-settings-section) {
-    background-color: var(--md-sys-color-surface-container-low) !important;
-    border-color: transparent !important;
-    border-radius: var(--md-sys-shape-corner-medium) !important;
-    box-shadow: none !important;
-  }
-  html[data-hltv-md3] .md3-filter-panel .md3-filter-group {
-    background-color: var(--md-sys-color-surface-container-high) !important;
-    border-radius: 12px !important;
-  }
-  html[data-hltv-md3] :is(.md3md-card:not(.md3md-event-context), .md3ed-card, .md3r-day-section,
-      .md3r-featured-module, .md3p-data-card, .md3r-list-card) {
-    border-radius: var(--md-sys-shape-corner-medium) !important;
-    border-color: var(--md-sys-color-outline-variant) !important;
-  }
   #hltv-md3-theme-settings .md3-settings-section h3 {
     color: var(--md-sys-color-primary) !important;
     margin-top: 8px !important;
@@ -82,7 +66,6 @@ html[data-hltv-md3] :is(table, .md3m-time, .md3md-score, .md3-font-preview) {
 #hltv-md3-theme-settings .md3-font-settings md-outlined-select {
   min-width: 0;
   width: 100%;
-  --md-outlined-select-text-field-container-shape: var(--md-sys-shape-corner-extra-small);
 }
 .md3-font-preview {
   display: flex;
@@ -91,7 +74,7 @@ html[data-hltv-md3] :is(table, .md3m-time, .md3md-score, .md3-font-preview) {
   justify-content: space-between;
   gap: 6px 12px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--md-sys-shape-corner-medium);
   background: var(--md-sys-color-surface-container-high);
   color: var(--md-sys-color-on-surface);
   overflow-wrap: anywhere;

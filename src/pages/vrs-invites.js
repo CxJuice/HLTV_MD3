@@ -1,3 +1,4 @@
+import { createPageRoot } from "../layout/page-root.js";
 import { createStatus } from "../components/communication/status.js";
 import { createElement } from "../components/foundation/element.js";
 import { sourceText } from "../data/source.js";
@@ -10,9 +11,7 @@ function rebuildVrsInvitesPage() {
   const source = sourceColumn?.querySelector(".ranking");
   const content = source?.querySelector(".ranking-vrs-event-invites");
   if (!columns || !source || !content || document.getElementById("hltv-md3-vrs-invites-root")) return;
-  const root = createElement("main", "md3v-root");
-  root.id = "hltv-md3-vrs-invites-root";
-  root.setAttribute("aria-label", "Upcoming events with VRS invites");
+  const root = createPageRoot("vrs-invites", "md3v-root", "Upcoming events with VRS invites");
   const hero = createElement("header", "md3v-hero");
   hero.append(createElement("p", "md3v-kicker", "Valve Regional Standings"), createElement("h1", "md3v-title", sourceText(content, [".regional-ranking-header"]) || "Upcoming Events with VRS invite"));
   const description = sourceText(content, [".ranking-description"]);

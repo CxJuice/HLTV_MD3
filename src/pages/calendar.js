@@ -1,3 +1,4 @@
+import { createPageRoot } from "../layout/page-root.js";
 import { createStatus } from "../components/communication/status.js";
 import { createNativeButton } from "../components/actions/native-button.js";
 import { buildCalendarMonth } from "../components/hltv/calendar/month.js";
@@ -39,10 +40,7 @@ function rebuildCalendarContent() {
   const source = document.querySelector(".contentCol .calendar-page");
   if (!columns || !source || columns.querySelector("#hltv-md3-calendar-root")) return;
   installCalendarStyles();
-  const root = createElement("main", "md3cal-root");
-  root.id = "hltv-md3-calendar-root";
-  root.dataset.hltvMd3Route = "/calendar";
-  root.setAttribute("aria-label", "Counter-Strike top tier calendar");
+  const root = createPageRoot("calendar", "md3cal-root", "Counter-Strike top tier calendar", "/calendar");
   const heading = createElement("header", "md3cal-header");
   heading.append(createElement("p", "md3cal-kicker", "Events"), createElement("h1", "md3cal-title", sourceText(source, [".calendar-header h1"]) || "Counter-Strike Top Tier Calendar"));
   const regionSource = source.querySelector("#calendar-region-selector");

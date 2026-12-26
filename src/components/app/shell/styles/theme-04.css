@@ -6,7 +6,7 @@
       margin: 24px auto 48px !important;
       padding: 24px !important;
       border: 1px solid var(--md-sys-color-outline-variant) !important;
-      border-radius: var(--md-sys-shape-corner-extra-large) !important;
+      border-radius: var(--md3-panel-corner) !important;
       background: var(--md-sys-color-surface-container-low) !important;
       box-shadow: none !important;
     }
@@ -78,7 +78,7 @@
     html[data-hltv-md3] .event-filter,
     html[data-hltv-md3] .matches-sidebar-filter-wrapper {
       border: 1px solid var(--md-sys-color-outline-variant) !important;
-      border-radius: var(--md-sys-shape-corner-extra-large) !important;
+      border-radius: var(--md3-panel-corner) !important;
       background-color: var(--md-sys-color-surface-container-lowest) !important;
       color: var(--md-sys-color-on-surface) !important;
       box-shadow: none !important;
@@ -239,7 +239,7 @@
       margin: 0 auto 28px !important;
       padding: 28px !important;
       border: 1px solid var(--md-sys-color-outline-variant) !important;
-      border-radius: var(--md-sys-shape-corner-extra-large) !important;
+      border-radius: var(--md3-panel-corner) !important;
       background: var(--md-sys-color-surface-container) !important;
       color: var(--md-sys-color-on-surface-variant) !important;
     }

@@ -81,7 +81,7 @@ function installStartupCover() {
         }
         #${STARTUP_COVER_ID} button {
           min-height: 44px; padding: 0 20px; border: 1px solid #c6c6d2;
-          border-radius: 999px; background: #e0e3fa; color: #191b23;
+          border-radius: var(--md-sys-shape-corner-full, 999px); background: #e0e3fa; color: #191b23;
           font: inherit; cursor: pointer;
         }
       `;

@@ -28,3 +28,10 @@ function buildSkinMarketOffers(sourceOffers) {
 export {
   buildSkinMarketOffers
 };
+
+// Use the same source fields when rendering offers and observing changes.
+export function marketSignature(offers) {
+  return Array.from(offers.querySelectorAll("a[href]"), link =>
+    link.getAttribute("href") + ":" + link.textContent.replace(/\s+/g, " ").trim()
+  ).join("|");
+}

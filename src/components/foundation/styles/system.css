@@ -22,7 +22,7 @@ html[data-hltv-md3] .event-hub-bottom a:hover {--md3-state-opacity:8%}
 html[data-hltv-md3] .event-hub-bottom a:is(:active,:focus-visible) {--md3-state-opacity:10%}
 html[data-hltv-md3] .md3-login-error {
   --md-dialog-container-color:var(--md-sys-color-surface-container-high);
-  --md-dialog-container-shape:var(--md-sys-shape-corner-extra-large);
+  --md-dialog-container-shape:var(--md3-dialog-corner);
   --md-dialog-container-elevation:3;
   --md-dialog-scrim-opacity:.32;
   --md-dialog-headline-size:var(--md-sys-typescale-headline-small-size);
@@ -32,11 +32,11 @@ html[data-hltv-md3] .md3-login-error {
 @layer md3-system {
   html[data-hltv-md3] {
     & :is(md-outlined-text-field,md-outlined-select):not([data-md3-component=search] > *) {
-      --md-outlined-text-field-container-shape:var(--md-sys-shape-corner-extra-small)!important;
-      --md-outlined-select-text-field-container-shape:var(--md-sys-shape-corner-extra-small)!important;
+      --md-outlined-text-field-container-shape:var(--md3-field-corner)!important;
+      --md-outlined-select-text-field-container-shape:var(--md3-field-corner)!important;
     }
     & md-menu {--md-menu-container-shape:var(--md-sys-shape-corner-extra-small)!important}
-    & [data-md3-component=card] {border-radius:var(--md-sys-shape-corner-medium)!important}
+    & [data-md3-component=card] {border-radius:var(--md3-component-card-corner)!important}
     & [data-md3-component=card][data-md3-variant=elevated] {box-shadow:var(--md-sys-elevation-level1)!important}
     & #hltv-md3-appbar :is(.md3-icon-button,.md3-account-trigger,.md3-nav-login) {
       min-width:48px!important;min-height:48px!important;box-sizing:border-box;
@@ -99,7 +99,12 @@ html[data-hltv-md3] .md3-login-error {
   html[data-hltv-md3] #hltv-md3-back-to-top {bottom:calc(96px + env(safe-area-inset-bottom))}
 }
 @media (600px <= width < 840px) {
-  html[data-hltv-md3] body:has(> #hltv-md3-navigation-bar) {padding-inline-start:80px!important;box-sizing:border-box}
+  html[data-hltv-md3] body:has(> #hltv-md3-navigation-bar) {
+    /* The rail occupies part of the viewport. Size page wrappers against the remaining content box. */
+    --hltv-md3-page-width:100%;
+    padding-inline-start:80px!important;
+    box-sizing:border-box;
+  }
   html[data-hltv-md3] #hltv-md3-navigation-bar {
     position:fixed;inset:0 auto 0 0;width:80px;flex-direction:column;gap:12px;padding-block:18px;overflow-y:auto;
     & > :is(.md3-mobile-link,.md3-mobile-more) {width:100%;flex:none}

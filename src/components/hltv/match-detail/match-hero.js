@@ -52,7 +52,7 @@ export function buildMatchHero(root, teamsBox) {
       const key = index ? "--match-team-right" : "--match-team-left";
       hero.style.removeProperty(key);
       if (!hidden) return;
-      const image = card.querySelector(".md3md-team-logo:not([data-md3-national-team])");
+      const image = card.querySelector(".md3md-team-logo");
       const url = image?.src;
       if (!url || url.includes("/flags/")) return;
       void logoPalette(image, url).then(({ accent }) => {

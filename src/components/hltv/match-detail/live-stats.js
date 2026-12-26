@@ -32,14 +32,16 @@ function buildTeamPanel() {
   scroll.setAttribute("role", "region");
   const table = createTable({ className: "md3md-stats-table md3md-live-stats" });
   const row = table.createTHead().insertRow();
-  const titles = [bilingual("Player", "选手"), "K-D", bilingual("Swing", "回合贡献"), "ADR", "KAST", "Rating 3.0"];
+  const titles = [bilingual("Player", "选手"), "K-D", bilingual("Swing", "回合贡献"), "ADR", "KAST"];
   for (const title of titles) {
     const th = createElement("th", "", title);
     th.scope = "col";
     row.append(th);
   }
   row.cells[0].className = "md3md-stat-player";
-  row.lastElementChild.title = bilingual("OpenRating estimate for this map only", "OpenRating 当前地图估算值，非官方评分");
+  const ratingHeader = createElement("th", "", "Rating 3.0");
+  ratingHeader.scope = "col";
+  ratingHeader.title = bilingual("OpenRating estimate for this map only", "OpenRating 当前地图估算值，非官方评分");
   const body = table.createTBody();
   scroll.append(table);
   panel.append(caption, scroll);
@@ -57,7 +59,9 @@ function buildTeamPanel() {
       caption.querySelector("img")?.remove();
       if (logo) caption.prepend(appendDataImage(caption, logo, "md3md-small-logo", ""));
     }
-    const { read } = liveStatReader(team);
+    const { read, showRating } = liveStatReader(team);
+    if (showRating && !ratingHeader.parentNode) row.append(ratingHeader);
+    if (!showRating && ratingHeader.parentNode) ratingHeader.remove();
     let index = 0;
     for (const player of team.querySelectorAll("tbody tr:not(.placeholder)")) {
       const nick = nodeText(player.querySelector(".nameCell") || player.cells[0]);
@@ -68,9 +72,8 @@ function buildTeamPanel() {
       stats.kast ??= hidden?.kast;
       stats.multi ??= hidden?.multi;
       const swing = nodeText(player.querySelector(".pro-swing")) || hidden?.swing;
-      const rating = formatLiveRating(stats);
       const values = [nick, count(stats.kills) + "-" + count(stats.deaths),
-        swing && swing !== "-" ? swing : "—", stats.adr || "—", stats.kast || "—", rating === "—" ? rating : "≈" + rating];
+        swing && swing !== "-" ? swing : "—", stats.adr || "—", stats.kast || "—"];
       let line = body.rows[index++];
       if (!line) {
         line = body.insertRow();
@@ -78,9 +81,16 @@ function buildTeamPanel() {
         th.scope = "row";
         line.append(th);
         for (let i = 1; i < titles.length; i++) line.insertCell();
-        line.lastElementChild.title = row.lastElementChild.title;
       }
       values.forEach((value, i) => setText(line.cells[i], value));
+      const cell = line.cells[titles.length];
+      if (showRating) {
+        const rating = formatLiveRating(stats);
+        if (!cell) line.insertCell().title = ratingHeader.title;
+        setText(line.lastElementChild, rating === "—" ? rating : "≈" + rating);
+      } else {
+        cell?.remove();
+      }
     }
     while (body.rows.length > index) body.deleteRow(-1);
   }

@@ -1,3 +1,4 @@
+import { createPageRoot } from "../layout/page-root.js";
 import { pageState } from "../core/page-state.js";
 import { createElement } from "../components/foundation/element.js";
 import { buildMatchesEventNav } from "../components/hltv/matches/event-nav.js";
@@ -19,9 +20,7 @@ function rebuildMatchesPage(source = document.querySelector(".matches-v4"), grid
   const sourceFilters = sourceSidebar?.querySelector(".matches-sidebar-filter-wrapper");
   const quickFilters = source?.querySelector(".matches-quick-filters");
   if (!grid || !source || grid.querySelector("#hltv-md3-matches-root")) return;
-  const root = createElement("main", "md3-matches-root");
-  root.id = "hltv-md3-matches-root";
-  root.setAttribute("aria-label", "Counter-Strike matches");
+  const root = createPageRoot("matches", "md3-matches-root", "Counter-Strike matches");
   const eventNav = grid.isConnected && buildMatchesEventNav(source);
   if (eventNav) root.append(eventNav);
   const layout = createElement("div", "md3m-layout");

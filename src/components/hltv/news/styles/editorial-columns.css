@@ -12,7 +12,7 @@
 }
 #hltv-md3-article-root .md3a-entity-row > .md3a-image {
   display:block; width:24px!important; height:16px!important; max-width:24px!important;
-  max-height:16px!important; border-radius:2px; object-fit:contain;
+  max-height:16px!important; border-radius:var(--md3-detail-corner); object-fit:contain;
 }
 #hltv-md3-article-root .md3a-entity-name { min-width:0; font-weight:600; text-decoration:none; overflow-wrap:anywhere; }
 #hltv-md3-article-root .md3a-entity-name:hover { text-decoration:underline; }

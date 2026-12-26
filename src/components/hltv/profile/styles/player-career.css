@@ -2,7 +2,7 @@
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
 }
 #hltv-md3-profile-root .md3p-teammate {
-  min-width:0;overflow:hidden;border-radius:14px;text-decoration:none;
+  min-width:0;overflow:hidden;border-radius:var(--md3-panel-corner);text-decoration:none;
   background:var(--md-sys-color-surface-container-low);color:var(--md-sys-color-on-surface);
 }
 #hltv-md3-profile-root a.md3p-teammate:is(:hover,:focus-visible) {
@@ -21,7 +21,7 @@
   display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:15px;line-height:22px;
 }
 #hltv-md3-profile-root .md3p-teammate-flag {
-  flex:none;width:18px;height:12px;object-fit:contain;border-radius:2px;
+  flex:none;width:18px;height:12px;object-fit:contain;border-radius:var(--md3-detail-corner);
 }
 #hltv-md3-profile-root .md3p-teammate-label strong {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hltv-md3-profile-root .md3p-teammate-label span {

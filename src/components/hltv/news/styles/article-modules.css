@@ -37,7 +37,7 @@ html[data-hltv-md3][data-hltv-md3-page="article"] body:has(.md3a-vote) {min-widt
   gap:10px;
   padding:10px;
   border:1px solid var(--md-sys-color-outline-variant);
-  border-radius:16px;
+  border-radius:var(--md3-panel-corner);
   color:var(--md-sys-color-on-surface);
   background:var(--md-sys-color-surface-container-lowest);
   transform:none;
@@ -63,7 +63,7 @@ html[data-hltv-md3][data-hltv-md3-page="article"] body:has(.md3a-vote) {min-widt
   height:auto!important;
   aspect-ratio:4/3;
   object-fit:cover;
-  border-radius:9px;
+  border-radius:var(--md-sys-shape-corner-small);
 }
 #hltv-md3-article-root .news-vote.award .news-vote-option-button,
 #hltv-md3-article-root .news-vote.award .news-vote-cast-button {
@@ -71,7 +71,7 @@ html[data-hltv-md3][data-hltv-md3-page="article"] body:has(.md3a-vote) {min-widt
   padding:6px;
   min-height:36px;
   border:1px solid var(--md-sys-color-outline);
-  border-radius:999px;
+  border-radius:var(--md-sys-shape-corner-full);
   background:transparent;
   color:var(--md-sys-color-primary)!important;
   font-size:14px;
@@ -120,7 +120,7 @@ html[data-hltv-md3][data-hltv-md3-page="article"] body:has(.md3a-vote) {min-widt
 .md3a-stage {
   overflow: hidden;
   border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 16px;
+  border-radius: var(--md3-panel-corner);
   font-size: 14px;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
@@ -219,7 +219,7 @@ summary.md3a-stage-row::after { content: '⌄'; color: var(--md-sys-color-on-sur
 #hltv-md3-article-root .md3a-audio {
   aspect-ratio: auto;
   height: 120px;
-  border-radius: 12px;
+  border-radius: var(--md-sys-shape-corner-medium);
 }
 #hltv-md3-article-root .md3a-audio.is-compact { height: 80px; }
 #hltv-md3-article-root .md3a-audio.has-video { height: 351px; }
@@ -262,7 +262,7 @@ summary.md3a-stage-row::after { content: '⌄'; color: var(--md-sys-color-on-sur
 }
 #hltv-md3-article-root .md3a-gallery-stage {
   cursor: zoom-in;
-  border-radius: 16px !important;
+  border-radius: var(--md3-panel-corner) !important;
   overflow: hidden;
   aspect-ratio: 3/2;
   max-height: 70vh;
@@ -288,7 +288,7 @@ summary.md3a-stage-row::after { content: '⌄'; color: var(--md-sys-color-on-sur
   flex: 0 0 clamp(72px, 15%, 108px);
   aspect-ratio: 3/2;
   overflow: hidden;
-  border-radius: 10px !important;
+  border-radius: var(--md-sys-shape-corner-medium) !important;
 }
 .md3a-gallery-strip img { object-fit: cover; }
 .md3a-gallery-strip button[aria-current] {
@@ -316,7 +316,7 @@ summary.md3a-stage-row::after { content: '⌄'; color: var(--md-sys-color-on-sur
 }
 .md3a-gallery-dialog {
   border: 0;
-  border-radius: 18px;
+  border-radius: var(--md3-panel-corner);
   padding: 12px;
   background: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);

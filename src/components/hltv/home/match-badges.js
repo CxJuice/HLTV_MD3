@@ -1,4 +1,3 @@
-import { isNationalTeam } from "../../../data/national-team.js";
 import { pageListen, PageIntersectionObserver } from "../../../core/resources.js";
 import { createTeamLogoIndex, linkedTeamId } from "./team-logos.js";
 import { createElement } from "../../foundation/element.js";
@@ -75,8 +74,8 @@ export function installMatchBadges(root) {
   }
   pageListen(document, "md3-team-logos", sync);
   sync();
-  function addBadge(row, name, flag, teamId = linkedTeamId(row)) {
-    if (!name || isNationalTeam(name, flag)) return;
+  function addBadge(row, name, teamId = linkedTeamId(row)) {
+    if (!name) return;
     const badge = createElement("span", "md3-team-badge");
     badge.setAttribute("aria-hidden", "true");
     badge.dataset.teamName = name;

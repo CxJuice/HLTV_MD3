@@ -56,12 +56,12 @@ function installResultViewTabs(root, source) {
     try {
       const data = await fetchResultData(item.href);
       const content = createElement("div", "md3c-view");
+      record.maps = buildResultMapLinks(data);
       if (item.value === "overview") {
         const holder = buildResultOverviewContent(data);
         content.append(...Array.from(holder.children));
-      } else renderResultDataView(data, content, item.value);
+      } else renderResultDataView(data, content, item.value, record.maps);
       record.panel.replaceChildren(content);
-      record.maps = buildResultMapLinks(data);
       syncMaps(record);
       record.ready = true;
     } catch (error) {

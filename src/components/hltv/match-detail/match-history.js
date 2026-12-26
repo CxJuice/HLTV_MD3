@@ -49,7 +49,7 @@ function buildMatchHistory(source, badges) {
           const opponentLink = dataAnchor(opponent.getAttribute("href"), "md3md-text-link md3md-history-opponent");
           const flag = sourceImage(nativeRow, ".past-matches-team .flag", 24);
           if (flag) {
-            badges?.(opponentLink, nodeText(opponent), flag);
+            badges?.(opponentLink, nodeText(opponent));
             appendDataImage(opponentLink, flag, "md3md-flag", flag.alt || "");
           }
           opponentLink.append(createElement("span", "", nodeText(opponent)));

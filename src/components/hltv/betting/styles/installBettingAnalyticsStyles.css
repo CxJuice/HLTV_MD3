@@ -1,32 +1,31 @@
-html[data-hltv-md3] .colCon.md3-betting-mounted{display:block!important;box-sizing:border-box;width:min(calc(100% - 40px),1440px)!important;max-width:1440px!important;margin:24px auto 48px!important}
-      html[data-hltv-md3] .colCon.md3-betting-mounted>:not(#hltv-md3-betting-root){display:none!important}
+html[data-hltv-md3] .colCon.md3-betting-mounted>:not(#hltv-md3-betting-root){display:none!important}
       #hltv-md3-betting-root{display:grid;gap:16px;width:100%;min-width:0;color:var(--md-sys-color-on-surface)}
-      #hltv-md3-betting-root .md3b-card{min-width:0;padding:18px;border:1px solid var(--md-sys-color-outline-variant);border-radius:24px;background:var(--md-sys-color-surface-container-lowest);box-shadow:none}
+      #hltv-md3-betting-root .md3b-card{min-width:0;padding:18px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md3-component-card-corner);background:var(--md-sys-color-surface-container-lowest);box-shadow:none}
       #hltv-md3-betting-root .md3b-heading{margin:0 0 14px;font-size:clamp(24px,3vw,34px);font-weight:700;line-height:1.2}
-      #hltv-md3-betting-root .md3b-scroll-top{min-height:40px;padding:0 16px;border:1px solid var(--md-sys-color-outline);border-radius:999px;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);cursor:pointer}
+      #hltv-md3-betting-root .md3b-scroll-top{min-height:40px;padding:0 16px;border:1px solid var(--md-sys-color-outline);border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);cursor:pointer}
       #hltv-md3-betting-root .md3b-scroll-top:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
       #hltv-md3-betting-root .md3b-compliance{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font-size:13px;line-height:1.5}
       #hltv-md3-betting-root .md3b-compliance a,#hltv-md3-betting-root .md3b-action{color:var(--md-sys-color-primary);font-weight:650;text-decoration:none}
       #hltv-md3-betting-root .md3b-match-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start;gap:14px}
-      #hltv-md3-betting-root .md3b-match-card{display:grid;align-content:start;gap:12px;min-width:0;padding:14px;border:1px solid var(--md-sys-color-outline-variant);border-radius:22px;background:var(--md-sys-color-surface-container-lowest);box-shadow:none;content-visibility:auto;contain-intrinsic-size:auto 330px}
+      #hltv-md3-betting-root .md3b-match-card{display:grid;align-content:start;gap:12px;min-width:0;padding:14px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md3-component-card-corner);background:var(--md-sys-color-surface-container-lowest);box-shadow:none;content-visibility:auto;contain-intrinsic-size:auto 330px}
       #hltv-md3-betting-root .md3b-match-header,#hltv-md3-betting-root .md3b-event,#hltv-md3-betting-root .md3b-match-meta{display:flex;align-items:center;min-width:0}
       #hltv-md3-betting-root .md3b-match-header{justify-content:space-between;gap:10px}
       #hltv-md3-betting-root .md3b-event{gap:8px;overflow:hidden;color:var(--md-sys-color-on-surface);font-size:13px;font-weight:650}
       #hltv-md3-betting-root .md3b-event-logo{width:24px;height:24px;object-fit:contain;flex:none}
-      #hltv-md3-betting-root .md3b-event-mark{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);font-size:9px;font-weight:700;flex:none}
+      #hltv-md3-betting-root .md3b-event-mark{display:grid;place-items:center;width:24px;height:24px;border-radius:var(--md-sys-shape-corner-small);background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);font-size:9px;font-weight:700;flex:none}
       #hltv-md3-betting-root .md3b-event-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       #hltv-md3-betting-root .md3b-match-meta{gap:6px;flex:none}
-      #hltv-md3-betting-root .md3b-meta-chip,#hltv-md3-betting-root .md3b-meta-time{padding:5px 9px;border-radius:999px;background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant);font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
+      #hltv-md3-betting-root .md3b-meta-chip,#hltv-md3-betting-root .md3b-meta-time{padding:5px 9px;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant);font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
       #hltv-md3-betting-root .md3b-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-      #hltv-md3-betting-root .md3b-team-card{display:grid;align-content:start;gap:10px;min-width:0;padding:10px;border-radius:16px;background:var(--md-sys-color-surface-container-low)}
+      #hltv-md3-betting-root .md3b-team-card{display:grid;align-content:start;gap:10px;min-width:0;padding:10px;border-radius:var(--md3-component-card-corner);background:var(--md-sys-color-surface-container-low)}
       #hltv-md3-betting-root .md3b-team{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:3px 8px;min-width:0}
-      #hltv-md3-betting-root .md3b-team-logo{display:grid;place-items:center;grid-row:span 2;width:32px;height:32px;overflow:hidden;border-radius:10px;background:var(--md-sys-color-surface-container-high)}
+      #hltv-md3-betting-root .md3b-team-logo{display:grid;place-items:center;grid-row:span 2;width:32px;height:32px;overflow:hidden;border-radius:var(--md-sys-shape-corner-medium);background:var(--md-sys-color-surface-container-high)}
       #hltv-md3-betting-root .md3b-team-image{width:25px;height:25px;object-fit:contain}
       #hltv-md3-betting-root .md3b-team-initial{font-weight:700}
       #hltv-md3-betting-root .md3b-team-name{overflow:hidden;font-size:14px;font-weight:680;text-overflow:ellipsis;white-space:nowrap}
       #hltv-md3-betting-root .md3b-team-rank{color:var(--md-sys-color-on-surface-variant);font-size:11px}
       #hltv-md3-betting-root .md3b-recent{display:flex;gap:4px;flex-wrap:wrap}
-      #hltv-md3-betting-root .md3b-form-link{display:grid;place-items:center;min-height:32px;min-width:32px;border-radius:10px;font-size:12px;font-weight:650;color:var(--md-sys-color-on-surface);background:var(--md-sys-color-surface-container-high)}
+      #hltv-md3-betting-root .md3b-form-link{display:grid;place-items:center;min-height:32px;min-width:32px;border-radius:var(--md-sys-shape-corner-medium);font-size:12px;font-weight:650;color:var(--md-sys-color-on-surface);background:var(--md-sys-color-surface-container-high)}
       #hltv-md3-betting-root .md3b-form-link[data-result=Win]{color:var(--md-sys-color-on-tertiary-container);background:var(--md-sys-color-tertiary-container)}
       #hltv-md3-betting-root .md3b-form-link[data-result=Loss]{color:var(--md-sys-color-on-error-container);background:var(--md-sys-color-error-container)}
       #hltv-md3-betting-root .md3b-form-link:is(:hover,:focus-visible){outline:2px solid var(--md-sys-color-primary);outline-offset:1px}
@@ -36,27 +35,26 @@ html[data-hltv-md3] .colCon.md3-betting-mounted{display:block!important;box-sizi
       #hltv-md3-betting-root .md3b-insights{font-size:12px}
       #hltv-md3-betting-root .md3b-insights summary{cursor:pointer;color:var(--md-sys-color-primary);font-weight:650}
       #hltv-md3-betting-root .md3b-insight-list{display:grid;gap:6px;margin:10px 0 0;padding-inline-start:18px;color:var(--md-sys-color-on-surface-variant);line-height:1.45}
-      #hltv-md3-betting-root .md3b-prediction{display:grid;gap:7px;padding:10px 12px;border:1px solid var(--md-sys-color-outline-variant);border-radius:16px}
+      #hltv-md3-betting-root .md3b-prediction{display:grid;gap:7px;padding:10px 12px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md3-panel-corner)}
       #hltv-md3-betting-root .md3b-prediction-title{font-size:12px;font-weight:650}
-      #hltv-md3-betting-root .md3b-prediction-bar{display:flex;overflow:hidden;height:9px;border-radius:999px;background:var(--md-sys-color-surface-container-high)}
+      #hltv-md3-betting-root .md3b-prediction-bar{display:flex;overflow:hidden;height:9px;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-surface-container-high)}
       #hltv-md3-betting-root .md3b-prediction-segment.team-1{background:var(--md-sys-color-primary)}
       #hltv-md3-betting-root .md3b-prediction-segment.team-2{background:var(--md-sys-color-tertiary)}
       #hltv-md3-betting-root .md3b-prediction-labels{display:flex;justify-content:space-between;gap:8px;color:var(--md-sys-color-on-surface-variant);font-size:11px}
-      #hltv-md3-betting-root .md3b-analysis-link{justify-self:start;min-height:36px;padding:8px 12px;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font-size:12px;font-weight:650;text-decoration:none}
+      #hltv-md3-betting-root .md3b-analysis-link{justify-self:start;min-height:36px;padding:8px 12px;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font-size:12px;font-weight:650;text-decoration:none}
       #hltv-md3-betting-root .md3x-content{min-width:0}
       #hltv-md3-betting-root .md3x-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start;gap:12px}
-      #hltv-md3-betting-root .md3x-card{min-width:0;padding:14px;border:1px solid var(--md-sys-color-outline-variant);border-radius:18px;background:var(--md-sys-color-surface-container-lowest);overflow-wrap:anywhere}
+      #hltv-md3-betting-root .md3x-card{min-width:0;padding:14px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md3-component-card-corner);background:var(--md-sys-color-surface-container-lowest);overflow-wrap:anywhere}
       #hltv-md3-betting-root .md3x-card-heading{margin:0 0 8px;font-size:18px;font-weight:680}
       #hltv-md3-betting-root .md3p-data-node{min-width:0;max-width:100%;overflow-wrap:anywhere}
       #hltv-md3-betting-root .md3p-data-node.md3p-data-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:start;gap:10px}
-      #hltv-md3-betting-root .md3p-data-image{display:inline-block;max-width:100%;max-height:240px;border-radius:12px;object-fit:contain;vertical-align:middle}
-      #hltv-md3-betting-root .md3p-data-link{color:var(--md-sys-color-primary);text-decoration:none}
-      #hltv-md3-betting-root .md3p-data-table{max-width:100%;overflow:auto;border:1px solid var(--md-sys-color-outline-variant);border-radius:14px}
+      #hltv-md3-betting-root .md3p-data-image{display:inline-block;max-width:100%;max-height:240px;border-radius:var(--md-sys-shape-corner-medium);object-fit:contain;vertical-align:middle}
+      #hltv-md3-betting-root .md3p-data-table{max-width:100%;overflow:auto;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md3-panel-corner)}
       #hltv-md3-betting-root :is(td,th){padding:8px;border-bottom:1px solid var(--md-sys-color-outline-variant);text-align:start;vertical-align:top}
       #hltv-md3-betting-root th{background:var(--md-sys-color-surface-container);font-weight:650}
-      #hltv-md3-betting-root .md3x-more-button{min-height:40px;margin-top:12px;padding:0 16px;border:0;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;font-weight:650;cursor:pointer}
+      #hltv-md3-betting-root .md3x-more-button{min-height:40px;margin-top:12px;padding:0 16px;border:0;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;font-weight:650;cursor:pointer}
       #hltv-md3-betting-root :is(a,button,summary):focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:3px}
-      @media(max-width:680px){html[data-hltv-md3] .colCon.md3-betting-mounted{width:calc(100% - 20px)!important;margin-block:12px 28px!important}#hltv-md3-betting-root .md3b-card{padding:12px;border-radius:20px}#hltv-md3-betting-root .md3b-match-grid{grid-template-columns:minmax(0,1fr);gap:10px}#hltv-md3-betting-root .md3b-teams{gap:6px}#hltv-md3-betting-root .md3b-team-card{padding:8px}#hltv-md3-betting-root .md3b-team{grid-template-columns:28px minmax(0,1fr)}#hltv-md3-betting-root .md3b-team-logo{width:28px;height:28px}#hltv-md3-betting-root .md3b-team-name{font-size:12px}}
+      @media(max-width:680px){html[data-hltv-md3] .colCon.md3-betting-mounted{width:calc(100% - 20px)!important;margin-block:12px 28px!important}#hltv-md3-betting-root .md3b-card{padding:12px;border-radius:var(--md3-component-card-corner)}#hltv-md3-betting-root .md3b-match-grid{grid-template-columns:minmax(0,1fr);gap:10px}#hltv-md3-betting-root .md3b-teams{gap:6px}#hltv-md3-betting-root .md3b-team-card{padding:8px}#hltv-md3-betting-root .md3b-team{grid-template-columns:28px minmax(0,1fr)}#hltv-md3-betting-root .md3b-team-logo{width:28px;height:28px}#hltv-md3-betting-root .md3b-team-name{font-size:12px}}
       @media(max-width:390px){
         #hltv-md3-betting-root .md3b-teams{grid-template-columns:minmax(0,1fr)}
         #hltv-md3-betting-root .md3b-match-header{align-items:flex-start;flex-direction:column}

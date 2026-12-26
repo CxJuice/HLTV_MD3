@@ -7,10 +7,10 @@ html[data-hltv-md3] :is(#hltv-md3-events-root,#hltv-md3-events-archive-root) .md
 
 #hltv-md3-home-root .md3n-pickems,#hltv-md3-event-detail-root .md3ed-event-destination{
  display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px 16px;
- border-radius:20px;font-weight:600;text-decoration:none;background:var(--md-sys-color-secondary-container);
+ border-radius:var(--md3-panel-corner);font-weight:600;text-decoration:none;background:var(--md-sys-color-secondary-container);
  color:var(--md-sys-color-on-secondary-container)!important;overflow-wrap:anywhere
 }
-#hltv-md3-home-root .md3n-pickems{border-radius:16px;min-height:52px}
+#hltv-md3-home-root .md3n-pickems{border-radius:var(--md3-panel-corner);min-height:52px}
 #hltv-md3-event-detail-root .md3ed-event-links{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
 #hltv-md3-ranking-root .md3r-methodology-copy :is(h3,p){margin-block:.7em;line-height:1.6}
 #hltv-md3-matches-root .md3m-fixture-title{white-space:normal;overflow-wrap:anywhere;font-size:14px;font-weight:550}

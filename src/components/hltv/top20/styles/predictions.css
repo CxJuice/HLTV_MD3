@@ -25,7 +25,7 @@ html[data-hltv-md3] .md3pred-mounted > :not(#hltv-md3-predictions-root) {display
   margin:0;
   padding:var(--pred-gap);
   border:1px solid var(--md-sys-color-outline-variant);
-  border-radius:24px;
+  border-radius:var(--md3-panel-corner);
   background:var(--pred-panel);
   color:inherit;
   overflow-wrap:anywhere;
@@ -62,7 +62,7 @@ html[data-hltv-md3] .md3pred-mounted > :not(#hltv-md3-predictions-root) {display
   background:var(--md-sys-color-secondary-container);
   color:var(--md-sys-color-on-secondary-container);
   border:0;
-  border-radius:20px;
+  border-radius:var(--md3-panel-corner);
   text-shadow:none;
   font-size:16px;
   line-height:1.4;
@@ -83,13 +83,13 @@ html[data-hltv-md3] .md3pred-mounted > :not(#hltv-md3-predictions-root) {display
   background:var(--md-sys-color-primary)!important;
   color:var(--md-sys-color-on-primary)!important;
   border:0;
-  border-radius:999px;
+  border-radius:var(--md-sys-shape-corner-full);
   text-decoration:none;
 }
 #hltv-md3-predictions-root .prediction-flex {gap:10px;margin:0 0 16px}
 #hltv-md3-predictions-root .prediction-flex h3 {margin:0;flex:1 1 auto;text-align:left}
 #hltv-md3-predictions-root .prediction-logo-container {flex:0 1 auto}
-#hltv-md3-predictions-root .prediction-logo {background:#233a57;padding:6px 10px;border-radius:10px}
+#hltv-md3-predictions-root .prediction-logo {background:#233a57;padding:6px 10px;border-radius:var(--md-sys-shape-corner-medium)}
 #hltv-md3-predictions-root .prediction-grid {
   margin:0;
   grid-template-columns:repeat(5,minmax(0,1fr));
@@ -99,7 +99,7 @@ html[data-hltv-md3] .md3pred-mounted > :not(#hltv-md3-predictions-root) {display
   min-width:0;
   background:var(--md-sys-color-surface-container);
   color:var(--md-sys-color-on-surface);
-  border-radius:16px;
+  border-radius:var(--md3-panel-corner);
   border:1px solid var(--md-sys-color-outline-variant);
 }
 #hltv-md3-predictions-root .prediction-player.pending {opacity:1}
@@ -147,7 +147,7 @@ html[data-hltv-md3-theme="dark"] #hltv-md3-predictions-root .no-player :is(.pred
   color:inherit;
   border-spacing:0;
   border-collapse:separate;
-  border-radius:16px;
+  border-radius:var(--md3-panel-corner);
   border:1px solid var(--md-sys-color-outline-variant);
   overflow:hidden;
 }

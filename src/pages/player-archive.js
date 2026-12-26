@@ -1,3 +1,4 @@
+import { createPageRoot, createPageLayout } from "../layout/page-root.js";
 import { createElement } from "../components/foundation/element.js";
 import { sourceText, sourceImage } from "../data/source.js";
 import { dataAnchor } from "../components/navigation/link.js";
@@ -12,11 +13,8 @@ function rebuildPlayerArchive() {
   if (!grid || !source || document.getElementById("hltv-md3-players-root")) return;
   const sourceRows = Array.from(source.querySelectorAll(".players-archive-grid > .players-archive-box"));
   if (!sourceRows.length && !source.querySelector(".players-archive-navigation")) return;
-  const root = createElement("main", "md3-players-root");
-  root.id = "hltv-md3-players-root";
-  root.setAttribute("aria-label", "Counter-Strike player directory");
-  const layout = createElement("div", "md3p-layout");
-  const main = createElement("div", "md3p-main");
+  const root = createPageRoot("players", "md3-players-root", "Counter-Strike player directory");
+  const { layout, main } = createPageLayout("md3p");
   const intro = createElement("section", "md3p-intro");
   const titleRow = createElement("div", "md3p-title-row");
   const heading = sourceText(source, [".players-archive-header"]) || "Counter-Strike Players";
@@ -88,7 +86,6 @@ function rebuildPlayerArchive() {
     titleRow.append(makePager("Player directory pages above results"));
     main.append(makePager("Player directory pages below results"));
   }
-  layout.append(main);
   root.append(layout);
   grid.classList.add("md3-players-mounted");
   grid.append(root);

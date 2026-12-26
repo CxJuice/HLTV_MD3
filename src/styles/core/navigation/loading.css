@@ -1,0 +1,35 @@
+html.hltv-md3-route-loading,html[data-hltv-md3-framed="true"] { overflow:hidden!important; }
+/* Only the visible document needs a scrollbar gutter. */
+html[data-hltv-md3-framed="true"] { scrollbar-gutter:auto!important; }
+html[data-hltv-md3-framed="true"]:not(.hltv-md3-route-loading) body { display:none!important; }
+#hltv-md3-navigation-loading { position:fixed!important; inset:var(--md3-route-header-height,64px) 0 0!important;
+  z-index:2147483646!important; margin:0!important; border:0!important; padding:32px;box-sizing:border-box;
+  background:var(--md-sys-color-surface,#f8f8ff);color:var(--md-sys-color-on-surface,#191b23);
+  font:500 14px/1.5 system-ui,sans-serif;visibility:visible!important;display:grid;align-content:center;justify-items:center;gap:16px; }
+#hltv-md3-navigation-loading[hidden] { display:none!important; }
+#hltv-md3-navigation-loading p { margin:0; }
+#hltv-md3-navigation-loading .md3-route-spinner { width:28px;height:28px;border:3px solid var(--md-sys-color-outline-variant,#c6c6d2);
+  border-top-color:var(--md-sys-color-primary,#465bb5);border-radius:50%;animation:hltv-md3-startup-spin .8s linear infinite; }
+#hltv-md3-navigation-loading button { min-height:40px;padding:0 20px;border:0;border-radius:var(--md-sys-shape-corner-full);
+  background:var(--md-sys-color-primary-container,#e0e3fa);color:var(--md-sys-color-on-primary-container,#191b23);font:inherit;cursor:pointer; }
+
+
+#hltv-md3-navigation-progress { position:fixed!important;inset:0 0 auto!important;z-index:2147483647!important;height:3px!important;overflow:hidden!important;
+  margin:0!important;padding:0!important;border:0!important;background:color-mix(in srgb,var(--md-sys-color-primary,#465bb5) 16%,transparent)!important;pointer-events:none!important; }
+#hltv-md3-navigation-progress::before { content:"";display:block;width:34%;height:100%;background:var(--md-sys-color-primary,#465bb5);
+  animation:hltv-md3-route-progress 1.05s cubic-bezier(.4,0,.2,1) infinite; }
+@keyframes hltv-md3-route-progress { 0% { transform:translateX(-110%); } 55% { transform:translateX(185%); } 100% { transform:translateX(320%); } }
+#hltv-md3-event-detail-root,#hltv-md3-matches-root,#hltv-md3-results-root,#hltv-md3-stats-root { view-transition-name:hltv-md3-event-route-content; }
+::view-transition-old(hltv-md3-event-route-content) { animation:hltv-md3-event-route-out 150ms ease both; }
+::view-transition-new(hltv-md3-event-route-content) { animation:hltv-md3-event-route-in 190ms ease both; }
+@keyframes hltv-md3-event-route-out { to { opacity:0; transform:translateY(-3px); } }
+@keyframes hltv-md3-event-route-in { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:none; } }
+html.hltv-md3-route-loading #hltv-md3-startup-cover { display:none!important; }
+html.hltv-md3-route-loading body { pointer-events:auto!important; }
+html.hltv-md3-route-loading body [data-hltv-md3-ui="true"]:not(#hltv-md3-appbar):not(#hltv-md3-navigation-bar),
+html.hltv-md3-route-loading body [data-hltv-md3-ui="true"]:not(#hltv-md3-appbar):not(#hltv-md3-navigation-bar) * { visibility:hidden!important;pointer-events:none!important; }
+html.hltv-md3-route-loading #hltv-md3-appbar { z-index:2147483647!important; }
+@media(prefers-reduced-motion:reduce) {
+  #hltv-md3-navigation-loading .md3-route-spinner,#hltv-md3-navigation-progress::before { animation:none; }
+  ::view-transition-old(hltv-md3-event-route-content),::view-transition-new(hltv-md3-event-route-content) { animation-duration:1ms; }
+}

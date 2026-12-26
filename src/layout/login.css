@@ -49,7 +49,7 @@ html[data-hltv-md3] #overlay .fixed-overlay-popup-content:has(.forgot-password-d
   overflow: auto;
   margin: 0 !important;
   transform: none !important;
-  border-radius: 28px;
+  border-radius: var(--md3-panel-corner);
   background: transparent !important;
   box-shadow: none !important;
 }
@@ -60,7 +60,7 @@ html[data-hltv-md3] #overlay .forgot-password-dialog {
   padding: clamp(18px, 4vw, 28px);
   background: var(--md-sys-color-surface-container-high);
   color: var(--md-sys-color-on-surface);
-  border-radius: 28px;
+  border-radius: var(--md3-panel-corner);
   border: 0;
 }
 html[data-hltv-md3] #overlay .forgot-password-dialog .loginInput {

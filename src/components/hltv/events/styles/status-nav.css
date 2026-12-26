@@ -1,0 +1,21 @@
+:is(#hltv-md3-events-root, #hltv-md3-events-archive-root) .md3e-status-nav {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+:is(#hltv-md3-events-root, #hltv-md3-events-archive-root) .md3e-status-link {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant) !important;
+  text-decoration: none !important;
+  font-size: 13px;
+  font-weight: 500;
+}
+:is(#hltv-md3-events-root, #hltv-md3-events-archive-root) .md3e-status-link.is-current {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container) !important;
+}

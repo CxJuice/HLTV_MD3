@@ -31,7 +31,7 @@ function buildHomeMatch(source, { includeFinished = false, badges } = {}) {
   const rows = createElement("span", "md3n-match-teams");
   teams.forEach((team, index) => {
     const row = createElement("span", "md3n-match-team");
-    badges?.(row, team.name, team.flag, team.id);
+    badges?.(row, team.name, team.id);
     if (team.flag) appendDataImage(row, team.flag, "md3n-flag");
     const name = createElement("span", "md3n-match-team-name", team.name);
     name.title = team.name;

@@ -1,4 +1,4 @@
-import { createElement } from "../../foundation/element.js";
+import { installPageStyles } from "../../../core/styles.js";
 import css0 from "./styles/installMatchTimelineStyles.css";
 import css1 from "./styles/installMatchDetailStyles-1.css";
 import liveScoreboardCss from "./styles/live-scoreboard.css";
@@ -10,22 +10,22 @@ import mapComparisonCss from "./styles/map-comparison.css";
 import matchLayoutCss from "./styles/match-layout.css";
 import matchSectionsCss from "./styles/match-sections.css";
 import simulationCss from './styles/veto-simulation.css';
-import { installUserscriptStyle } from "../../../core/styles.js";
-function installMatchTimelineStyles() {
-  if (document.getElementById("hltv-md3-match-timeline-styles")) return;
-  const style = createElement("style");
-  style.id = "hltv-md3-match-timeline-styles";
-  style.textContent = css0 + '\n' + simulationCss;
-  installUserscriptStyle(style);
+
+export function installMatchTimelineStyles() {
+  installPageStyles("hltv-md3-match-timeline-styles", css0, simulationCss);
 }
-function installMatchDetailStyles() {
-  if (document.getElementById("hltv-md3-match-detail-styles")) return;
-  const style = document.createElement("style");
-  style.id = "hltv-md3-match-detail-styles";
-  style.textContent = [css1, liveScoreboardCss, livePanelLayoutCss, lineupsCss, comparisonPickerCss, mapComparisonCss, matchLayoutCss, matchSectionsCss, panelUiCss].join("\n");
-  installUserscriptStyle(style);
+
+export function installMatchDetailStyles() {
+  installPageStyles(
+    "hltv-md3-match-detail-styles",
+    css1,
+    liveScoreboardCss,
+    livePanelLayoutCss,
+    lineupsCss,
+    comparisonPickerCss,
+    mapComparisonCss,
+    matchLayoutCss,
+    matchSectionsCss,
+    panelUiCss
+  );
 }
-export {
-  installMatchDetailStyles,
-  installMatchTimelineStyles
-};

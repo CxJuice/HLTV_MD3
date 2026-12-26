@@ -3,7 +3,7 @@
   html:not([data-hltv-md3-team-logos]) .md3-team-badge,
   html[data-hltv-md3-team-logos] .md3-team-badge ~ :is(.md3n-flag, .md3md-flag),
   html[data-hltv-md3-hide-flags] :is(
-    img[data-md3-national-team], img.flag, img.newsflag, img[class$="-flag"], img[class*="-flag "],
+    img.flag, img.newsflag, img[class$="-flag"], img[class*="-flag "],
     img[src*="/flags/"], img[src^="https://flagcdn.com/"],
     span.flag, svg.hh-flag:not(.hh-globe), .majorMatchesFlagContainer,
     .md3n-row-news > .md3n-row-image,
@@ -13,9 +13,6 @@
   ) { display:none!important; }
 }
 
-html[data-hltv-md3-hide-flags] #hltv-md3-matches-root .md3m-team-row:has(> img[data-md3-national-team]) {
-  grid-template-columns:minmax(0,1fr) auto;
-}
 .md3-team-badge {
   display:inline-grid; place-items:center; flex:none;
   width:20px; height:20px; vertical-align:middle;
@@ -24,7 +21,7 @@ html[data-hltv-md3-hide-flags] #hltv-md3-matches-root .md3m-team-row:has(> img[d
   width:100%; height:100%; object-fit:contain;
 }
 .md3-team-badge:empty {
-  border-radius:6px; font-size:11px; font-weight:700;
+  border-radius:var(--md-sys-shape-corner-small); font-size:11px; font-weight:700;
   background:var(--md-sys-color-surface-container-highest);
 }
 .md3-team-badge:empty::before { content:attr(data-initial); }

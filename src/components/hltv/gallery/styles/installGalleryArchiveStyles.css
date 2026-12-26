@@ -1,19 +1,16 @@
-html[data-hltv-md3] .colCon.md3-galleries-mounted{display:block!important;width:min(calc(100% - 40px),1600px)!important;max-width:1600px!important;margin:24px auto 48px!important}
-      html[data-hltv-md3] .colCon.md3-galleries-mounted>:not(#hltv-md3-galleries-root){display:none!important}
-      #hltv-md3-galleries-root{box-sizing:border-box;width:100%;color:var(--md-sys-color-on-surface)}
+html[data-hltv-md3] .colCon.md3-galleries-mounted>:not(#hltv-md3-galleries-root){display:none!important}
       #hltv-md3-galleries-root .md3g-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,320px);align-items:start;gap:20px}
       #hltv-md3-galleries-root .md3g-main{display:grid;align-content:start;gap:16px;min-width:0}
       #hltv-md3-galleries-root .md3g-event{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:12px 0 0;font-size:20px;line-height:1.35;overflow-wrap:anywhere}
       #hltv-md3-galleries-root .md3g-event-link{color:var(--md-sys-color-primary);padding-block:6px}
       #hltv-md3-galleries-root .md3g-event .md3g-count{font-weight:400}
       #hltv-md3-galleries-root .md3g-heading{flex-wrap:wrap}
-      #hltv-md3-galleries-root .md3g-range{min-height:44px;max-width:100%;padding:0 12px;border-radius:14px;border:1px solid var(--md-sys-color-outline-variant);background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font:inherit;cursor:pointer}
+      #hltv-md3-galleries-root .md3g-range{min-height:44px;max-width:100%;padding:0 12px;border-radius:var(--md3-panel-corner);border:1px solid var(--md-sys-color-outline-variant);background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font:inherit;cursor:pointer}
       #hltv-md3-galleries-root .md3g-range:focus-visible{outline:2px solid var(--md-sys-color-primary);outline-offset:2px}
       #hltv-md3-galleries-root .md3g-heading{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:16px 2px}
       #hltv-md3-galleries-root .md3g-title{margin:0;font-size:clamp(28px,3vw,40px);font-weight:700;letter-spacing:-.035em}
-      #hltv-md3-galleries-root .md3g-count{color:var(--md-sys-color-on-surface-variant);font-size:13px;font-variant-numeric:tabular-nums}
       #hltv-md3-galleries-root .md3g-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));align-items:start;gap:14px}
-      #hltv-md3-galleries-root .md3g-card{display:grid;min-width:0;overflow:hidden;border:1px solid var(--md-sys-color-outline-variant);border-radius:20px;background:var(--md-sys-color-surface-container-lowest);color:var(--md-sys-color-on-surface)!important;text-decoration:none!important;box-shadow:none!important;transition:background-color 180ms cubic-bezier(.2,0,0,1)}
+      #hltv-md3-galleries-root .md3g-card{display:grid;min-width:0;overflow:hidden;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md3-component-card-corner);background:var(--md-sys-color-surface-container-lowest);color:var(--md-sys-color-on-surface)!important;text-decoration:none!important;box-shadow:none!important;transition:background-color 180ms cubic-bezier(.2,0,0,1)}
       #hltv-md3-galleries-root .md3g-card:hover{background:var(--md-sys-color-surface-container-low)}
       #hltv-md3-galleries-root .md3g-image-frame{display:block;width:100%;aspect-ratio:3/2;overflow:hidden;background:var(--md-sys-color-surface-container-high)}
       #hltv-md3-galleries-root .md3g-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
@@ -21,10 +18,10 @@ html[data-hltv-md3] .colCon.md3-galleries-mounted{display:block!important;width:
       #hltv-md3-galleries-root .md3g-name{overflow:hidden;font-size:15px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
       #hltv-md3-galleries-root .md3g-day{color:var(--md-sys-color-on-surface-variant);font-size:13px}
       #hltv-md3-galleries-root .md3g-pagination{display:flex;justify-content:center;gap:8px;padding:8px}
-      #hltv-md3-galleries-root .md3g-page-link{display:inline-grid;place-items:center;min-width:44px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)!important;font-weight:620;text-decoration:none!important}
+      #hltv-md3-galleries-root .md3g-page-link{display:inline-grid;place-items:center;min-width:44px;min-height:40px;padding:0 14px;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)!important;font-weight:620;text-decoration:none!important}
       #hltv-md3-galleries-root .md3g-page-link:hover{background:var(--md3-secondary-hover)}
       #hltv-md3-galleries-root .md3g-page-link:is(:focus-visible,:active){background:var(--md3-secondary-pressed)}
-      #hltv-md3-galleries-root .md3g-empty{grid-column:1/-1;padding:20px;border-radius:18px;background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant)}
+      #hltv-md3-galleries-root .md3g-empty{grid-column:1/-1;padding:20px;border-radius:var(--md3-panel-corner);background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant)}
       @media(max-width:980px){#hltv-md3-galleries-root .md3g-layout{grid-template-columns:minmax(0,1fr) 270px;gap:16px}}
-      @media(max-width:720px){html[data-hltv-md3] .colCon.md3-galleries-mounted{width:calc(100% - 20px)!important;margin-block:14px 32px!important}#hltv-md3-galleries-root .md3g-layout{grid-template-columns:minmax(0,1fr)}#hltv-md3-galleries-root .md3g-card-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:9px}#hltv-md3-galleries-root .md3g-copy{padding:10px 11px}#hltv-md3-galleries-root .md3g-name{font-size:13px}}
+      @media(max-width:720px){#hltv-md3-galleries-root .md3g-layout{grid-template-columns:minmax(0,1fr)}#hltv-md3-galleries-root .md3g-card-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:9px}#hltv-md3-galleries-root .md3g-copy{padding:10px 11px}#hltv-md3-galleries-root .md3g-name{font-size:13px}}
       @media(prefers-reduced-motion:reduce){#hltv-md3-galleries-root *,#hltv-md3-galleries-root *::before,#hltv-md3-galleries-root *::after{transition:none!important;animation:none!important}}

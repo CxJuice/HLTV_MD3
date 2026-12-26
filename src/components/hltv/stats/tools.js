@@ -1,6 +1,7 @@
 import { createElement } from "../../foundation/element.js";
 import { createIcon } from "../../foundation/svg.js";
 import { addStatsAgeFilter } from "./age-filter.js";
+import { addCountrySearch } from "./country-filter.js";
 import { eventTabRouteId, location } from "../../../core/navigation.js";
 import { bilingual } from "../../../core/language.js";
 
@@ -75,6 +76,7 @@ export function prepareStatsTools(source, tools) {
     options.hidden = true;
     options.classList.add("md3so-options");
     addStatsAgeFilter(options, button);
+    addCountrySearch(options, options, button);
     button.setAttribute("aria-controls", options.id);
     button.setAttribute("aria-expanded", "false");
     const anchor = createElement("div", "md3so-filter-anchor");

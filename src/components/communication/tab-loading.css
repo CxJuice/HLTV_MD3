@@ -53,7 +53,7 @@
     max-width: 100%;
     min-width: 0;
     background: var(--placeholder);
-    border-radius: 6px;
+    border-radius: var(--md-sys-shape-corner-small);
   }
   & .sk-box, & .sk-table {
     box-sizing: border-box;

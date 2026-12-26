@@ -2,7 +2,8 @@
 html[data-hltv-md3]{scrollbar-gutter:stable}
 #hltv-md3-mobile-more-menu{--md-menu-item-one-line-container-height:48px;--md-menu-item-label-text-size:14px}
 #hltv-md3-appbar{--md3-app-bar-content-width:1440px;box-sizing:border-box;display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;column-gap:16px;width:100%;height:72px;min-height:72px;padding:0 max(24px,calc((100% - var(--md3-app-bar-content-width))/2))}
-html[data-hltv-md3]:not([data-hltv-md3-theme='dark']) #hltv-md3-appbar{background:var(--md-sys-color-surface)}
+#hltv-md3-appbar{--md3-app-bar-bg:var(--md-sys-color-surface);background:var(--md3-app-bar-bg)}
+html[data-hltv-md3-theme='dark'] #hltv-md3-appbar{--md3-app-bar-bg:var(--md-sys-color-surface-container)}
 @media(min-width:761px) and (max-width:1100px){#hltv-md3-appbar{column-gap:10px;padding-inline:16px}}
 @media(max-width:360px){#hltv-md3-appbar .md3-brand span{display:none}}
 @media(max-width:760px){
@@ -11,9 +12,7 @@ html[data-hltv-md3]:not([data-hltv-md3-theme='dark']) #hltv-md3-appbar{backgroun
 }
 /* Source navigation groups retain their own menu instead of a flat overflow list. */
 .md3-nav-group{position:relative;display:flex;flex:none;align-items:center}
-#hltv-md3-appbar .md3-nav-panel{position:fixed;z-index:1500;top:72px;left:0;right:0;box-sizing:border-box;max-height:calc(100vh - 72px);overflow:auto;border:0;border-radius:0 0 24px 24px;background:var(--md-sys-color-surface-container-lowest);box-shadow:none}
-/* Keep the pre-audit dark tint when the custom surface is pure black. */
-html[data-hltv-md3-theme='dark'] #hltv-md3-appbar .md3-nav-panel{background:color-mix(in srgb,var(--md-sys-color-primary) 7%,var(--md-sys-color-surface-container-lowest))}
+#hltv-md3-appbar .md3-nav-panel{position:fixed;z-index:1500;top:72px;left:0;right:0;box-sizing:border-box;max-height:calc(100vh - 72px);overflow:auto;border:0;border-radius:0 0 var(--md3-panel-corner) var(--md3-panel-corner);background:var(--md3-app-bar-bg);box-shadow:none}
 #hltv-md3-appbar:has(.md3-nav-panel:not([hidden])){border-bottom-color:transparent}
 #hltv-md3-appbar .md3-nav-menu-trigger[aria-expanded=false]+.md3-nav-panel{pointer-events:none}
 #hltv-md3-appbar .md3-nav-menu-trigger[aria-expanded=true]+.md3-nav-panel{z-index:1501}
@@ -25,7 +24,7 @@ html[data-hltv-md3-theme='dark'] #hltv-md3-appbar .md3-nav-panel{background:colo
 #hltv-md3-appbar .md3-nav-panel-heading{font-size:22px;font-weight:var(--md3-panel-heading-weight);color:var(--md-sys-color-on-surface);padding-inline-end:24px}
 #hltv-md3-appbar .md3-nav-panel:not(.md3-nav-panel-more) .md3-nav-panel-heading{border-inline-end:1px solid var(--md3-panel-divider)}
 #hltv-md3-appbar .md3-nav-panel-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,240px));align-content:start;gap:4px 16px}
-#hltv-md3-appbar .md3-nav-panel-link{width:max-content;max-width:100%;justify-self:start;text-align:start;--md-text-button-label-text-color:var(--md-sys-color-on-surface);--md-text-button-container-shape:8px;--md-text-button-container-height:44px}
+#hltv-md3-appbar .md3-nav-panel-link{width:max-content;max-width:100%;justify-self:start;text-align:start;--md-text-button-label-text-color:var(--md-sys-color-on-surface);--md-text-button-container-shape:var(--md-sys-shape-corner-small);--md-text-button-container-height:44px}
 #hltv-md3-appbar .md3-nav-panel-more .md3-nav-panel-inner{grid-template-columns:minmax(150px,220px) minmax(0,1fr)}
 #hltv-md3-appbar .md3-nav-panel-more .md3-nav-panel-links{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px 16px;align-items:start}
 #hltv-md3-appbar .md3-nav-more-column{border-inline-start:1px solid var(--md3-panel-divider);display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding-inline-start:12px}
@@ -48,7 +47,7 @@ html[data-hltv-md3] #hltv-md3-appbar .md3-nav-link:not([aria-current=page]):not(
 .md3-nav-menu-section:not([open])>:not(summary){display:none!important}
 /* Native details/card rules must not give each overflow group its own surface. */
 html[data-hltv-md3] :is(#hltv-md3-appbar,#hltv-md3-navigation-bar) .md3-nav-menu-section{box-sizing:border-box;margin:0!important;padding:4px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-html[data-hltv-md3] :is(#hltv-md3-appbar,#hltv-md3-navigation-bar) :is(.md3-nav-menu-section>summary,.md3-nav-more-link){box-sizing:border-box;display:flex;align-items:center;gap:12px;min-width:0;min-height:48px;height:auto;margin:0!important;padding:10px 12px!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:var(--md-sys-color-on-surface)!important;font:400 14px/20px Roboto,'Segoe UI',sans-serif;white-space:normal;overflow-wrap:anywhere;text-align:start;text-decoration:none!important}
+html[data-hltv-md3] :is(#hltv-md3-appbar,#hltv-md3-navigation-bar) :is(.md3-nav-menu-section>summary,.md3-nav-more-link){box-sizing:border-box;display:flex;align-items:center;gap:12px;min-width:0;min-height:48px;height:auto;margin:0!important;padding:10px 12px!important;border:0!important;border-radius:var(--md-sys-shape-corner-small)!important;background:transparent!important;box-shadow:none!important;color:var(--md-sys-color-on-surface)!important;font:400 14px/20px Roboto,'Segoe UI',sans-serif;white-space:normal;overflow-wrap:anywhere;text-align:start;text-decoration:none!important}
 html[data-hltv-md3] :is(#hltv-md3-appbar,#hltv-md3-navigation-bar) .md3-nav-menu-section>summary{justify-content:space-between;font-weight:600;list-style:none;cursor:pointer}
 .md3-nav-menu-section>summary::after{content:none!important}
 .md3-nav-menu-section>summary::-webkit-details-marker{display:none}
@@ -86,7 +85,7 @@ html[data-hltv-md3] #hltv-md3-appbar .md3-search:focus-within{background:var(--m
 #hltv-md3-appbar .md3-search md-outlined-text-field{
   width:100%;min-width:0;
   /* Material also uses the radius as a minimum text inset. */
-  --md-outlined-text-field-container-shape:20px;
+  --md-outlined-text-field-container-shape:var(--md3-panel-corner);
   --md-outlined-text-field-top-space:10px;
   --md-outlined-text-field-bottom-space:10px;
   --md-outlined-text-field-input-text-size:14px;
@@ -150,17 +149,17 @@ html[data-hltv-md3] #overlay .fixed-overlay-popup-content-con:has(.login-dialog)
   position:relative!important;inset:auto!important;width:min(400px,calc(100vw - 28px))!important;height:auto!important;margin:auto!important;transform:none!important
 }
 html[data-hltv-md3] #overlay .fixed-overlay-popup-content:has(.login-dialog){
-  position:static!important;width:100%!important;max-height:calc(100dvh - 32px);overflow:auto;transform:none!important;margin:0!important;border-radius:28px
+  position:static!important;width:100%!important;max-height:calc(100dvh - 32px);overflow:auto;transform:none!important;margin:0!important;border-radius:var(--md3-dialog-corner)
 }
 html[data-hltv-md3] #overlay .login-dialog{
   box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;padding:clamp(18px,4vw,28px)!important;
-  border:0!important;border-radius:28px!important;background:var(--md-sys-color-surface-container-high)!important;
+  border:0!important;border-radius:var(--md3-dialog-corner)!important;background:var(--md-sys-color-surface-container-high)!important;
   color:var(--md-sys-color-on-surface)!important;font:14px/20px Roboto,sans-serif
 }
 html[data-hltv-md3] #overlay .login-dialog .logo{margin:0 auto 20px;text-align:center}
 html[data-hltv-md3] #overlay .login-dialog .logo img{height:38px;width:auto}
 html[data-hltv-md3] #overlay .login-dialog .loginInput{
-  box-sizing:border-box;width:100%;height:56px;padding:0 16px;margin:0 0 14px;border-radius:var(--md-sys-shape-corner-extra-small);
+  box-sizing:border-box;width:100%;height:56px;padding:0 16px;margin:0 0 14px;border-radius:var(--md3-field-corner);
   border:1px solid var(--md-sys-color-outline);background:var(--md-sys-color-surface-container-lowest);color:var(--md-sys-color-on-surface);font:inherit
 }
 html[data-hltv-md3] #overlay .login-dialog .loginInput:focus{outline:2px solid var(--md-sys-color-primary);outline-offset:-2px}

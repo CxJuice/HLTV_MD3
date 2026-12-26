@@ -1,9 +1,9 @@
 #hltv-md3-profile-root .md3p-live-match-card{gap:16px;border-color:var(--md-sys-color-outline-variant)}
 #hltv-md3-profile-root .md3p-live-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 #hltv-md3-profile-root .md3p-live-header .md3p-data-heading{flex:1 1 240px;min-width:0;margin:0;font-size:18px;line-height:1.4;overflow-wrap:anywhere}
-#hltv-md3-profile-root .md3p-live-badge{display:inline-flex;flex:none;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container);font-size:11px;font-weight:700;letter-spacing:.06em}
+#hltv-md3-profile-root .md3p-live-badge{display:inline-flex;flex:none;align-items:center;gap:6px;padding:5px 10px;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container);font-size:11px;font-weight:700;letter-spacing:.06em}
 #hltv-md3-profile-root .md3p-live-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
-#hltv-md3-profile-root .md3p-live-match-link{display:grid;gap:16px;min-width:0;padding:18px;border:1px solid var(--md-sys-color-outline-variant);border-radius:16px;background:var(--md-sys-color-surface-container-low);color:var(--md-sys-color-on-surface);text-decoration:none}
+#hltv-md3-profile-root .md3p-live-match-link{display:grid;gap:16px;min-width:0;padding:18px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md3-panel-corner);background:var(--md-sys-color-surface-container-low);color:var(--md-sys-color-on-surface);text-decoration:none}
 #hltv-md3-profile-root .md3p-live-match-link:hover{border-color:var(--md-sys-color-primary)}
 #hltv-md3-profile-root .md3p-live-match-link:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:3px}
 #hltv-md3-profile-root .md3p-live-scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;min-width:0}

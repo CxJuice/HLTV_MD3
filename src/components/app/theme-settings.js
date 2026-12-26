@@ -169,8 +169,8 @@ function openThemeSettings(opener = document.activeElement) {
     row.append(text, control); panel.append(row); return control;
   };
   const flags = readFlagSettings();
-  const hideFlags = addModuleSwitch(content, bilingual('Hide flags', '隐藏国旗'), bilingual('Hide all flags, including national team flags, and country or region labels for teams and players.', '隐藏全站国旗（含国家队国旗），同时隐藏战队和选手的国家或地区名称。'), flags.hidden);
-  const teamLogos = addModuleSwitch(content, bilingual('Use team logos', '使用队标替换国旗'), bilingual('Show club logos in matches, results and team statistics, even when flags are hidden.', '在赛程、赛果和战队统计中显示俱乐部队标。隐藏国旗时仍显示队标。'), flags.logos);
+  const hideFlags = addModuleSwitch(content, bilingual('Hide flags', '隐藏国旗'), bilingual('Hide flags and country or region labels for teams and players. Team logos stay visible.', '隐藏战队和选手的国旗及国家或地区名称，保留队标。'), flags.hidden);
+  const teamLogos = addModuleSwitch(content, bilingual('Use team logos', '使用队标替换国旗'), bilingual('Use team logos in place of flags in matches, results and statistics.', '在赛程、赛果和统计中用队标替换国旗。'), flags.logos);
   const bettingSwitch = addModuleSwitch(content, bilingual('Show betting content', '显示菠菜内容'),
     bilingual('Show betting tabs, odds, analysis and related forum links.', '显示菠菜标签页、赔率、分析和相关论坛链接。'), readBettingVisibility());
   const playerSwitch = addModuleSwitch(modules, bilingual('Now playing', '正在播放'), bilingual('Show the selected stream player.', '显示选中直播的播放区域'), visible.player);

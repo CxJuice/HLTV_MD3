@@ -1,9 +1,8 @@
-html[data-hltv-md3] .colCon.md3-transfer-mounted{display:block!important;box-sizing:border-box;width:min(calc(100% - 40px),1440px)!important;max-width:1440px!important;margin:24px auto 48px!important}
-      html[data-hltv-md3] .colCon.md3-transfer-mounted>:not(#hltv-md3-transfers-root){display:none!important}
+html[data-hltv-md3] .colCon.md3-transfer-mounted>:not(#hltv-md3-transfers-root){display:none!important}
       #hltv-md3-transfers-root{box-sizing:border-box;width:100%;min-width:0;color:var(--md-sys-color-on-surface)}
       #hltv-md3-transfers-root .md3t-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,320px);align-items:start;gap:22px;min-width:0}
       #hltv-md3-transfers-root .md3t-main,#hltv-md3-transfers-root .md3t-aside{display:grid;align-content:start;gap:16px;min-width:0}
-      #hltv-md3-transfers-root .md3v-side-card{display:grid;align-content:start;gap:8px;min-width:0;padding:12px;border:1px solid var(--md-sys-color-outline-variant);border-radius:20px;background:var(--md-sys-color-surface-container-lowest)}
+      #hltv-md3-transfers-root .md3v-side-card{display:grid;align-content:start;gap:8px;min-width:0;padding:12px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md3-component-card-corner);background:var(--md-sys-color-surface-container-lowest)}
       #hltv-md3-transfers-root .md3v-side-header{display:flex;align-items:center;justify-content:space-between;min-height:34px}
       #hltv-md3-transfers-root .md3v-side-title{margin:0;color:var(--md-sys-color-on-surface);font-size:14px;font-weight:700;letter-spacing:.02em}
       #hltv-md3-transfers-root .md3v-side-list{display:grid;min-width:0}
@@ -19,22 +18,21 @@ html[data-hltv-md3] .colCon.md3-transfer-mounted{display:block!important;box-siz
       #hltv-md3-transfers-root .md3v-side-copy{display:grid;gap:2px;min-width:0}
       #hltv-md3-transfers-root .md3v-side-copy strong{overflow:hidden;font-size:12px;font-weight:620;text-overflow:ellipsis;white-space:nowrap}
       #hltv-md3-transfers-root .md3v-side-copy span{color:var(--md-sys-color-on-surface-variant);font-size:11px}
-      #hltv-md3-transfers-root .md3v-gallery-link{display:block;width:min(100%,280px);margin-inline:auto;overflow:hidden;border-radius:14px;aspect-ratio:3/2;background:var(--md-sys-color-surface-container-high)}
+      #hltv-md3-transfers-root .md3v-gallery-link{display:block;width:min(100%,280px);margin-inline:auto;overflow:hidden;border-radius:var(--md3-panel-corner);aspect-ratio:3/2;background:var(--md-sys-color-surface-container-high)}
       #hltv-md3-transfers-root .md3v-gallery-image{display:block;width:100%;height:100%;object-fit:cover}
       #hltv-md3-transfers-root .md3v-gallery-title{color:var(--md-sys-color-on-surface)!important;font-size:12px;font-weight:620;text-decoration:none!important}
       #hltv-md3-transfers-root .md3x-content{display:grid;gap:10px;min-width:0}
       #hltv-md3-transfers-root .md3x-card-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:10px;min-width:0}
-      #hltv-md3-transfers-root .md3x-card{display:grid;align-content:start;gap:10px;min-width:0;padding:14px;border:1px solid var(--md-sys-color-outline-variant);border-radius:18px;background:var(--md-sys-color-surface-container-lowest);box-shadow:none!important;overflow-wrap:anywhere}
+      #hltv-md3-transfers-root .md3x-card{display:grid;align-content:start;gap:10px;min-width:0;padding:14px;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md3-component-card-corner);background:var(--md-sys-color-surface-container-lowest);box-shadow:none!important;overflow-wrap:anywhere}
       #hltv-md3-transfers-root .md3x-card-heading{margin:0;font-size:17px;font-weight:680}
       #hltv-md3-transfers-root .md3x-action{width:max-content;max-width:100%;color:var(--md-sys-color-primary)!important;font-size:13px;font-weight:650;text-decoration:none}
       #hltv-md3-transfers-root .md3x-card .md3p-data-node.md3p-data-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;min-width:0}
-      #hltv-md3-transfers-root .md3p-data-surface{min-width:0;padding:10px;border-radius:14px;background:var(--md-sys-color-surface-container-low)}
+      #hltv-md3-transfers-root .md3p-data-surface{min-width:0;padding:10px;border-radius:var(--md3-panel-corner);background:var(--md-sys-color-surface-container-low)}
       #hltv-md3-transfers-root .md3p-data-table{box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
-      #hltv-md3-transfers-root .md3p-data-table-wrap{max-width:100%;overflow:auto;border:1px solid var(--md-sys-color-outline-variant);border-radius:14px;background:var(--md-sys-color-surface-container-lowest)}
+      #hltv-md3-transfers-root .md3p-data-table-wrap{max-width:100%;overflow:auto;border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md3-panel-corner);background:var(--md-sys-color-surface-container-lowest)}
       #hltv-md3-transfers-root .md3p-data-semantic-table{width:100%;min-width:max-content}
-      #hltv-md3-transfers-root .md3p-data-image{display:inline-block;width:auto;height:auto;max-width:100%;max-height:180px;border-radius:10px;object-fit:contain;vertical-align:middle}
-      #hltv-md3-transfers-root .md3x-card .md3p-data-image[src*="/teamlogo/"],#hltv-md3-transfers-root .md3x-card .md3p-data-image[src*="teamplaceholder"]{width:48px;height:48px;max-width:48px;max-height:48px;border-radius:10px;object-fit:contain;vertical-align:middle}
-      #hltv-md3-transfers-root .md3t-card{box-sizing:border-box;min-width:0;border:1px solid var(--md-sys-color-outline-variant);border-radius:24px;background:var(--md-sys-color-surface-container-lowest);box-shadow:none!important}
+      #hltv-md3-transfers-root .md3p-data-image{display:inline-block;width:auto;height:auto;max-width:100%;max-height:180px;border-radius:var(--md-sys-shape-corner-medium);object-fit:contain;vertical-align:middle}
+      #hltv-md3-transfers-root .md3x-card .md3p-data-image[src*="/teamlogo/"],#hltv-md3-transfers-root .md3x-card .md3p-data-image[src*="teamplaceholder"]{width:48px;height:48px;max-width:48px;max-height:48px;border-radius:var(--md-sys-shape-corner-medium);object-fit:contain;vertical-align:middle}
       #hltv-md3-transfers-root .md3t-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px;padding:14px 20px}
       #hltv-md3-transfers-root .md3t-kicker{grid-column:1/-1;margin:0;color:var(--md-sys-color-primary);font-size:var(--md-sys-typescale-label-medium-size);font-weight:var(--md-sys-typescale-label-medium-weight);letter-spacing:.08em;text-transform:uppercase}
       #hltv-md3-transfers-root .md3t-title{margin:0;font-size:var(--md-sys-typescale-headline-large-size);font-weight:var(--md-sys-typescale-headline-large-weight);line-height:var(--md-sys-typescale-headline-large-line-height);letter-spacing:var(--md-sys-typescale-headline-large-tracking)}
@@ -43,9 +41,9 @@ html[data-hltv-md3] .colCon.md3-transfer-mounted{display:block!important;box-siz
       #hltv-md3-transfers-root .md3t-filters{padding:18px 20px}
       #hltv-md3-transfers-root .md3t-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:end;gap:12px}
       #hltv-md3-transfers-root .md3t-filter-field{display:grid;gap:7px;min-width:0;color:var(--md-sys-color-on-surface-variant);font-size:var(--md-sys-typescale-label-medium-size);font-weight:var(--md-sys-typescale-label-medium-weight)}
-      #hltv-md3-transfers-root .md3t-control{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:0 14px;border:1px solid var(--md-sys-color-outline);border-radius:12px;background:var(--md-sys-color-surface-container-lowest);color:var(--md-sys-color-on-surface);font:inherit;font-size:var(--md-sys-typescale-body-large-size)}
+      #hltv-md3-transfers-root .md3t-control{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:0 14px;border:1px solid var(--md-sys-color-outline);border-radius:var(--md-sys-shape-corner-medium);background:var(--md-sys-color-surface-container-lowest);color:var(--md-sys-color-on-surface);font:inherit;font-size:var(--md-sys-typescale-body-large-size)}
       #hltv-md3-transfers-root .md3t-country-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
-      #hltv-md3-transfers-root .md3t-apply-filter,#hltv-md3-transfers-root .md3t-page-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;font-size:var(--md-sys-typescale-label-large-size);font-weight:var(--md-sys-typescale-label-large-weight);text-decoration:none;cursor:pointer}
+      #hltv-md3-transfers-root .md3t-apply-filter,#hltv-md3-transfers-root .md3t-page-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;font-size:var(--md-sys-typescale-label-large-size);font-weight:var(--md-sys-typescale-label-large-weight);text-decoration:none;cursor:pointer}
       #hltv-md3-transfers-root .md3t-apply-filter:hover,#hltv-md3-transfers-root .md3t-page-link:hover{background:var(--md3-secondary-hover)}
       #hltv-md3-transfers-root .md3t-apply-filter:is(:focus-visible,:active),#hltv-md3-transfers-root .md3t-page-link:is(:focus-visible,:active){background:var(--md3-secondary-pressed)}
       #hltv-md3-transfers-root .md3t-country-message{min-height:16px;color:var(--md-sys-color-error);font-size:12px}
@@ -58,7 +56,7 @@ html[data-hltv-md3] .colCon.md3-transfer-mounted{display:block!important;box-siz
       #hltv-md3-transfers-root .md3t-record{display:grid;grid-template-columns:minmax(150px,.85fr) minmax(220px,1.45fr) minmax(170px,1fr);align-items:center;gap:14px;min-width:0;min-height:78px;padding:8px 6px;border-bottom:1px solid var(--md-sys-color-outline-variant);content-visibility:auto;contain-intrinsic-size:auto 78px}
       #hltv-md3-transfers-root .md3t-record:last-child{border-bottom:0}
       #hltv-md3-transfers-root .md3t-identity{display:flex;align-items:center;gap:10px;min-width:0;color:var(--md-sys-color-on-surface)!important;text-decoration:none!important}
-      #hltv-md3-transfers-root .md3t-portrait{display:grid;place-items:end center;flex:none;width:52px;height:60px;overflow:hidden;border-radius:14px;background:var(--md-sys-color-surface-container-low)}
+      #hltv-md3-transfers-root .md3t-portrait{display:grid;place-items:end center;flex:none;width:52px;height:60px;overflow:hidden;border-radius:var(--md3-panel-corner);background:var(--md-sys-color-surface-container-low)}
       #hltv-md3-transfers-root .md3t-player-image{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
       #hltv-md3-transfers-root .md3t-player-initial{align-self:center;color:var(--md-sys-color-primary);font-size:22px;font-weight:700}
       #hltv-md3-transfers-root .md3t-player-copy{display:grid;gap:3px;min-width:0}
@@ -68,7 +66,7 @@ html[data-hltv-md3] .colCon.md3-transfer-mounted{display:block!important;box-siz
       #hltv-md3-transfers-root .md3t-team{display:flex;align-items:center;gap:7px;min-width:0;color:var(--md-sys-color-on-surface)!important;text-decoration:none!important}
       #hltv-md3-transfers-root .md3t-team-logo{flex:none;width:28px;height:28px;object-fit:contain}
       #hltv-md3-transfers-root .md3t-team-name{overflow:hidden;font-size:13px;font-weight:580;text-overflow:ellipsis}
-      #hltv-md3-transfers-root .md3t-team-status{flex:none;padding:3px 7px;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font-size:10px;font-weight:700}
+      #hltv-md3-transfers-root .md3t-team-status{flex:none;padding:3px 7px;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font-size:10px;font-weight:700}
       #hltv-md3-transfers-root .md3t-route-arrow{color:var(--md-sys-color-on-surface-variant);font-size:18px;text-align:center}
       #hltv-md3-transfers-root .md3t-detail{display:grid;gap:5px;min-width:0}
       #hltv-md3-transfers-root .md3t-movement{color:var(--md-sys-color-on-surface);font-size:14px;line-height:1.4}
@@ -86,7 +84,7 @@ html[data-hltv-md3] .colCon.md3-transfer-mounted{display:block!important;box-siz
         #hltv-md3-transfers-root .md3t-aside>.md3t-filters{order:-1;width:100%}
       }
       @media(max-width:1000px){#hltv-md3-transfers-root .md3t-layout{grid-template-columns:minmax(0,1fr)}#hltv-md3-transfers-root .md3t-aside{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start}}
-      @media(max-width:700px){html[data-hltv-md3] .colCon.md3-transfer-mounted{width:calc(100% - 20px)!important;margin-block:12px 32px!important}#hltv-md3-transfers-root .md3t-layout,#hltv-md3-transfers-root .md3t-main,#hltv-md3-transfers-root .md3t-aside{gap:12px}#hltv-md3-transfers-root .md3t-header{grid-template-columns:minmax(0,1fr);padding:18px}#hltv-md3-transfers-root .md3t-count{text-align:start}#hltv-md3-transfers-root .md3t-filters,#hltv-md3-transfers-root .md3t-day{padding:12px;border-radius:18px}#hltv-md3-transfers-root .md3t-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#hltv-md3-transfers-root .md3t-filter-toggle{grid-column:1/-1}#hltv-md3-transfers-root .md3t-record{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0;padding:12px 4px;contain-intrinsic-size:auto 156px}#hltv-md3-transfers-root .md3t-route{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);padding-inline-start:4px}#hltv-md3-transfers-root .md3t-detail{padding-inline-start:4px}#hltv-md3-transfers-root .md3t-about{padding:14px;border-radius:18px}}
+      @media(max-width:700px){#hltv-md3-transfers-root .md3t-layout,#hltv-md3-transfers-root .md3t-main,#hltv-md3-transfers-root .md3t-aside{gap:12px}#hltv-md3-transfers-root .md3t-header{grid-template-columns:minmax(0,1fr);padding:18px}#hltv-md3-transfers-root .md3t-count{text-align:start}#hltv-md3-transfers-root .md3t-filters,#hltv-md3-transfers-root .md3t-day{padding:12px;border-radius:var(--md3-panel-corner)}#hltv-md3-transfers-root .md3t-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#hltv-md3-transfers-root .md3t-filter-toggle{grid-column:1/-1}#hltv-md3-transfers-root .md3t-record{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0;padding:12px 4px;contain-intrinsic-size:auto 156px}#hltv-md3-transfers-root .md3t-route{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);padding-inline-start:4px}#hltv-md3-transfers-root .md3t-detail{padding-inline-start:4px}#hltv-md3-transfers-root .md3t-about{padding:14px;border-radius:var(--md3-panel-corner)}}
       @media(max-width:420px){#hltv-md3-transfers-root .md3t-filter-grid{grid-template-columns:minmax(0,1fr)}#hltv-md3-transfers-root .md3t-filter-toggle{grid-column:auto}#hltv-md3-transfers-root .md3t-team{gap:4px}#hltv-md3-transfers-root .md3t-team-logo{width:22px;height:22px}#hltv-md3-transfers-root .md3t-team-name{font-size:12px}#hltv-md3-transfers-root .md3t-team-status{padding:2px 5px;font-size:9px}}
       @media(prefers-reduced-motion:reduce){#hltv-md3-transfers-root *,#hltv-md3-transfers-root *::before,#hltv-md3-transfers-root *::after{transition:none!important;animation:none!important}}
 

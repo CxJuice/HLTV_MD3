@@ -1,7 +1,7 @@
 .md3e-filter-card .filter-prize-input[hidden] { display:none!important }
 .md3e-filter-card .filter-double-range:not(.noUi-target) { display:none }
 .md3e-filter-card .filter-double-range.noUi-target {
-  margin:18px 16px; height:8px; border:0; border-radius:4px;
+  margin:18px 16px; height:8px; border:0; border-radius:var(--md-sys-shape-corner-extra-small);
   background:var(--md-sys-color-surface-container-highest); box-shadow:none;
 }
 .md3e-filter-card .filter-double-range .noUi-connect { background:var(--md-sys-color-primary); box-shadow:none }
@@ -15,7 +15,7 @@
 .md3e-prize-form .md3-filter-field { min-width:0; font-size:12px }
 .md3e-prize-form input[type=number] { box-sizing:border-box; min-width:0; width:100%; font-variant-numeric:tabular-nums }
 .md3e-prize-apply {
-  grid-column:1/-1; min-height:42px; border:0; border-radius:24px; cursor:pointer;
+  grid-column:1/-1; min-height:42px; border:0; border-radius:var(--md3-panel-corner); cursor:pointer;
   background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container);
 }
 .md3e-prize-apply:hover{background:var(--md3-secondary-hover)}

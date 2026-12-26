@@ -6,6 +6,29 @@ import { installUserscriptStyle } from "../core/styles.js";
 import { createStatsTeamLogos } from "../components/hltv/stats/team-logos.js";
 import styles from "../components/hltv/stats/listing.css";
 
+// Some small filtered pools advertise max=0 despite having played maps.
+// Keep every positive server limit. Only infer a bound from actual map counts
+// when the supplied zero contradicts the rows. Leave an empty pool editable.
+function repairMapLimit(source, table, rows) {
+  const input = source.querySelector(".stats-min-maps-input[max='0']");
+  if (!input) return;
+  const column = table.tHead?.querySelector("th.mapsCol,th.mapsCol-teams-overview")?.cellIndex;
+  if (column == null) return;
+  let max = 0;
+  for (const row of rows) {
+    const value = Number(row.cells[column]?.textContent.trim().replace(/,/g, ""));
+    if (Number.isInteger(value) && value > max) max = value;
+  }
+  const hint = input.closest(".stats-min-maps-other")?.querySelector(".stats-min-maps-other-max");
+  if (max) {
+    input.max = String(max);
+    if (hint) hint.textContent = "max " + max;
+  } else {
+    input.removeAttribute("max");
+    hint?.remove();
+  }
+}
+
 // Filter the original rows in place. Native sorting, tooltips and result
 // links remain attached even when a name is outside the first 40 results.
 function addTableSearch(source) {
@@ -13,6 +36,14 @@ function addTableSearch(source) {
   const heading = source.querySelector(":scope > .standard-headline, :scope > .stats-headline-pagination");
   if (!table || !heading) return;
   const rows = Array.from(table.tBodies).flatMap(body => Array.from(body.rows));
+  if (table.classList.contains("player-ratings-table")) {
+    repairMapLimit(source, table, rows);
+    if (!rows.length) {
+      const empty = createElement("p", "md3ts-empty", "No results match these filters.");
+      empty.setAttribute("role", "status");
+      table.after(empty);
+    }
+  }
   if (!rows.length) return;
   // Do not stack another pager on top of HLTV's server-side pagination.
   const paged = rows.length > 250 && table.tBodies.length === 1 && !source.querySelector(".pagination-component");

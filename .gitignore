@@ -13,6 +13,7 @@
 /scripts/*
 !/scripts/build.mjs
 !/scripts/build-greasyfork.mjs
+!/scripts/greasyfork-styles.mjs
 !/scripts/check.mjs
 !/scripts/generate-material-vendor.mjs
 !/scripts/material-entry.js

@@ -1,5 +1,5 @@
 /* Native HLTV column roles, with its two right support rails combined. */
-html[data-hltv-md3] body:has(#hltv-md3-home-root){--md3-home-page-width:min(calc(100vw - 48px),1440px)}
+html[data-hltv-md3] body:has(#hltv-md3-home-root){--md3-home-page-width:min(calc(100vw - 48px),1440px,var(--hltv-md3-page-width))}
 html[data-hltv-md3] body:has(#hltv-md3-home-root) :is(.bgPadding,.colCon.md3-home-mounted){width:var(--md3-home-page-width)!important;max-width:1440px!important}
 html[data-hltv-md3] .widthControl:has(>.colCon.md3-home-mounted){--md3-home-section-width:100%}
 #hltv-md3-home-root{box-sizing:border-box;width:var(--md3-home-section-width);margin:24px auto 36px;color:var(--md-sys-color-on-surface)}
@@ -27,7 +27,7 @@ html[data-hltv-md3]:has(#hltv-md3-home-root) .footer{width:var(--md3-home-page-w
   #hltv-md3-home-root .md3n-home-left>.md3n-home-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 }
 @media(max-width:720px){
-  html[data-hltv-md3] body:has(#hltv-md3-home-root){--md3-home-page-width:calc(100vw - 24px)}
+  html[data-hltv-md3] body:has(#hltv-md3-home-root){--md3-home-page-width:min(calc(100vw - 24px),var(--hltv-md3-page-width))}
   html[data-hltv-md3] .widthControl:has(>.colCon.md3-home-mounted){--md3-home-section-width:100%}
   #hltv-md3-home-root{margin:16px auto 24px}
   #hltv-md3-home-root .md3n-home-columns{display:flex;flex-direction:column;gap:24px}

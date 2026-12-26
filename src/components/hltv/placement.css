@@ -1,7 +1,7 @@
 #hltv-md3-profile-root .md3p-panel-player-achievements .md3p-medal,
 html[data-hltv-md3] .md3-placement.md3p-medal {
   display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:64px;
-  text-transform:none;letter-spacing:normal;white-space:nowrap;border-radius:8px;padding:4px 8px;font-size:13px;line-height:18px;font-weight:650;
+  text-transform:none;letter-spacing:normal;white-space:nowrap;border-radius:var(--md-sys-shape-corner-small);padding:4px 8px;font-size:13px;line-height:18px;font-weight:650;
   color:var(--md-sys-color-on-surface);
   background:color-mix(in srgb,var(--medal-color) 36%,var(--md-sys-color-surface));
 }

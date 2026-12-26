@@ -44,7 +44,7 @@
     min-width: 0;
     padding: 3px;
     box-sizing: border-box;
-    border-radius: 24px;
+    border-radius: var(--md3-panel-corner);
     background: var(--md-sys-color-surface-container);
     --md-tabs-container-color: transparent;
     --md-secondary-tab-container-color: transparent;
@@ -59,7 +59,7 @@
     --md-secondary-tab-active-pressed-label-text-color: var(--md-sys-color-on-primary);
   }
   .md3md-map-tabs::part(divider) { display: none; }
-  .md3md-map-tabs md-secondary-tab { min-width: 0; border-radius: 20px; overflow: hidden; }
+  .md3md-map-tabs md-secondary-tab { min-width: 0; border-radius: var(--md3-panel-corner); overflow: hidden; }
   .md3md-map-tabs md-secondary-tab[aria-selected="true"] { --md-secondary-tab-container-color: var(--md-sys-color-primary); }
   &.md3-result-disclosure > .md3-result-section-body { gap: 2px; }
   .md3md-map-row, .md3md-map-teams-heading {
@@ -73,7 +73,7 @@
   }
   .md3md-map-teams-heading {
     background: var(--md-sys-color-surface-container-low);
-    border-radius: 9px;
+    border-radius: var(--md-sys-shape-corner-small);
     font-size: 13px;
     font-weight: 600;
     color: var(--md-sys-color-on-surface-variant);
@@ -92,7 +92,7 @@
   .md3md-map-team-link {
     font-size: 15px;
     font-weight: 700;
-    &::before { content: ""; width: 4px; height: 18px; border-radius: 4px; flex: none; background: var(--team); }
+    &::before { content: ""; width: 4px; height: 18px; border-radius: var(--md-sys-shape-corner-extra-small); flex: none; background: var(--team); }
     &:hover { text-decoration: underline !important; }
   }
   .md3md-map-team-name { display: block; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
@@ -118,7 +118,7 @@
   .md3md-map-track {
     flex: 1;
     height: 7px;
-    border-radius: 8px;
+    border-radius: var(--md-sys-shape-corner-small);
     background: color-mix(in srgb, var(--team) 13%, var(--md-sys-color-surface));
     &::before {
       content: "";
@@ -141,7 +141,7 @@
     place-items: center;
     min-height: 26px;
     overflow: hidden;
-    border-radius: 7px;
+    border-radius: var(--md-sys-shape-corner-small);
     font: 700 14px/1.25 Roboto, Arial, sans-serif;
     color: #fff;
     text-shadow: 0 1px 4px #0009;

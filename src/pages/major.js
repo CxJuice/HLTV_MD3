@@ -1,3 +1,4 @@
+import { createPageRoot } from "../layout/page-root.js";
 import { pageClearTimeout, pageTimeout } from "../core/resources.js";
 import { majorState } from "../components/hltv/major/state.js";
 import { normalizeRoutePath } from "../core/routes.js";
@@ -41,10 +42,7 @@ function rebuildMajorPage() {
   if (previous?.querySelector(".md3ed-swiss-simulator-panel")) return;
   previous?.remove();
   installMajorPageStyles();
-  const root = createElement("main", "md3-major-root");
-  root.id = "hltv-md3-major-root";
-  root.dataset.hltvMd3Route = normalizeRoutePath(location.pathname);
-  root.setAttribute("aria-label", "Counter-Strike Major coverage");
+  const root = createPageRoot("major", "md3-major-root", "Counter-Strike Major coverage", normalizeRoutePath(location.pathname));
   const newsPage = body.querySelector(".majorPageBody .majorPageNewsPageSection");
   const newsTitle = sourceText(newsPage, [":scope > h1"]);
   if (newsPage) root.classList.add("is-news");

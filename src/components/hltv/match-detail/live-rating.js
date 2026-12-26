@@ -37,6 +37,8 @@ export function liveStatReader(table) {
   const multi = index("pro-1plusKill");
   const advanced = kast != null && multi != null;
   const bar = table.closest(".scoreboard")?.querySelector(".topbarBg");
+  // Warmup and the opening round can both report Round 1 before either side scores.
+  const showRating = !/^\s*0\s*[:：]\s*0\s*$/.test(bar?.querySelector(".score")?.textContent);
   // Use the same denominator as the native KAST calculation, including OT.
   const rounds = (bar?.querySelector(".currentRoundText") || bar?.querySelector(".round"))?.textContent;
   const read = row => ({
@@ -47,7 +49,7 @@ export function liveStatReader(table) {
     multi: row.cells[multi]?.textContent,
     kast: row.cells[kast]?.textContent
   });
-  return { advanced, read };
+  return { advanced, read, showRating };
 }
 
 export function formatLiveRating(fields) {
@@ -56,8 +58,8 @@ export function formatLiveRating(fields) {
 }
 
 export function liveRatingRows(table) {
-  const { advanced, read } = liveStatReader(table);
-  return advanced ? row => formatLiveRating(read(row)) : null;
+  const { advanced, read, showRating } = liveStatReader(table);
+  return advanced && showRating ? row => formatLiveRating(read(row)) : null;
 }
 
 export function setLiveRatingCell(row, value) {

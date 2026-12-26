@@ -35,7 +35,7 @@ html[data-hltv-md3] #hltv-md3-theme-settings .md3-settings-back {
   margin-inline-start:-12px;
   min-height:40px;
   border:0;
-  border-radius:20px;
+  border-radius:var(--md3-panel-corner);
   box-shadow:none;
   color:var(--md-sys-color-primary)!important;
   background:transparent!important;
@@ -74,7 +74,7 @@ html[data-hltv-md3] #hltv-md3-theme-settings .md3-settings-back:hover {backgroun
   gap:16px;
   min-width:0;
   padding:20px 24px;
-  border-radius:16px;
+  border-radius:var(--md3-panel-corner);
   background:var(--md-sys-color-surface-container-low);
 }
 #hltv-md3-theme-settings .md3-settings-switches .md3-settings-section {gap:0}
@@ -135,13 +135,13 @@ html[data-hltv-md3] #hltv-md3-theme-settings input[type=color] {
   min-height:0!important;
   padding:5px!important;
   border:1px solid var(--md-sys-color-outline-variant)!important;
-  border-radius:14px!important;
+  border-radius:var(--md3-panel-corner)!important;
   background:transparent!important;
   cursor:pointer;
 }
 #hltv-md3-theme-settings input[type=color]::-webkit-color-swatch-wrapper {padding:0}
-#hltv-md3-theme-settings input[type=color]::-webkit-color-swatch {border:1px solid var(--md-sys-color-outline-variant);border-radius:9px}
-#hltv-md3-theme-settings :is(.md3-theme-hex,.md3-theme-mode) {width:100%;min-width:0;--md-outlined-text-field-container-shape:12px;--md-outlined-select-text-field-container-shape:12px}
+#hltv-md3-theme-settings input[type=color]::-webkit-color-swatch {border:1px solid var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-corner-small)}
+#hltv-md3-theme-settings :is(.md3-theme-hex,.md3-theme-mode) {width:100%;min-width:0}
 #hltv-md3-theme-settings .md3-theme-presets {display:flex;flex-wrap:wrap;gap:10px;margin:2px 4px 4px}
 html[data-hltv-md3] #hltv-md3-theme-settings .md3-theme-swatch {
   box-sizing:border-box;
@@ -161,7 +161,7 @@ html[data-hltv-md3] #hltv-md3-theme-settings .md3-theme-swatch {
 #hltv-md3-theme-settings .md3-theme-swatch:is([aria-pressed=true],[data-aria-pressed=true],:hover) {outline:2px solid var(--md3-seed-swatch);outline-offset:3px}
 #hltv-md3-theme-settings .md3-theme-preview {display:grid;gap:12px}
 #hltv-md3-theme-settings .md3-theme-samples {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#hltv-md3-theme-settings .md3-theme-samples span {display:grid;gap:6px;padding:14px;border-radius:14px;font-weight:500}
+#hltv-md3-theme-settings .md3-theme-samples span {display:grid;gap:6px;padding:14px;border-radius:var(--md3-panel-corner);font-weight:500}
 #hltv-md3-theme-settings .md3-theme-samples small {font:12px/1.5 Consolas,monospace}
 #hltv-md3-theme-settings .md3-theme-actions {display:flex;align-items:center;justify-content:flex-end;gap:10px}
 #hltv-md3-theme-settings :is(input,button,summary):focus-visible {outline:2px solid var(--md-sys-color-primary);outline-offset:4px}

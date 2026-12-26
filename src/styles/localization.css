@@ -1,7 +1,6 @@
 #hltv-md3-theme-settings .md3-settings-language {
   min-width:0;
   width:100%;
-  --md-outlined-select-text-field-container-shape:12px;
 }
 html[lang="zh-CN"] #popupsettings > .nav-popup-header a.right::after {content:"查看个人资料"}
 html[lang="zh-CN"] #hltv-md3-skins-root .md3s-catalog:empty::before {content:"未找到皮肤"}

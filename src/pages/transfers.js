@@ -1,3 +1,4 @@
+import { createPageRoot, createPageLayout } from "../layout/page-root.js";
 import { sourceText } from "../data/source.js";
 import { buildTransferRecord } from "../components/hltv/transfers/transfer-record.js";
 import { installGenericPageStyles } from "../components/hltv/generic/styles.js";
@@ -17,12 +18,8 @@ function rebuildTransfersPage() {
   if (!rows.length) return;
   installGenericPageStyles();
   installTransfersStyles();
-  const root = createElement("main", "md3t-root");
-  root.id = "hltv-md3-transfers-root";
-  root.dataset.hltvMd3Route = "/transfers";
-  root.setAttribute("aria-label", title);
-  const layout = createElement("div", "md3t-layout");
-  const main = createElement("div", "md3t-main");
+  const root = createPageRoot("transfers", "md3t-root", title, "/transfers");
+  const { layout, main } = createPageLayout("md3t");
   const header = createElement("header", "md3t-header md3t-card");
   header.append(createElement("h1", "md3t-title", title));
   const count = createElement("span", "md3t-count", rows.length + " transfers on this page");
@@ -71,7 +68,6 @@ function rebuildTransfersPage() {
     const widget = buildVrsRelatedWidget(source2);
     if (widget) aside.append(widget);
   });
-  layout.append(main);
   if (aside.childElementCount) layout.insertBefore(aside, filters ? main : null);
   root.append(layout);
   columns.classList.add("md3-transfer-mounted");

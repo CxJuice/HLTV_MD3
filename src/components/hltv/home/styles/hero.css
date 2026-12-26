@@ -1,6 +1,6 @@
 #hltv-md3-home-root .md3n-home-hero.is-compact .md3n-home-hero-media {
   max-width:var(--md3-hero-limit);
-  border-radius:8px;
+  border-radius:var(--md-sys-shape-corner-small);
 }
 @container (width > 560px) {
   #hltv-md3-home-root .md3n-home-hero.is-compact {

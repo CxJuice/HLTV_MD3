@@ -24,7 +24,7 @@ html[data-hltv-md3] .colCon.md3-matches-mounted:has(#hltv-md3-matches-root) {
   .md3m-sidebar, .md3m-schedule { gap: 14px; }
   .md3m-calendar-card, .md3m-filter-card {
     padding: 12px !important;
-    border-radius: var(--md-sys-shape-corner-medium) !important;
+    border-radius: var(--md3-component-card-corner) !important;
   }
   .md3m-filter-card { gap: 8px !important; }
   .md3m-filter-title { font-size: 17px !important; line-height: 24px !important; font-weight: 600 !important; }
@@ -66,7 +66,7 @@ html[data-hltv-md3] .colCon.md3-matches-mounted:has(#hltv-md3-matches-root) {
     content: "";
     flex: 0 0 4px;
     height: 17px;
-    border-radius: 4px;
+    border-radius: var(--md-sys-shape-corner-extra-small);
     background: var(--md-sys-color-primary);
   }
   .md3m-live-section .md3m-section-title::before {

@@ -89,9 +89,27 @@ function renderRadar(panel, radar, config, stops) {
   }
   return figure;
 }
-const eventCount = count => count + (count === 1 ? " event" : " events");
+const eventCount = count => count + (count === 1 ? " event point" : " event points");
 
-function renderHeatmapData(initialSource, container) {
+// Maps are cached per statistics tab. Only update this heatmap's own links
+// once the requested data has successfully rendered, including repeated keys.
+function updateHeatmapLinks(links, params) {
+  // With allowEmpty=true the absence of players explicitly excludes both
+  // teams, even when weapons lists every player. Preserve both lists.
+  const keys = ["players", "weapons", "showKills", "showDeaths", "sides", "firstKillsOnly", "allowEmpty", "showKillDataset", "showDeathDataset"];
+  if (!links || !keys.some(key => params.has(key))) return;
+  for (const link of links.querySelectorAll("a.md3ms-map[href]")) {
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || !url.pathname.startsWith("/stats/matches/heatmap/mapstatsid/")) continue;
+    for (const key of keys) {
+      url.searchParams.delete(key);
+      for (const value of params.getAll(key)) url.searchParams.append(key, value);
+    }
+    link.setAttribute("href", url.pathname + url.search + url.hash);
+  }
+}
+
+function renderHeatmapData(initialSource, container, mapLinks) {
   let generation = 0;
   let mode = "density";
   let level = "both";
@@ -99,6 +117,7 @@ function renderHeatmapData(initialSource, container) {
     const raw = source.querySelector(".heatmap-data");
     if (!raw) throw new Error("Heatmap data is unavailable");
     const config = JSON.parse(raw.textContent);
+    const params = new URL(source.dataset.md3DataUrl || location.href).searchParams;
     const data = config.heatmapData.data;
     const points = [];
     for (let i = 0; i + 2 < data.length; i += 3) {
@@ -140,8 +159,8 @@ function renderHeatmapData(initialSource, container) {
       };
       controls.append(createFilterSet({ label: "Map levels", items: [
         { label: "Both levels", value: "both", selected: level === "both" },
-        { label: "Lower", value: "lower", selected: level === "lower" },
-        { label: "Upper", value: "upper", selected: level === "upper" }
+        { label: "Lower level", value: "lower", selected: level === "lower" },
+        { label: "Upper level", value: "upper", selected: level === "upper" }
       ], onSelect: value => { level = value; syncLevel(); } }));
       syncLevel();
     }
@@ -222,7 +241,7 @@ function renderHeatmapData(initialSource, container) {
         const options = Array.from(native.querySelectorAll("select option")).map((option, index) => ({ value: index, label: nodeText(option), href: option.getAttribute("data-select-action") }));
         if (options.length) {
           const signature = (values) => values.filter((value) => !value.endsWith("-All")).sort().join("|");
-          const active = signature(new URL(source.dataset.md3DataUrl || location.href).searchParams.getAll("weapons"));
+          const active = signature(params.getAll("weapons"));
           const initial = options.find((option) => signature(new URL(option.href, location.href).searchParams.getAll("weapons")) === active)?.value ?? options.find((option) => /^All\b/.test(option.label))?.value ?? 0;
           const select = createSelect({ className: "md3c-select", label: nick + " weapon", items: options, value: initial, onChange: (value) => load(options[Number(value)].href) });
           restoreFilters.push(() => { select.value = String(initial); });
@@ -236,6 +255,7 @@ function renderHeatmapData(initialSource, container) {
     container.replaceChildren(surface, playerCard);
     container.dataset.sourcePoints = String(points.length);
     container.dataset.renderedPoints = String(points.length);
+    updateHeatmapLinks(mapLinks, params);
   };
   render(initialSource);
 }

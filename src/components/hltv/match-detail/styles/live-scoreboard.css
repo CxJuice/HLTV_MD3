@@ -15,7 +15,7 @@
 }
 #hltv-md3-match-scoreboard :is(.backgroundContainer, .gamelog) {
   min-width: 0;
-  border-radius: 12px;
+  border-radius: var(--md-sys-shape-corner-medium);
   background-color: #2d3844;
   box-shadow: none;
 }

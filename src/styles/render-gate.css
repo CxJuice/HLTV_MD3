@@ -55,7 +55,7 @@ html[data-hltv-md3-theme="dark"]:not([data-hltv-md3-native="true"])::after {
   min-height: 44px;
   padding: 0 20px;
   border: 1px solid #c6c6d2;
-  border-radius: 999px;
+  border-radius: var(--md-sys-shape-corner-full, 999px);
   background: #e0e3fa;
   color: #191b23;
   font: inherit;

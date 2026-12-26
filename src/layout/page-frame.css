@@ -1,0 +1,90 @@
+/* Match the specificity of each page's mobile and event-panel overrides.
+   Only mounted columns use the shared desktop frame. */
+html[data-hltv-md3] .colCon:is(
+  .md3-gallery-view-mounted, .md3hof-mounted, .md3hfp-mounted,
+  .md3t-mounted, .md3-betting-mounted, .md3ai-mounted,
+  .md3-calendar-mounted, .md3-confirmed-mounted, .md3x-mounted,
+  .md3awards-mounted, .md3skins-mounted, .md3-transfer-mounted,
+  .md3v-mounted, .md3pros-mounted, .md3pe-mounted,
+  .md3ed-mounted, .md3-events-archive-mounted, .md3-events-mounted,
+  .md3fs-mounted, .md3-forums-mounted, .md3-gallery-album-mounted,
+  .md3-galleries-mounted, .md3md-mounted, .md3na-mounted,
+  .md3-players-mounted, .md3vd-mounted, .md3-matches-mounted,
+  .md3-results-mounted, .md3su-mounted
+) {
+  display: block !important;
+  box-sizing: border-box;
+  width: min(calc(100% - 40px), var(--md3-frame-max, 1440px)) !important;
+  max-width: var(--md3-frame-max, 1440px) !important;
+  margin: var(--md3-frame-top, 24px) auto 48px !important;
+}
+
+.colCon:is(
+  .md3pros-mounted, .md3pe-mounted
+) { --md3-frame-max: 1480px; }
+.colCon:is(
+  .md3ed-mounted, .md3-events-archive-mounted, .md3-events-mounted,
+  .md3fs-mounted, .md3-forums-mounted, .md3-gallery-album-mounted,
+  .md3-galleries-mounted, .md3md-mounted, .md3na-mounted,
+  .md3-players-mounted, .md3vd-mounted
+) { --md3-frame-max: 1600px; }
+.colCon:is(
+  .md3-matches-mounted, .md3-results-mounted
+) { --md3-frame-max: 1680px; }
+.colCon.md3su-mounted { --md3-frame-max: 900px; }
+.colCon.md3-gallery-view-mounted { --md3-frame-top: 20px; }
+.colCon:is(
+  .md3hof-mounted, .md3hfp-mounted, .md3t-mounted,
+  .md3pros-mounted
+) { --md3-frame-top: 22px; }
+.colCon.md3su-mounted { --md3-frame-top: 28px; }
+
+#hltv-md3-events-archive-root, #hltv-md3-events-root, #hltv-md3-forums-root,
+#hltv-md3-gallery-album-root, #hltv-md3-galleries-root, #hltv-md3-gallery-view-root,
+#hltv-md3-matches-root, #hltv-md3-players-root, #hltv-md3-ranking-root,
+#hltv-md3-results-root, #hltv-md3-stats-listing-root, #hltv-md3-stats-root {
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--md-sys-color-on-surface);
+}
+
+@media (max-width: 700px) {
+  html[data-hltv-md3] .colCon:is(
+    .md3md-mounted, .md3t-mounted, .md3-transfer-mounted
+  ) {
+    width: calc(100% - 20px) !important;
+    margin-block: 12px 32px !important;
+  }
+}
+
+@media (max-width: 720px) {
+  html[data-hltv-md3] .colCon:is(
+    .md3-calendar-mounted, .md3x-mounted, .md3hof-mounted,
+    .md3p-mounted, .md3vd-mounted, .md3skins-mounted,
+    .md3v-mounted
+  ) {
+    width: calc(100% - 20px) !important;
+    margin-block: 12px 32px !important;
+  }
+}
+
+@media (max-width: 720px) {
+  html[data-hltv-md3] .colCon:is(
+    .md3ed-mounted, .md3-events-archive-mounted, .md3-events-mounted,
+    .md3fs-mounted, .md3-forums-mounted, .md3-gallery-album-mounted,
+    .md3-galleries-mounted, .md3-matches-mounted, .md3na-mounted,
+    .md3-players-mounted, .md3su-mounted
+  ) {
+    width: calc(100% - 20px) !important;
+    margin-block: 14px 32px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html[data-hltv-md3] .colCon:is(
+    .md3hfp-mounted, .md3awards-mounted
+  ) {
+    width: calc(100% - 20px) !important;
+    margin-block: 12px 32px !important;
+  }
+}

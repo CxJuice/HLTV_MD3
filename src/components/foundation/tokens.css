@@ -1,7 +1,22 @@
+/* Shape roles. Component and page styles consume these or the M3 scale.
+   The small detail radius is reserved for flags, swatches and check marks. */
 :root {
+  --md-sys-shape-corner-none: 0;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 999px;
+
   --md3-component-target: 48px;
   --md3-component-icon: 24px;
-  --md3-component-card-corner: var(--md-sys-shape-corner-medium, 12px);
-  --md3-component-motion-duration: 200ms;
-  --md3-component-motion-easing: cubic-bezier(.2, 0, 0, 1);
+  --md3-detail-corner: 2px;
+  --md3-component-card-corner: var(--md-sys-shape-corner-medium);
+  --md3-panel-corner: var(--md-sys-shape-corner-large);
+  --md3-dialog-corner: var(--md-sys-shape-corner-extra-large);
+  --md3-field-corner: var(--md-sys-shape-corner-extra-small);
+  --md3-component-motion-duration: var(--md-sys-motion-duration-short4);
+  --md3-component-motion-easing: var(--md-sys-motion-easing-standard);
+  --md3-state-motion: var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
 }

@@ -8,7 +8,7 @@
   select.md3md-compare-picker {
     margin: 0 !important;
     height: 38px;
-    border-radius: 7px !important;
+    border-radius: var(--md-sys-shape-corner-small) !important;
     outline: none !important;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -55,7 +55,7 @@
         min-width: min(132px, 90vw);
         max-width: 90vw;
         border: 1px solid var(--md-sys-color-outline-variant);
-        border-radius: 12px;
+        border-radius: var(--md-sys-shape-corner-medium);
         background: var(--md-sys-color-surface-container);
         color: var(--md-sys-color-on-surface);
         box-shadow: 0 4px 14px rgb(0 0 0 / 16%);
@@ -64,7 +64,7 @@
         position: relative;
         min-height: 36px;
         padding: 6px 26px 6px 12px;
-        border-radius: 8px;
+        border-radius: var(--md-sys-shape-corner-small);
         background: transparent;
         font: 500 14px/20px Roboto, "Segoe UI", sans-serif;
         cursor: pointer;

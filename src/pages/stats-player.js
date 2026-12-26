@@ -1,6 +1,8 @@
 import { createElement } from "../components/foundation/element.js";
 import { setPlayerCountry } from "../components/media/image.js";
 import { mountStatsSection } from "../components/hltv/stats/section.js";
+import { createStatsTeamLogos } from "../components/hltv/stats/team-logos.js";
+import { decoratePlayerTables } from "../components/hltv/stats/player-tables.js";
 import { setPortraitTeam, themePortrait } from "../components/media/player-portrait.js";
 import { decorateStatsPortraits, rememberStatsColor } from "../components/hltv/stats/portraits.js";
 import { decorateLineups } from "./stats-team.js";
@@ -96,7 +98,12 @@ export function rebuildStatsPlayerPage() {
     mountStatsIndex();
     return;
   }
-  mountStatistics("hltv-md3-player-stats-root", "Player statistics");
+  const teamLogos = createStatsTeamLogos(true);
+  mountStatistics("hltv-md3-player-stats-root", "Player statistics", statsHeader, source => {
+    decorateStats(source);
+    decoratePlayerTables(source, location.href);
+    teamLogos(source);
+  });
 }
 
 function statsIndexHeader(source, tools) {

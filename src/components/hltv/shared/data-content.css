@@ -1,0 +1,39 @@
+/* Data extracted from HLTV can appear in multiple page templates. */
+:is(#hltv-md3-betting-root, #hltv-md3-ai-root, #hltv-md3-generic-root,
+    #hltv-md3-major-root, #hltv-md3-match-detail-root, #hltv-md3-profile-root,
+    #hltv-md3-skins-root) .md3p-data-link {
+  color: var(--md-sys-color-primary);
+  text-decoration: none;
+}
+
+:is(#hltv-md3-generic-root, #hltv-md3-major-root, #hltv-md3-match-detail-root,
+    #hltv-md3-profile-root) .md3p-data-surface {
+  padding: 10px;
+  border-radius: var(--md3-panel-corner);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+:is(#hltv-md3-generic-root, #hltv-md3-profile-root, #hltv-md3-awards-root)
+:is(.md3p-data-button, .md3p-data-select) {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+}
+
+/* Counts and round metadata share a stable numeric column. */
+#hltv-md3-confirmed-root .md3c-episode-count,
+#hltv-md3-events-archive-root .md3ea-pagination-count,
+#hltv-md3-galleries-root .md3g-count,
+#hltv-md3-match-detail-root .md3md-round-number,
+#hltv-md3-match-detail-root .md3md-round-time,
+#hltv-md3-player-explorer-root .md3pe-count,
+#hltv-md3-profile-root .md3p-team-briefing-header>.md3p-data-span:nth-child(2),
+#hltv-md3-streams-root .md3n-stream-viewers {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}

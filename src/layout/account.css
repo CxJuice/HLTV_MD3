@@ -43,7 +43,7 @@
   --text-color:var(--ink); --text-color-faded:var(--muted); --a-color:var(--md-sys-color-primary);
   --boxed-border-color:var(--line); --row-background:var(--sheet); --text-area-background:var(--sheet);
   --popup-header-color:var(--hover); --boxed-background-color:var(--sheet);
-  color:var(--ink); background:var(--sheet); border:1px solid var(--line); border-radius:24px;
+  color:var(--ink); background:var(--sheet); border:1px solid var(--line); border-radius:var(--md3-panel-corner);
   box-shadow:0 4px 8px #0016310d,0 12px 40px #00163121;
 }
 #navBarContainerFull .md3-account-panel .md3-account-icon {
@@ -61,7 +61,7 @@
 #navBarContainerFull .md3-account-panel > .navdown {left:16px}
 #navBarContainerFull .md3-account-panel > .navdown[aria-expanded=true] {display:none!important}
 #navBarContainerFull .md3-account-panel :is(a,button,[role=button]):focus-visible {
-  outline:2px solid var(--md-sys-color-primary); outline-offset:-2px; border-radius:14px;
+  outline:2px solid var(--md-sys-color-primary); outline-offset:-2px; border-radius:var(--md3-panel-corner);
 }
 .md3-account-panel[data-md3-account-view=popupnotification] {--section:"Notifications"}
 .md3-account-panel[data-md3-account-view=popupinbox] {--section:"Inbox"}
@@ -73,7 +73,7 @@
 }
 #navBarContainerFull .md3-account-panel > [role=button][data-count]:not([data-count=""])::after {
   content:attr(data-count); position:absolute; top:-4px; right:-3px; display:grid; place-items:center;
-  min-width:20px; height:20px; padding:0 4px; box-sizing:border-box; border-radius:99px; border:2px solid var(--sheet);
+  min-width:20px; height:20px; padding:0 4px; box-sizing:border-box; border-radius:var(--md-sys-shape-corner-full); border:2px solid var(--sheet);
   background:var(--md-sys-color-error); color:var(--md-sys-color-on-error); font:600 11px/1 Roboto,"Segoe UI",sans-serif;
 }
 #navBarContainerFull .md3-account-panel > .md3-account-active {
@@ -112,7 +112,7 @@
 #navBarContainerFull #popupsettings :is([data-md3-account-row],.md3-account-options) {
   display:flex; align-items:center; justify-content:flex-start; gap:16px; min-height:48px; width:100%;
   font:500 15px/20px Roboto,"Segoe UI",sans-serif!important; text-align:left; text-decoration:none!important;
-  margin:0; padding:12px 16px; border:0; border-radius:14px!important; background:transparent!important; box-shadow:none; filter:none;
+  margin:0; padding:12px 16px; border:0; border-radius:var(--md3-panel-corner)!important; background:transparent!important; box-shadow:none; filter:none;
   color:var(--ink)!important; cursor:pointer;
 }
 #navBarContainerFull #popupsettings :is([data-md3-account-row],.md3-account-options):is(:hover,:focus-visible) {
@@ -133,15 +133,15 @@
   display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
 }
 #popupsettings .md3-account-option .slider {
-  display:inline-flex; padding:3px; background:var(--hover); border-radius:16px; box-shadow:none; border:0;
+  display:inline-flex; padding:3px; background:var(--hover); border-radius:var(--md3-panel-corner); box-shadow:none; border:0;
 }
 #popupsettings .md3-account-option .slider > span {
-  padding:4px 9px; border:0; border-radius:14px; background:none; box-shadow:none; color:var(--muted);
+  padding:4px 9px; border:0; border-radius:var(--md3-panel-corner); background:none; box-shadow:none; color:var(--muted);
 }
 #popupsettings .md3-account-option .slider > .selected {
   background:var(--md-sys-color-primary-container); color:var(--md-sys-color-on-primary-container);
 }
-#navBarContainerFull #popupsettings .md3-account-option .timezoneSelector {max-width:165px;border-radius:8px}
+#navBarContainerFull #popupsettings .md3-account-option .timezoneSelector {max-width:165px;border-radius:var(--md-sys-shape-corner-small)}
 #navBarContainerFull #popupsettings .md3-account-option .expand-match-filter {
   border:0; padding:0; font-weight:500; font-size:13px;
 }
@@ -171,10 +171,10 @@ html[data-hltv-md3] .md3-account-mounted > .contentCol {display:block!important;
   --boxed-background-color:var(--md-sys-color-surface-container-low); --hover:var(--md-sys-color-surface-container-high);
 }
 #hltv-md3-generic-root.md3-account-page :is(.standard-box,.settings-nav,.settings-section,.friend-groups-box,.friend-groups-empty) {
-  border-radius:20px; border:1px solid var(--md-sys-color-outline-variant); box-shadow:none;
+  border-radius:var(--md3-panel-corner); border:1px solid var(--md-sys-color-outline-variant); box-shadow:none;
   color:var(--md-sys-color-on-surface); background:var(--md-sys-color-surface-container-low);
 }
-#hltv-md3-generic-root.md3-account-page :is(.settings-nav-link,.settings-input,.button) {border-radius:12px}
+#hltv-md3-generic-root.md3-account-page :is(.settings-nav-link,.settings-input,.button) {border-radius:var(--md-sys-shape-corner-medium)}
 #hltv-md3-generic-root.md3-account-page .settings-nav-link.active {background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
 #hltv-md3-generic-root.md3-account-page .settings-section {scroll-margin-top:88px}
 #hltv-md3-generic-root.md3-account-page .settings-nav {top:88px}
@@ -188,7 +188,7 @@ html[data-hltv-md3] .md3-account-mounted > .contentCol {display:block!important;
   color:var(--md-sys-color-on-surface);font-size:18px;font-weight:600;line-height:1.4;
 }
 #hltv-md3-generic-root.md3-account-page :is(.settings-input,.friend-groups-input) {
-  border-radius:12px;min-height:42px;padding-inline:12px;font-size:14px;
+  border-radius:var(--md-sys-shape-corner-medium);min-height:42px;padding-inline:12px;font-size:14px;
   background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);
 }
 #hltv-md3-generic-root.md3-account-page :is(.settings-input,.friend-groups-input):focus-visible {

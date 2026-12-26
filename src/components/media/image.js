@@ -1,5 +1,4 @@
 import { createElement } from "../foundation/element.js";
-import { isNationalTeam } from "../../data/national-team.js";
 import { isDark } from "../../core/theme.js";
 
 import { setPlayerCountry } from "./player-country.js";
@@ -21,9 +20,6 @@ function appendDataImage(parent, data, className, altOverride, loading = "lazy")
     image.dataset.md3DarkSrc = data.darkSrc;
     image.src = isDark() ? data.darkSrc : data.lightSrc;
   } else image.src = data.src;
-  if (data.src.includes("/teamlogo/") && isNationalTeam(data.alt || data.title)) {
-    image.dataset.md3NationalTeam = "true";
-  }
   image.alt = altOverride ?? data.alt ?? "";
   if (Number.isFinite(data.width) && data.width > 0 && Number.isFinite(data.height) && data.height > 0) {
     image.width = Math.round(data.width);

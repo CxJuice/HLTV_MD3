@@ -76,7 +76,7 @@ function buildMatchMeetings(source, badges) {
         if (flag) {
           const icon = appendDataImage(createElement("span"), flag, "md3md-flag", flag.alt || "");
           if (icon) identity.prepend(icon);
-          badges?.(identity, identity.textContent, flag);
+          badges?.(identity, identity.textContent);
         }
         cell.append(identity);
         if (nativeTeam?.title) identity.title = nativeTeam.title;

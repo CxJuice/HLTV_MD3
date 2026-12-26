@@ -24,9 +24,10 @@ function rebuildStatsMatchSubview(source, columns) {
   });
   const current = data.querySelector(".stats-match-map[href]:not(.inactive)");
   hero.append(createElement("p", "md3c-caption", sourceText(data, [".menu-header"])), createElement("h1", "", names.length === 2 ? names.join(" vs. ") : "Match statistics"), createElement("p", "md3c-caption", [sourceText(current, [".dynamic-map-name-full"]), sourceText(current, [".stats-match-map-result-score"])].filter(Boolean).join(" · ")));
-  root.append(hero, buildResultViewLinks(data), buildResultMapLinks(data));
+  const maps = buildResultMapLinks(data);
+  root.append(hero, buildResultViewLinks(data), maps);
   const content = createElement("div", "md3c-view");
-  renderResultDataView(data, content, view);
+  renderResultDataView(data, content, view, maps);
   root.append(content);
   const controls = buildResultStatsControls(columns);
   if (controls) root.append(controls);

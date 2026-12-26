@@ -41,12 +41,16 @@ export function installToolsToggle(tools) {
 }
 
 export function decorateFilterControls(root) {
+  for (const option of root.querySelectorAll(".stats-filter-chip-option.disabled:not([href])")) {
+    option.setAttribute("aria-disabled", "true");
+  }
   const preview = root.querySelector(".md3ts-tool-summary");
   if (preview) {
     const selected = root.querySelectorAll(".md3ts-tools .md3so-filter-group.is-selected:not([hidden])");
     preview.replaceChildren(...Array.from(selected, button => {
       const item = createElement("span");
-      for (const part of button.querySelectorAll(":scope > span")) item.append(createElement("span", "", part.textContent));
+      for (const part of button.querySelectorAll(":scope > span")) item.append(createElement("span",
+        part.classList.contains("md3-country-name") ? "md3-country-name" : "", part.textContent));
       return item;
     }));
   }

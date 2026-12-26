@@ -32,3 +32,13 @@ function buildSkinItemCard(source, { includeChange = false } = {}) {
 export {
   buildSkinItemCard
 };
+
+export function buildSkinGrid(items, { includeChange = false, limit = items.length } = {}) {
+  const grid = createElement("div", includeChange ? "md3s-item-grid md3s-movers-grid" : "md3s-item-grid");
+  const count = Math.min(items.length, limit);
+  for (let i = 0; i < count; i++) {
+    const card = buildSkinItemCard(items[i], { includeChange });
+    if (card) grid.append(card);
+  }
+  return grid;
+}

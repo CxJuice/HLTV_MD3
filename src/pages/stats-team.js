@@ -5,6 +5,8 @@ import { createElement } from "../components/foundation/element.js";
 import { dataAnchor } from "../components/navigation/link.js";
 import { teamMapRecord, mapScopeLabel } from "../components/hltv/team-stats/record.js";
 import { mountStatsSection } from "../components/hltv/stats/section.js";
+import { createStatsTeamLogos, rememberStatsCrest } from "../components/hltv/stats/team-logos.js";
+import { flushCrests } from "../components/media/crest-cache.js";
 import { location } from "../core/navigation.js";
 
 function addRecord(hero, metrics) {
@@ -35,6 +37,10 @@ function teamHeader(source, sidebar) {
   const logo = context?.querySelector("img.context-item-image:not(.night-only)") || context?.querySelector("img");
   const name = context?.querySelector(".context-item-name")?.textContent.trim() || logo?.alt ||
     team?.[2]?.replace(/-/g, " ") || "Team";
+  if (team && logo) {
+    rememberStatsCrest(team[1], logo, context.querySelector("img.night-only"));
+    flushCrests();
+  }
   if (team && source.querySelector(".teammate")) applyStatsColor(source, path, logo);
   const hero = createElement("header", "md3ts-hero");
   const identity = createElement("div", "md3ts-identity");
@@ -172,6 +178,7 @@ function addChartFallbacks(source) {
 
 export function rebuildStatsTeamPage() {
   const lineup = /^\/stats\/lineup(?:\/|$)/.test(location.pathname);
+  const teamLogos = createStatsTeamLogos(true);
   mountStatsSection("hltv-md3-team-stats-root", lineup ? "Lineup statistics" : "Team statistics", teamHeader, source => {
     for (const tabs of source.querySelectorAll(".stats-top-menu > .tabs")) {
       tabs.style.setProperty("--tab-count", String(tabs.childElementCount));
@@ -180,6 +187,11 @@ export function rebuildStatsTeamPage() {
     if (table && !table.querySelector("tbody tr")) {
       table.createCaption().append(createElement("span", "md3ts-empty", "No matches for these filters."));
     }
+    if (source.querySelector('.stats-top-menu a.selected[href^="/stats/teams/lineups/"]') &&
+        !source.querySelector(".lineup-container, .stats-table, .empty-state, .no-results")) {
+      source.append(createElement("p", "md3ts-empty", "No lineups for these filters."));
+    }
+    teamLogos(source);
     decorateLineups(source);
     addChartFallbacks(source);
   });

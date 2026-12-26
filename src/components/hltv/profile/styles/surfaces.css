@@ -5,7 +5,7 @@
 
 /* Values and rows are content inside a module, rather than more outlined cards. */
 #hltv-md3-profile-root.is-player .md3p-player-stat-grid>.md3p-data-node{border:0;border-radius:0;background:transparent}
-#hltv-md3-profile-root.is-player .md3p-player-stat-grid>.md3p-data-node:first-child{border-radius:12px;background:var(--md-sys-color-secondary-container)}
+#hltv-md3-profile-root.is-player .md3p-player-stat-grid>.md3p-data-node:first-child{border-radius:var(--md-sys-shape-corner-medium);background:var(--md-sys-color-secondary-container)}
 /* Coach statistics use paired labels and values, with a second line for map win rates. */
 #hltv-md3-profile-root.is-player .md3p-coach-stat-card{grid-template-rows:auto 1fr}
 #hltv-md3-profile-root.is-player .md3p-coach-stat-card>.md3p-data-h2{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;min-height:29px;overflow-wrap:anywhere}
@@ -31,7 +31,7 @@
 #hltv-md3-profile-root.is-player .md3p-fixture-team{font-size:14px;font-weight:650}
 #hltv-md3-profile-root.is-player :is(.md3p-fixture-event,.md3p-fixture-detail,.md3p-fixture-vs){font-size:12px;font-weight:400;color:var(--md-sys-color-on-surface-variant)}
 #hltv-md3-profile-root.is-player .md3p-fixture-meta{justify-items:end;font-variant-numeric:tabular-nums;white-space:nowrap}
-#hltv-md3-profile-root.is-player .md3p-fixture-value{min-width:52px;padding:5px 8px;border-radius:8px;text-align:center;font-size:14px;font-weight:700;background:var(--md-sys-color-surface-container-high)}
+#hltv-md3-profile-root.is-player .md3p-fixture-value{min-width:52px;padding:5px 8px;border-radius:var(--md-sys-shape-corner-small);text-align:center;font-size:14px;font-weight:700;background:var(--md-sys-color-surface-container-high)}
 #hltv-md3-profile-root.is-player .md3p-player-fixture.is-upcoming .md3p-fixture-value{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
 #hltv-md3-profile-root.is-player .md3p-player-fixture.is-win .md3p-fixture-value{background:color-mix(in srgb,#24975e 14%,var(--md-sys-color-surface));color:color-mix(in srgb,#24975e 60%,var(--md-sys-color-on-surface))}
 #hltv-md3-profile-root.is-player .md3p-player-fixture.is-loss .md3p-fixture-value{background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container)}

@@ -1,4 +1,4 @@
 :is(#hltv-md3-match-detail-root,#hltv-md3-match-stats-root){--md-primary-tab-container-color:var(--md-sys-color-surface);--md-secondary-tab-container-color:var(--md-sys-color-surface);--md-sys-typescale-label-large-font:Roboto,Arial,sans-serif}
       :is(#hltv-md3-match-detail-root,#hltv-md3-match-stats-root) [hidden]{display:none!important}
-      :is(#hltv-md3-match-detail-root,#hltv-md3-match-stats-root) :is(.md3md-card,.md3md-hero,.md3ms-card){border-radius:12px;border:1px solid var(--md-sys-color-outline-variant);background:var(--md-sys-color-surface);box-shadow:none}
+      :is(#hltv-md3-match-detail-root,#hltv-md3-match-stats-root) :is(.md3md-card,.md3md-hero,.md3ms-card){border-radius:var(--md-sys-shape-corner-medium);border:1px solid var(--md-sys-color-outline-variant);background:var(--md-sys-color-surface);box-shadow:none}
       :is(#hltv-md3-match-detail-root,#hltv-md3-match-stats-root) :is(.md3md-card-title,.md3ms-title){margin:0;font:400 22px/28px Roboto,Arial,sans-serif;letter-spacing:0}

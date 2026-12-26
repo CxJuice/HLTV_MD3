@@ -14,10 +14,10 @@
   .player-summary-stat-box {
     display:grid;grid-template-columns:clamp(172px,20%,216px) minmax(0,1fr);
     height:auto;padding:8px;gap:8px;background:var(--soft);color:var(--ink);
-    border:1px solid var(--line);border-radius:22px;font-variant-numeric:tabular-nums;
+    border:1px solid var(--line);border-radius:var(--md3-panel-corner);font-variant-numeric:tabular-nums;
   }
   .player-summary-stat-box-left {
-    position:relative;width:auto;min-height:280px;overflow:hidden;border-radius:16px;
+    position:relative;width:auto;min-height:280px;overflow:hidden;border-radius:var(--md3-panel-corner);
   }
   .player-summary-stat-box-left > svg, .player-summary-stat-box-left::after,
   .player-summary-stats-box-right-bg-wrapper, .player-summary-stat-box-side-rating-background {display:none}
@@ -25,12 +25,12 @@
   /* Keep the team link's hit area without painting a tile over the portrait. */
   .player-summary-stat-box-left-flag {display:contents}
   .player-summary-stat-box-left-team-logo-wrapper {
-    display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:transparent;
+    display:grid;place-items:center;width:32px;height:32px;border-radius:var(--md-sys-shape-corner-small);background:transparent;
   }
   .player-summary-stat-box-left-team-logo {width:28px;height:28px;object-fit:contain;grid-area:1/1}
   .player-summary-stat-box-left-team-logo[data-md3-logo-tone="black"] {filter:invert(1)!important}
   .player-summary-stat-box-left-team-logo[data-md3-logo-tone="white"] {filter:none!important}
-  .player-summary-stat-box-left-flag .flag {width:21px;height:14px;object-fit:contain;border:0;border-radius:2px}
+  .player-summary-stat-box-left-flag .flag {width:21px;height:14px;object-fit:contain;border:0;border-radius:var(--md3-detail-corner)}
   .player-summary-stat-box-left-banner-wrapper .md3sp-no-photo,
   .player-summary-stat-box-left-team-logo-wrapper:not(:has(img:not(.md3sp-no-photo))) {display:none}
   .player-summary-stat-box-left-bodyshot-wrapper {
@@ -57,7 +57,7 @@
     font-size:13px;line-height:20px;color:var(--muted);background:none;
   }
   .player-summary-stat-box-right-map-count {
-    margin-right:auto;border-radius:16px;padding:4px 12px;color:var(--md-sys-color-on-secondary-container);
+    margin-right:auto;border-radius:var(--md3-panel-corner);padding:4px 12px;color:var(--md-sys-color-on-secondary-container);
     font-weight:600;background:var(--selected);
   }
   .player-summary-stat-box-right .checkmarkContainer {
@@ -85,7 +85,7 @@
     grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:8px;padding:0;
   }
   .player-summary-stat-box-data-wrapper {
-    border-radius:14px;background:var(--sheet);padding:9px 14px 10px;min-width:0;
+    border-radius:var(--md3-panel-corner);background:var(--sheet);padding:9px 14px 10px;min-width:0;
     display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;row-gap:2px;
   }
   .player-summary-stat-box-data {grid-row:2;grid-column:1/-1;justify-content:start;font-size:22px;line-height:28px}
@@ -99,23 +99,23 @@
   .player-summary-stat-box-right-bottom:has(.summaryStatIndicatorAverage:not(.hiddenIndicator)) .player-summary-stat-box-data-wrapper {padding-bottom:23px}
 
   > .role-stats-container {margin-top:14px;padding:12px}
-  .role-stats-section {border-radius:12px;background:var(--soft);padding:0 12px}
+  .role-stats-section {border-radius:var(--md-sys-shape-corner-medium);background:var(--soft);padding:0 12px}
   .role-stats-section:not(.active) {max-height:44px}
   .role-stats-section-title-wrapper {margin:0 -12px;padding:0 12px;height:44px;align-items:center;box-sizing:border-box}
   .role-stats-section-title-wrapper:hover {margin:0 -12px;padding:0 12px;background:var(--selected)}
   .role-stats-margin {margin:0 0 10px}
   .role-stats-row {min-height:34px;height:auto}
-  .role-stats-progress-wrapper {border-radius:4px;overflow:hidden}
+  .role-stats-progress-wrapper {border-radius:var(--md-sys-shape-corner-extra-small);overflow:hidden}
   .role-stats-section-title,.row-stats-section-score {font-size:14px;color:var(--ink)}
   .role-stats-section-role-note,.row-stats-section-score-100 {font-size:12px}
   > div:has(> .standard-headline) {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 10px}
   > div > .standard-headline {font-size:18px;line-height:26px;font-weight:600;color:var(--ink);opacity:1;margin:0!important}
   .similar-radar-period-toggler {gap:4px}
-  .similar-radar-period-toggler .similar-radar-period {background:var(--soft)!important;color:var(--muted)!important;border-radius:18px;padding:7px 14px}
+  .similar-radar-period-toggler .similar-radar-period {background:var(--soft)!important;color:var(--muted)!important;border-radius:var(--md3-panel-corner);padding:7px 14px}
   .similar-radar-period-toggler .similar-radar-period.active {background:var(--selected)!important;color:var(--md-sys-color-on-secondary-container)!important;font-weight:600}
   .similar-player-row {padding:7px 12px}
   .similar-player-row:hover {background:var(--selected)}
-  .rating-breakdown {background:var(--soft);border-radius:16px;padding:12px 4px}
+  .rating-breakdown {background:var(--soft);border-radius:var(--md3-panel-corner);padding:12px 4px}
   .rating-breakdown .rating-value {font-size:22px;color:var(--ink)}
   .rating-breakdown :is(.rating-description,.rating-maps) {font-size:12px;line-height:18px;color:var(--muted)}
   .teammates.md3ts-roster {grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px}

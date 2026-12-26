@@ -1,8 +1,7 @@
-/* Tablesort sets role and tabindex only on sortable headings. Custom
-   tables expose the same aria-sort state on the containing cell. */
+/* Native Tablesort, linked statistics and locally sorted tables share a marker. */
 html[data-hltv-md3] [data-hltv-md3-ui] table thead th:is(
   [role=columnheader][tabindex="0"]:not([data-sort-method=none]),
-  :has(.md3sl-sort,.md3ms-sort)
+  .md3ts-sort, :has(.md3sl-sort,.md3ms-sort)
 ) {
   cursor: pointer;
   &::after {
@@ -10,7 +9,14 @@ html[data-hltv-md3] [data-hltv-md3-ui] table thead th:is(
     vertical-align: -2px; background: currentColor; opacity: .65;
     clip-path: polygon(50% 4%,82% 36%,18% 36%,50% 4%,50% 96%,18% 64%,82% 64%,50% 96%);
   }
-  &:hover::after, &:focus-visible::after { opacity: 1; }
+  &:hover::after, &:focus-within::after { opacity: 1; }
+  &.md3ts-sort {
+    position: relative;
+    > a { display: inline-block; color: inherit; }
+    > a::before { content: ""; position: absolute; inset: 0; }
+    /* Use the end padding for the arrow so only the text sets alignment. */
+    &::after { margin-inline: 2px -16px; pointer-events: none; }
+  }
   &[aria-sort=ascending], &[aria-sort=descending] {
     color: var(--md-sys-color-primary)!important;
     &::after {

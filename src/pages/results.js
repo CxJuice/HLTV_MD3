@@ -1,3 +1,4 @@
+import { createPageRoot } from "../layout/page-root.js";
 import { mountMobileFilters } from '../components/selection/filters.js';
 import { createElement } from "../components/foundation/element.js";
 import { buildResultsEventContext } from "../components/hltv/results/event-context.js";
@@ -10,9 +11,7 @@ import { installResultsStyles } from "../components/hltv/results/styles.js";
 function rebuildResultsContent(source = document.querySelector(".contentCol .results"), grid = document.querySelector(".colCon")) {
   const sourceFilters = source?.ownerDocument.querySelector(".leftCol .results");
   if (!grid || !source || grid.querySelector("#hltv-md3-results-root")) return;
-  const root = createElement("main", "md3-results-root");
-  root.id = "hltv-md3-results-root";
-  root.setAttribute("aria-label", "Counter-Strike results");
+  const root = createPageRoot("results", "md3-results-root", "Counter-Strike results");
   const eventContext = grid.isConnected && buildResultsEventContext(source);
   if (eventContext) root.append(eventContext);
   const header = createElement("header", "md3r-page-header");

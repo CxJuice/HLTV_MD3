@@ -16,7 +16,7 @@ html[data-hltv-md3] .colCon.md3wd-mounted>:not(#hltv-md3-world-ranking-details-r
   display:flex;align-items:center;gap:16px;min-width:0;padding:6px 0 0
 }
 #hltv-md3-world-ranking-details-root .md3wd-podium{
-  width:30px;height:30px;padding:13px;box-sizing:content-box;flex:none;border-radius:16px;
+  width:30px;height:30px;padding:13px;box-sizing:content-box;flex:none;border-radius:var(--md3-panel-corner);
   fill:var(--md-sys-color-primary);background:var(--md-sys-color-secondary-container)
 }
 #hltv-md3-world-ranking-details-root .md3wd-hero-copy{min-width:0;display:grid;gap:3px}
@@ -29,7 +29,7 @@ html[data-hltv-md3] .colCon.md3wd-mounted>:not(#hltv-md3-world-ranking-details-r
 #hltv-md3-world-ranking-details-root .md3wd-content{display:grid;gap:20px;min-width:0}
 #hltv-md3-world-ranking-details-root .md3wd-card{
   min-width:0;overflow:hidden;padding:0!important;border:1px solid var(--md-sys-color-outline-variant);
-  border-radius:18px;background:var(--md-sys-color-surface-container-lowest);box-shadow:none!important
+  border-radius:var(--md3-component-card-corner);background:var(--md-sys-color-surface-container-lowest);box-shadow:none!important
 }
 #hltv-md3-world-ranking-details-root .md3wd-card-header{
   display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0;padding:18px var(--wd-inset)
@@ -38,7 +38,7 @@ html[data-hltv-md3] .colCon.md3wd-mounted>:not(#hltv-md3-world-ranking-details-r
   margin:0;font-size:18px!important;font-weight:650!important;line-height:24px!important
 }
 #hltv-md3-world-ranking-details-root .md3wd-count{
-  flex:none;padding:2px 9px;line-height:20px;border-radius:8px;
+  flex:none;padding:2px 9px;line-height:20px;border-radius:var(--md-sys-shape-corner-small);
   background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant);
   font-size:12px;font-weight:600;font-variant-numeric:tabular-nums
 }
@@ -72,7 +72,7 @@ html[data-hltv-md3] .colCon.md3wd-mounted>:not(#hltv-md3-world-ranking-details-r
 #hltv-md3-world-ranking-details-root .md3wd-table [data-column=event]{overflow-wrap:anywhere}
 #hltv-md3-world-ranking-details-root .md3wd-table [data-column=place] .md3wd-cell-content{
   display:inline-flex;justify-content:center;box-sizing:border-box;min-width:48px;min-height:24px;
-  font-weight:600;font-size:13px;border-radius:7px;color:var(--md-sys-color-on-surface-variant)
+  font-weight:600;font-size:13px;border-radius:var(--md-sys-shape-corner-small);color:var(--md-sys-color-on-surface-variant)
 }
 #hltv-md3-world-ranking-details-root .md3wd-table [data-column=place] [data-place="1st"]{background:light-dark(#fff0c6,#51411e);color:light-dark(#835400,#ffdb7b)}
 #hltv-md3-world-ranking-details-root .md3wd-table [data-column=place] [data-place="2nd"]{background:light-dark(#e6ebf2,#35404f);color:light-dark(#42526a,#d1def0)}
@@ -84,7 +84,7 @@ html[data-hltv-md3] .colCon.md3wd-mounted>:not(#hltv-md3-world-ranking-details-r
   justify-content:flex-end;position:relative;min-width:54px;font-weight:550;white-space:nowrap
 }
 #hltv-md3-world-ranking-details-root .md3wd-meter{
-  position:absolute;inset-inline:0 70px;height:6px;border-radius:6px;
+  position:absolute;inset-inline:0 70px;height:6px;border-radius:var(--md-sys-shape-corner-small);
   background:var(--md-sys-color-surface-container-high);overflow:hidden
 }
 #hltv-md3-world-ranking-details-root .md3wd-meter::before{

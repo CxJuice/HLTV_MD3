@@ -1,3 +1,4 @@
+import { createPageRoot, createPageLayout } from "../layout/page-root.js";
 import {createListItem} from "../components/collections/list-item.js";
 import { createElement } from "../components/foundation/element.js";
 import { createPillAction, createActionLink, createButton } from "../components/actions/button.js";
@@ -25,11 +26,8 @@ function rebuildForumHome() {
   const listSource = document.querySelector(".contentCol .forumlist");
   const rulesSource = document.querySelector(".contentCol .forum-rules .newstext-con");
   if (!grid || !listSource || document.getElementById("hltv-md3-forums-root")) return;
-  const root = createElement("main", "md3-forums-root");
-  root.id = "hltv-md3-forums-root";
-  root.setAttribute("aria-label", "HLTV forums");
-  const layout = createElement("div", "md3f-layout");
-  const main = createElement("div", "md3f-main");
+  const root = createPageRoot("forums", "md3-forums-root", "HLTV forums");
+  const { layout, main } = createPageLayout("md3f");
   const searchSource = listSource.querySelector("form.forum-search-box");
   const search = createElement("form", "md3f-search");
   search.action = searchSource?.getAttribute("action") || "/forums/search";
@@ -122,7 +120,6 @@ function rebuildForumHome() {
     });
     main.append(rulesCard);
   }
-  layout.append(main);
   root.append(layout);
   grid.classList.add("md3-forums-mounted");
   grid.append(root);

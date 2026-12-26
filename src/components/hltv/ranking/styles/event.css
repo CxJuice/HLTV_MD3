@@ -21,12 +21,12 @@
   .md3ve-meta:empty,.md3ve-actions:empty {display:none}
   .md3ve-meta .md3ve-info[open] {flex-basis:100%}
   .md3ve-meta .md3ve-info[open] .ranking-description {
-    background:var(--soft);border-radius:12px;padding:12px 16px;margin:4px 0 0;
+    background:var(--soft);border-radius:var(--md-sys-shape-corner-medium);padding:12px 16px;margin:4px 0 0;
   }
   h1 {margin:0; font-size:24px; font-weight:500; color:var(--ink); line-height:1.35}
   :is(.vrs-simulation-toggle,.vrs-what-if-open,.vrs-what-if-apply,.vrs-what-if-clear) {
     display:inline-flex; align-items:center; gap:8px; padding:0 18px!important; min-height:40px;
-    border:0; border-radius:24px; background:var(--tone)!important; color:var(--on-tone)!important;
+    border:0; border-radius:var(--md3-panel-corner); background:var(--tone)!important; color:var(--on-tone)!important;
     font-size:14px; font-weight:500; margin:0; cursor:pointer; text-decoration:none!important;
   }
   :is(.vrs-what-if-open,.vrs-what-if-apply) {background:var(--accent)!important;color:var(--md-sys-color-on-primary)!important}
@@ -36,7 +36,7 @@
   .md3ve-info summary {width:fit-content; color:var(--accent); cursor:pointer; padding:6px 0}
   .ranking-description {color:var(--muted);font-size:14px;line-height:1.6;margin:6px 0 14px}
   .vrs-simulation-updated {display:flex;align-items:center;gap:8px;background:none;padding:0;margin:0;color:var(--muted)}
-  .vrs-what-if-notice,.vrs-race {background:var(--tone); color:var(--on-tone); padding:10px 16px; border-radius:12px; font-weight:500}
+  .vrs-what-if-notice,.vrs-race {background:var(--tone); color:var(--on-tone); padding:10px 16px; border-radius:var(--md-sys-shape-corner-medium); font-weight:500}
   .valve-ranking-region-header {font-size:20px; font-weight:500; color:var(--ink); margin:16px 0 8px}
   .vrs-what-if-notice {margin:0 0 12px}
   .vrs-race {display:flex; align-items:center; gap:12px; margin:0; line-height:20px}
@@ -47,7 +47,7 @@
   .vrs-storylines {margin:0 0 20px}
   .vrs-story-grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px 16px; margin:16px 0 0}
   .vrs-story-block:not(.key-events) {
-    background:var(--sheet);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    background:var(--sheet);border:1px solid var(--line);border-radius:var(--md3-panel-corner);overflow:hidden;
     & > .vrs-story-title {background:var(--soft);padding:10px 16px;margin:0;color:var(--ink);gap:8px}
     & > :is(.vrs-change-list,.vrs-mover-list) {border:0;border-radius:0;grid-auto-rows:1fr}
   }
@@ -84,7 +84,7 @@
   .vrs-story-name,.vrs-key-event-name,.team-name,.qualify-text {font-size:14px!important;line-height:1.5}
   .valve-ranking-region,.valve-ranking-region-spot,.valve-ranking-region-spot-header {background:transparent!important;box-shadow:none;padding:0;border:0}
   .valve-ranking-region-spot-header {font-weight:500;justify-content:flex-start;gap:12px}
-  .valve-ranking-region-spot-header a {background:var(--tone);color:var(--on-tone)!important;border-radius:24px;padding:6px 14px;font-weight:500}
+  .valve-ranking-region-spot-header a {background:var(--tone);color:var(--on-tone)!important;border-radius:var(--md3-panel-corner);padding:6px 14px;font-weight:500}
   .valve-ranking-region-spot-header .spot-divider {order:1;flex:1}
   .md3r-team-identity::after {content:""!important;width:7px;height:7px;transform:rotate(45deg);border:solid var(--muted);border-width:0 2px 2px 0;margin:0 12px 4px 0}
   .md3r-roster[open] .md3r-team-identity::after {transform:rotate(225deg)}
@@ -113,7 +113,7 @@
   .vrs-story-title,.vrs-details-title {color:var(--muted);font-size:14px;font-weight:500;text-transform:none;letter-spacing:normal;margin:0 0 8px}
   .vrs-story-hint,.vrs-story-faded,.projected-range,.updated-at,.vrs-key-event-caret {color:var(--muted); font-size:12px}
   :is(.vrs-change-list,.vrs-mover-list,.vrs-key-event,.md3ve-table,.vrs-power-ranking,.vrs-track-record) {
-    background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:none;overflow:hidden;
+    background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:var(--md3-panel-corner);box-shadow:none;overflow:hidden;
   }
   :is(.vrs-mover,.vrs-key-event-header,.vrs-stake) {background:transparent; border-color:var(--line);padding:8px 16px; color:var(--ink)}
   .vrs-story-name,.vrs-key-event-name {color:var(--ink)!important;font-size:14px;font-weight:500}
@@ -123,13 +123,13 @@
   :is(.falling,.margin-below,.vrs-stake-without) {color:var(--md-sys-color-error)}
   .md3ve-search {justify-content:start;margin:20px 0 10px;gap:10px}
   .md3ve-search h3 {margin:0;font-weight:500;font-size:20px;color:var(--ink)}
-  .md3ve-search span {background:var(--soft);color:var(--muted);border-radius:16px;padding:3px 10px}
+  .md3ve-search span {background:var(--soft);color:var(--muted);border-radius:var(--md3-panel-corner);padding:3px 10px}
   .md3ve-search input,.vrs-what-if-pick {
     box-sizing:border-box; height:40px!important;min-height:40px!important; padding:0 14px!important;
     color:var(--ink)!important; background:var(--sheet)!important; border:1px solid var(--md-sys-color-outline)!important;
-    border-radius:10px!important; box-shadow:none!important; font-size:14px!important;
+    border-radius:var(--md-sys-shape-corner-medium)!important; box-shadow:none!important; font-size:14px!important;
   }
-  .md3ve-search input {margin:0 0 0 auto!important; border-radius:20px!important; width: min(260px,100%)}
+  .md3ve-search input {margin:0 0 0 auto!important; border-radius:var(--md3-panel-corner)!important; width: min(260px,100%)}
   .md3ve-table {overflow-x:auto}
   .vrs-simulation-table {width:100%;min-width:690px;margin:0;border-collapse:collapse;background:transparent;box-shadow:none;border:0}
   .vrs-simulation-table > :is(thead,tbody) > tr {
@@ -149,17 +149,17 @@
   .team-toggle .statsLogo {width:26px;height:26px;object-fit:contain}
   .team-name,.qualify-text,.projected-rank {color:var(--ink);font-size:14px;font-weight:500}
   .vrs-expand-icon,.vrs-fact-hint {color:var(--muted)}
-  .qualify-bar-holder {height:8px;border-radius:6px;background:var(--md-sys-color-surface-container-highest)}
-  .qualify-bar {border-radius:6px;background:var(--accent)}
+  .qualify-bar-holder {height:8px;border-radius:var(--md-sys-shape-corner-small);background:var(--md-sys-color-surface-container-highest)}
+  .qualify-bar {border-radius:var(--md-sys-shape-corner-small);background:var(--accent)}
   .qualify-text {min-width:60px;text-align:right}
   .vrs-cut-line {padding:5px;background:var(--tone);color:var(--on-tone);font-size:13px}
   .vrs-details-body {background:var(--soft);color:var(--ink);padding:16px;box-shadow:none}
-  .vrs-details-block,.vrs-team-event {background:var(--sheet);border-color:var(--line);border-radius:12px;padding:12px;box-shadow:none}
+  .vrs-details-block,.vrs-team-event {background:var(--sheet);border-color:var(--line);border-radius:var(--md-sys-shape-corner-medium);padding:12px;box-shadow:none}
   .vrs-details-headline,.vrs-standing-value {color:var(--ink)}
   :is(.vrs-power-ranking,.vrs-track-record) {margin:16px 0;padding:0 16px}
   :is(.vrs-power-ranking,.vrs-track-record) summary {cursor:pointer;color:var(--ink);font-size:16px;font-weight:500;padding:14px 0}
   .vrs-what-if-dialog {
-    width:min(760px,90vw); max-height:80vh; box-sizing:border-box; border:0; border-radius:24px;
+    width:min(760px,90vw); max-height:80vh; box-sizing:border-box; border:0; border-radius:var(--md3-panel-corner);
     background:var(--md-sys-color-surface-container-high); color:var(--ink);padding:0;
     &::backdrop {background:rgb(0 0 0/.45)}
     .vrs-what-if-dialog-head,.vrs-what-if-actions {background:inherit;color:var(--ink);padding:16px 20px;border-color:var(--line)}
@@ -180,7 +180,7 @@
   .valve-ranking-region-spot:last-child {margin-bottom:0}
   .valve-ranking-region-header:has(+ .valve-ranking-region) {margin:20px 0 8px}
   .vrs-details-body .vrs-details-block {padding:16px}
-  .vrs-details-section {padding:10px 12px;border-radius:10px}
+  .vrs-details-section {padding:10px 12px;border-radius:var(--md-sys-shape-corner-medium)}
   .vrs-details-body .vrs-details-title {margin-bottom:8px}
   .vrs-details-body .vrs-team-event {padding:12px 16px;gap:8px 16px}
   .vrs-team-event .vrs-key-event-header {height:auto;min-height:40px;padding:0;gap:10px}

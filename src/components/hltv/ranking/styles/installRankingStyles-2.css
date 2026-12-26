@@ -2,7 +2,6 @@
 html[data-hltv-md3] body .bgPadding:has(.colCon.md3-ranking-mounted) .widthControl{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 html[data-hltv-md3] body .colCon.md3-ranking-mounted:has(#hltv-md3-ranking-root){display:block!important;width:100%!important;max-width:none!important;margin:24px 0 48px!important}
       html[data-hltv-md3] .colCon.md3-ranking-mounted>:not(#hltv-md3-ranking-root){display:none!important}
-#hltv-md3-ranking-root{box-sizing:border-box;width:100%;color:var(--md-sys-color-on-surface)}
 #hltv-md3-ranking-root .md3r-layout {
   display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:16px;
 }
@@ -22,7 +21,7 @@ html[data-hltv-md3] body .colCon.md3-ranking-mounted:has(#hltv-md3-ranking-root)
 #hltv-md3-ranking-root a.md3r-date-link:hover{background:var(--md-sys-color-surface-container-high)}
 #hltv-md3-ranking-root :is(.md3r-list-card,.md3r-methodology,.md3r-filter-card){
   box-sizing:border-box;min-width:0;border:1px solid var(--md-sys-color-outline-variant);
-  border-radius:16px;background:var(--md-sys-color-surface-container-lowest);box-shadow:none!important
+  border-radius:var(--md3-panel-corner);background:var(--md-sys-color-surface-container-lowest);box-shadow:none!important
 }
 #hltv-md3-ranking-root .md3r-list-card{overflow:hidden;padding:0!important}
 #hltv-md3-ranking-root .md3r-team-card{min-width:0;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important}
@@ -64,8 +63,8 @@ html[data-hltv-md3] body .colCon.md3-ranking-mounted:has(#hltv-md3-ranking-root)
   #hltv-md3-ranking-root .md3r-team-name{font-size:14px}
   #hltv-md3-ranking-root .md3r-rank{font-size:12px}
 }
-#hltv-md3-ranking-root .md3r-beta-tag{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-#hltv-md3-ranking-root .md3r-more{justify-self:center;min-height:42px;padding:0 18px;border:0;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;font-weight:650;cursor:pointer}
+#hltv-md3-ranking-root .md3r-beta-tag{display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+#hltv-md3-ranking-root .md3r-more{justify-self:center;min-height:42px;padding:0 18px;border:0;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);font:inherit;font-weight:650;cursor:pointer}
 #hltv-md3-ranking-root .md3r-more:hover{background:var(--md3-secondary-hover)}
       #hltv-md3-ranking-root .md3r-more:is(:focus-visible,:active){background:var(--md3-secondary-pressed)}
 #hltv-md3-ranking-root .md3r-more:disabled{display:none}

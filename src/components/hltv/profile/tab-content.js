@@ -22,6 +22,9 @@ import { buildPlayerLoadout } from "./player-loadout.js";
 import { buildProfileStickers } from "./team-stickers.js";
 import { profileContentChildren } from "./content-children.js";
 import { decorateTeamAchievementsPanel } from "./panels/team-achievements-panel.js";
+import { prepareEventCalendar } from "./event-calendar-source.js";
+import { sectionTitle, buildPanelSection, appendPanelItem, decorateRecentMatches } from "./panel-section.js";
+
 function renderPlayerStickerGrid(source) {
   const grid = createElement("div", "md3p-sticker-grid md3p-player-sticker-grid md3p-data-grid");
   // One Major can have separate champion, regular and ranked grids.
@@ -66,48 +69,7 @@ function buildProfileTabContent(sourcePanel, onSubnavChange) {
   );
   const isPlayerInfoPanel = Boolean(sourcePanel?.closest(".playerProfile")) && /^(?:retired|coach)?info(?:box)?$/i.test(sourcePanel?.id || "");
   if (sourceSubnav) content.append(buildProfileSegmentedNavigation(sourceSubnav, onSubnavChange));
-  if (isEventsPanel && sourcePanel) {
-    const sourceNodes = Array.from(sourcePanel.querySelectorAll("*"));
-    const monthPattern = /(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s*20\d{2}/gi;
-    const weekdayPattern = /\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/gi;
-    const datePattern = /\b(?:[1-9]|[12]\d|3[01])\b/g;
-    const count = (text, pattern) => (text.match(pattern) || []).length;
-    const sourceText2 = (node) => node.textContent.replace(/\s+/g, " ").trim();
-    const monthSources = sourceNodes.map((node) => {
-      const text = sourceText2(node);
-      return { node, text, monthCount: count(text, monthPattern), weekdayCount: count(text, weekdayPattern), dateCount: count(text, datePattern) };
-    }).filter(({ monthCount, weekdayCount, dateCount, text }) => monthCount === 1 && weekdayCount >= 5 && dateCount >= 20 && text.length <= 600);
-    const calendarMonths = monthSources.filter(({ node }) => !monthSources.some((candidate) => candidate.node !== node && node.contains(candidate.node)));
-    calendarMonths.forEach(({ node }) => {
-      node.classList.add("calendar-month");
-      const monthWalker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-      const monthTextNodes = [];
-      let monthTextNode = monthWalker.nextNode();
-      while (monthTextNode) {
-        monthTextNodes.push(monthTextNode);
-        monthTextNode = monthWalker.nextNode();
-      }
-      monthTextNodes.forEach((item, index) => {
-        item.nodeValue = item.nodeValue.replace(/(January|February|March|April|May|June|July|August|September|October|November|December)(?=20\d{2}\b)/gi, "$1 ");
-        const nextText = monthTextNodes[index + 1]?.nodeValue || "";
-        if (/^(?:January|February|March|April|May|June|July|August|September|October|November|December)$/i.test(item.nodeValue.trim()) && /^20\d{2}\b/.test(nextText.trim())) item.nodeValue = item.nodeValue.replace(/\s*$/, " ");
-      });
-      const descendants = [node, ...node.querySelectorAll("*")];
-      descendants.forEach((item) => {
-        const text = sourceText2(item);
-        const weekdays = count(text, weekdayPattern);
-        const dates = count(text, datePattern);
-        const tokens = text ? text.split(" ") : [];
-        if (count(text, monthPattern) === 0 && weekdays === 7 && dates === 0 && text.length <= 40) item.classList.add("calendar-weekdays");
-        if (count(text, monthPattern) === 0 && weekdays === 0 && dates >= 20 && dates <= 31 && tokens.every((token) => /^\d{1,2}$/.test(token))) item.classList.add("calendar-dates");
-        if (/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun|[1-9]|[12]\d|3[01])$/i.test(text)) item.classList.add("calendar-day");
-      });
-    });
-    const monthGridSource = sourceNodes.map((node) => ({ node, monthCount: node.querySelectorAll(".calendar-month").length, textLength: node.textContent.length })).filter(({ monthCount, textLength }) => monthCount >= 3 && textLength <= 4e3).sort((a, b) => a.textLength - b.textLength)[0];
-    monthGridSource?.node.classList.add("calendar-months");
-    const eventTeamSource = sourceNodes.map((node) => ({ node, links: node.querySelectorAll('a[href*="/team/"]').length, textLength: node.textContent.length })).filter(({ links, textLength }) => links >= 6 && textLength <= 420).sort((a, b) => a.textLength - b.textLength)[0];
-    eventTeamSource?.node.classList.add("md3p-source-event-team-list");
-  }
+  if (isEventsPanel && sourcePanel) prepareEventCalendar(sourcePanel);
   let cursor = 0;
   const appendBatch = () => {
     const batch = createElement("div", "md3p-panel-batch");
@@ -158,8 +120,7 @@ function buildProfileTabContent(sourcePanel, onSubnavChange) {
         continue;
       }
       if (isNewsPanel && isHeading && !section) {
-        const headingSource = child.matches("h1,h2,h3") ? child : child.querySelector(":scope > h1, :scope > h2, :scope > h3") || child;
-        const title = headingSource.textContent.replace(/\s+/g, " ").trim();
+        const title = sectionTitle(child);
         if (title && /^News posts from \d{4}$/i.test(title)) {
           section = createCard({ tag: "section", className: "md3p-data-card md3p-data-card-wide", label: void 0 });
           section.append(createElement("h3", "md3p-data-heading md3p-data-subheading md3p-news-year", title));
@@ -170,26 +131,7 @@ function buildProfileTabContent(sourcePanel, onSubnavChange) {
         continue;
       }
       if (isHeading || isStickerSection) {
-        section = createCard({ tag: "section", className: "md3p-data-card", label: void 0 });
-        if (isStickerSection) section.classList.add("md3p-data-card-wide");
-        if (isHeading) {
-          const headingSource = child.matches("h1,h2,h3") ? child : child.querySelector(":scope > h1, :scope > h2, :scope > h3") || child;
-          const title = headingSource.textContent.replace(/\s+/g, " ").trim();
-          if (isRosterPanel && /^roster timeline\b/i.test(title)) section.classList.add("md3p-roster-timeline-card");
-          if (isRosterPanel && /^transfers\b/i.test(title)) section.classList.add("md3p-roster-transfers-card");
-          if (isRosterToolbarHeading) {
-            const renderedToolbar = renderProfileDataNode(child, budget);
-            if (renderedToolbar) section.append(renderedToolbar);
-          } else if (title) section.append(createElement("h3", "md3p-data-heading", title));
-          const subheading = isRosterToolbarHeading ? null : child.querySelector(":scope > .sub-headline,:scope > .teammates-rating-note");
-          const subheadingText = subheading?.textContent.replace(/\s+/g, " ").trim();
-          if (subheadingText) section.append(createElement("p", "md3p-data-subheading", subheadingText));
-          const actions = isRosterToolbarHeading ? [] : Array.from(child.querySelectorAll("a[href]")).filter((link) => !link.closest("h1,h2,h3")).map((link) => renderProfileDataNode(link, budget)).filter(Boolean);
-          if (actions.length) actions.forEach((action) => section.append(action));
-        } else {
-          const rendered2 = renderProfileDataNode(child, budget);
-          if (rendered2) section.append(rendered2);
-        }
+        section = buildPanelSection(child, budget, { isHeading, isStickerSection, isRosterPanel, isRosterToolbarHeading });
         batch.append(section);
         continue;
       }
@@ -200,19 +142,7 @@ function buildProfileTabContent(sourcePanel, onSubnavChange) {
         section = createCard({ tag: "section", className: "md3p-data-card", label: void 0 });
         batch.append(section);
       }
-      const galleryBudgetLimit = child.matches(".gallery-grid") ? Math.min(240, budget.remaining) : 0;
-      const childBudget = galleryBudgetLimit ? { remaining: galleryBudgetLimit, images: 12, backgroundChecks: budget.backgroundChecks } : budget;
-      const rendered = renderProfileDataNode(child, childBudget);
-      if (isRosterPanel && section.classList.contains("md3p-roster-transfers-card") && rendered instanceof Element) {
-        const text = child.textContent.replace(/\s+/g, " ").trim();
-        const eventCount = (text.match(/transfers from|is benched on|parts ways with/gi) || []).length;
-        if (eventCount === 1 && text.length <= 480) rendered.classList.add("md3p-roster-transfer-entry");
-      }
-      if (galleryBudgetLimit) budget.remaining = Math.max(0, budget.remaining - (galleryBudgetLimit - childBudget.remaining));
-      if (rendered?.matches?.(".md3p-data-table,.md3p-profile-match-list") || rendered?.querySelector?.(".md3p-data-table,.md3p-profile-match-list")) {
-        section.classList.add("md3p-data-card-wide");
-      }
-      if (rendered) section.append(rendered);
+      appendPanelItem(section, child, budget, isRosterPanel);
     }
     if (batch.childElementCount) content.append(batch);
     decorateTeamInfoPanel({ sourcePanel, content });
@@ -221,17 +151,7 @@ function buildProfileTabContent(sourcePanel, onSubnavChange) {
     decoratePlayerAchievementsPanel({ isPlayerAchievementsPanel, content });
     decoratePlayerTrophiesPanel({ isPlayerTrophiesPanel, content });
     decoratePlayerFaceitPanel({ isPlayerFaceitPanel, content });
-    if (isStatsPanel) {
-      content.querySelectorAll(".md3p-data-card .md3p-data-grid > a.md3p-data-link").forEach((match) => {
-        match.classList.add("md3p-recent-match");
-        const result = match.lastElementChild;
-        if (!result) return;
-        result.classList.add("md3p-recent-match-result");
-        const resultText = result.textContent.replace(/\s+/g, " ").trim().toLowerCase();
-        result.classList.toggle("is-win", /\bwon\b/.test(resultText));
-        result.classList.toggle("is-loss", /\blost\b/.test(resultText));
-      });
-    }
+    if (isStatsPanel) decorateRecentMatches(content);
     decorateRosterPanel({ isRosterPanel, content });
     decorateEventsPanel({ isEventsPanel, content });
     decorateTeamAchievementsPanel({ sourcePanel, content });

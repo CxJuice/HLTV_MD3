@@ -1,3 +1,4 @@
+import { createPageRoot } from "../layout/page-root.js";
 import {createListItem} from "../components/collections/list-item.js";
 import { createNativeButton } from "../components/actions/native-button.js";
 import { installBrainStyles } from "../components/hltv/brain/styles.js";
@@ -15,10 +16,7 @@ function rebuildBrainPage() {
   const cardSource = source?.querySelector(".braininvite-card");
   if (!columns || !source || !cardSource || document.getElementById("hltv-md3-ai-root")) return;
   installBrainStyles();
-  const root = createElement("main", "md3ai-root");
-  root.id = "hltv-md3-ai-root";
-  root.dataset.hltvMd3Route = "/ai";
-  root.setAttribute("aria-label", "HLTV Brain");
+  const root = createPageRoot("ai", "md3ai-root", "HLTV Brain", "/ai");
   const layout = createElement("div", "md3ai-main");
   const hero = createCard({ tag: "section", className: "md3ai-card md3ai-hero", label: void 0 });
   const eyebrow = sourceText(cardSource, [".braininvite-eyebrow"]) || "Ask HLTV";

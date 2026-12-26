@@ -1,3 +1,4 @@
+import { createPageRoot, createPageLayout } from "../layout/page-root.js";
 import { buildDiscussion } from "../components/hltv/discussion/index.js";
 import { createStatus } from "../components/communication/status.js";
 import { installForumSubpageStyles } from "../components/hltv/forum-thread/styles.js";
@@ -35,12 +36,8 @@ function rebuildForumSubpage() {
   const threadSource = document.querySelector(".contentCol .forumthread");
   if (!categorySource && !threadSource) return;
   installForumSubpageStyles();
-  const root = createElement("main", "md3fs-root");
-  root.id = "hltv-md3-forum-subpage-root";
-  root.dataset.hltvMd3Route = normalizeRoutePath(location.pathname);
-  root.setAttribute("aria-label", threadSource ? "HLTV forum thread" : "HLTV forum category");
-  const layout = createElement("div", "md3fs-layout");
-  const main = createElement("div", "md3fs-main");
+  const root = createPageRoot("forum-subpage", "md3fs-root", threadSource ? "HLTV forum thread" : "HLTV forum category", normalizeRoutePath(location.pathname));
+  const { layout, main } = createPageLayout("md3fs");
   if (categorySource) {
     const title = Array.from(categorySource.querySelectorAll(".standard-headline")).at(-1)?.textContent.replace(/\s+/g, " ").trim() || "Forum topics";
     const heading = createElement("header", "md3fs-heading");
@@ -154,7 +151,6 @@ function rebuildForumSubpage() {
     const discussion = buildDiscussion(repliesSource, { id: 'hltv-md3-forum-discussion' });
     if (discussion) main.append(discussion);
   }
-  layout.append(main);
   root.append(layout);
   columns.classList.add("md3fs-mounted");
   columns.append(root);

@@ -7,7 +7,7 @@
       html[data-hltv-md3] .event-hub {
         overflow: hidden;
         border: 1px solid var(--md-sys-color-outline-variant) !important;
-        border-radius: 24px !important;
+        border-radius: var(--md3-panel-corner) !important;
         box-shadow: none !important;
       }
       html[data-hltv-md3] .event-hub-bottom {
@@ -27,7 +27,7 @@
         min-height: 44px;
         padding: 0 12px !important;
         border: 0 !important;
-        border-radius: 12px !important;
+        border-radius: var(--md-sys-shape-corner-medium) !important;
         background: transparent !important;
         color: var(--md-sys-color-on-primary-container) !important;
         font-weight: 650;

@@ -1,0 +1,43 @@
+html[data-hltv-md3] img.md3p-data-team-logo{display:block!important;box-sizing:border-box;width:40px;height:40px;max-width:40px;max-height:40px;object-fit:contain!important;border-radius:var(--md-sys-shape-corner-small);box-shadow:none!important}
+html[data-hltv-md3] .md3x-card .md3p-data-team-logo{width:40px!important;height:40px!important;max-width:40px!important;max-height:40px!important}
+.md3-article-heading{display:flex;flex-direction:column;gap:14px;margin-bottom:24px}
+.md3-article-heading .headline{max-width:20ch;margin:0;font-size:clamp(36px,5vw,56px)!important;letter-spacing:-.045em;line-height:1.02!important}
+.md3-article-heading .article-info{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;color:var(--md-sys-color-on-surface-variant)}
+.md3-article-heading .event{display:inline-flex;align-items:center;min-height:36px;padding:5px 12px;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-secondary-container);font-size:13px;font-weight:650}
+.md3-article-heading .event img{width:24px;height:24px;object-fit:contain}
+html[data-hltv-md3] article.newsitem.md3-editorial{max-width:920px;margin-inline:auto!important;padding:clamp(22px,4vw,52px)!important;border:0!important;border-radius:var(--md3-panel-corner)!important;background:var(--md-sys-color-surface-container-lowest)!important;line-height:1.72}
+html[data-hltv-md3] article.newsitem .newsdsl{max-width:76ch;margin-inline:auto;font-size:17px;line-height:1.78}
+html[data-hltv-md3] article.newsitem .newstext-con{display:flex;flex-direction:column;gap:18px}
+html[data-hltv-md3] article.newsitem .headertext{order:-2;margin:0;color:var(--md-sys-color-on-surface-variant);font-size:20px;line-height:1.5}
+html[data-hltv-md3] article.newsitem .image-con{order:-1;margin:4px 0 10px;overflow:hidden;border-radius:var(--md3-panel-corner)}
+html[data-hltv-md3] article.newsitem .image-con img{display:block;width:100%;max-height:560px;object-fit:cover;border-radius:0!important}
+html[data-hltv-md3] article.newsitem .news-block a{font-weight:600}
+html[data-hltv-md3] .matches-v4 .new-standardPageGrid{display:grid!important;grid-template-columns:minmax(230px,280px) minmax(0,1fr);align-items:start;gap:24px;width:100%!important;max-width:none!important}
+html[data-hltv-md3] .matches-v4 .matches-sidebar-filter-wrapper{position:sticky;top:92px;padding:16px!important;border:0!important;border-radius:var(--md3-panel-corner)!important;background:var(--md-sys-color-surface-container-lowest)!important}
+html[data-hltv-md3] .matches-v4 .mainContent,html[data-hltv-md3] .matches-v4 .matches-list-column{display:grid;gap:24px;min-width:0}
+html[data-hltv-md3] .matches-v4 .match-wrapper{min-width:0;overflow:hidden;border:0!important;border-radius:var(--md3-panel-corner)!important;background:var(--md-sys-color-surface-container-low)!important;box-shadow:none!important}
+html[data-hltv-md3] .matches-v4 .match-wrapper>.match{padding:12px!important;background:transparent!important}
+html[data-hltv-md3] .matches-v4 .match .match-top{display:flex!important;align-items:center;min-height:38px;padding:8px 12px!important;border:0!important;border-radius:var(--md-sys-shape-corner-medium);background:var(--md-sys-color-surface-container-high)!important;color:var(--md-sys-color-on-surface-variant)!important;font-size:12px;font-weight:650;text-decoration:none!important}
+html[data-hltv-md3] .matches-v4 .match-top:has(.match-rating){position:static!important;display:flex!important;align-items:center;width:max-content!important;height:auto!important;min-height:0!important;margin:0 0 0 8px;padding:0!important;border-radius:0!important;background:transparent!important}
+.matches-v4 .match-top:has(.match-rating):hover{background:transparent!important}
+html[data-hltv-md3] .matches-v4 .match-rating{position:static!important;display:inline-flex!important;align-items:center;justify-content:flex-start;gap:3px;width:max-content!important;min-width:0!important;height:28px;min-height:28px;margin:0;padding:0 10px;border:0!important;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-tertiary-container)!important;color:var(--md-sys-color-on-tertiary-container)!important}
+.matches-v4 .match-rating .fa-star{color:var(--md-sys-color-tertiary)!important}
+.matches-v4 .match-rating .fa-star.faded{opacity:.35}
+html[data-hltv-md3] .matches-v4 .match-event{display:flex;align-items:center;gap:8px;color:inherit!important}
+.matches-v4 .match-event-logo{width:20px!important;height:20px!important;object-fit:contain}
+.matches-v4 .match-stage{margin-inline-start:auto;color:var(--md-sys-color-primary)!important;font-weight:700}
+html[data-hltv-md3] .matches-v4 .md3-match-bottom{display:grid!important;grid-template-columns:minmax(78px,.55fr) minmax(120px,1fr) minmax(48px,auto) minmax(72px,auto);align-items:center;gap:10px;padding:12px 6px 4px!important;background:transparent!important}
+.md3-match-meta-slot{display:flex;align-items:center;justify-content:center}
+.md3-match-meta-slot .match-info{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:64px;min-height:52px;padding:6px 8px!important;border:0!important;border-radius:var(--md-sys-shape-corner-medium)!important;background:var(--md-sys-color-surface-container-high)!important;color:var(--md-sys-color-on-surface-variant)!important;font-size:12px;font-weight:700;text-align:center;text-decoration:none!important}
+.matches-v4 .match-meta-live{color:var(--md-sys-color-error)!important}
+.md3-match-teams-slot .match-teams{display:grid!important;gap:8px;min-width:0;text-decoration:none!important}
+.md3-match-teams-slot .match-team{display:flex;align-items:center;gap:9px;min-width:0;min-height:22px}
+.matches-v4 .match-team-logo{width:24px!important;height:24px!important;object-fit:contain}
+.matches-v4 .match-teamname{overflow:hidden;color:var(--md-sys-color-on-surface)!important;font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.md3-match-scores-slot .match-team-livescore{display:grid!important;gap:8px;color:var(--md-sys-color-primary)!important;font-variant-numeric:tabular-nums;font-weight:750;text-align:end;text-decoration:none!important}
+.md3-match-scores-slot .match-team{display:flex;justify-content:end;min-height:22px}
+.md3-match-actions-slot{display:flex;align-items:center;justify-content:end}
+.md3-match-actions-slot .match-fixtures-placeholder{grid-column:1/-1;font-size:12px;color:var(--md-sys-color-on-surface-variant)}
+.matches-v4 .match-pin-btn{display:grid;place-items:center;min-width:40px;min-height:40px;border-radius:var(--md-sys-shape-corner-full);cursor:pointer}
+html[data-hltv-md3] .matches-v4 .matches-sort-by-toggler{display:inline-flex;gap:4px;padding:4px;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-surface-container-high)}
+html[data-hltv-md3] .matches-v4 .matches-sort-by-toggle{min-height:36px;padding:8px 14px;border-radius:var(--md-sys-shape-corner-full);cursor:pointer}

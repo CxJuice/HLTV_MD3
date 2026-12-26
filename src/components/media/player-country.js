@@ -1,4 +1,4 @@
-let regions;
+import { chineseRegion } from "../../data/regions.js";
 
 // Keep the country separate from the nickname used for sorting and comparisons.
 export function setPlayerCountry(target, flag) {
@@ -7,8 +7,8 @@ export function setPlayerCountry(target, flag) {
   const name = flag?.title?.trim() || flag?.alt?.trim() || code;
   if (name) target.dataset.md3Country = name;
   else delete target.dataset.md3Country;
-  if (code) regions ??= new Intl.DisplayNames("zh-CN", { type: "region", fallback: "none" });
-  const zh = code && regions.of(code);
-  if (zh) target.dataset.md3CountryZh = zh;
+  const region = code || name;
+  const zh = region && chineseRegion(region);
+  if (zh && zh !== region) target.dataset.md3CountryZh = zh;
   else delete target.dataset.md3CountryZh;
 }

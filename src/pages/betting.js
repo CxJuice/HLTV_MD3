@@ -1,3 +1,4 @@
+import { createPageRoot } from "../layout/page-root.js";
 import { sourceText } from "../data/source.js";
 import { installBettingAnalyticsStyles } from "../components/hltv/betting/styles.js";
 import { createElement } from "../components/foundation/element.js";
@@ -25,10 +26,7 @@ function rebuildBettingAnalyticsPage() {
   }));
   if (!matchGroups.length) return;
   installBettingAnalyticsStyles();
-  const root = createElement("main", "md3b-root");
-  root.id = "hltv-md3-betting-root";
-  root.dataset.hltvMd3Route = normalizeRoutePath(location.pathname);
-  root.setAttribute("aria-label", title || "CS2 betting analytics");
+  const root = createPageRoot("betting", "md3b-root", title || "CS2 betting analytics", normalizeRoutePath(location.pathname));
   const complianceSource = source.querySelector(".bc-header-compliance .bc-compliance");
   if (complianceSource) {
     const compliance = createCard({ tag: "section", className: "md3b-card md3b-compliance", label: void 0 });

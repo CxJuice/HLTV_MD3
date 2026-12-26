@@ -66,10 +66,29 @@ for (const file of sourceFiles.filter((file) => file.endsWith('.js'))) {
 for (const [name, contents] of files) {
   if (await fs.readFile(path.join(root, name), 'utf8') !== contents) failures.push(`Stale generated artifact: ${name}. Run npm run build.`);
 }
+const tokenFile = 'src/components/foundation/tokens.css';
+const shapeTokens = new Set();
+const tokens = postcss.parse(await fs.readFile(path.join(root, tokenFile), 'utf8'));
+const shapeName = /^--(?:md-sys-shape-corner-[\w-]+|md3-[\w-]+-corner)$/;
+tokens.walkDecls(shapeName, decl => shapeTokens.add(decl.prop));
 for (const file of sourceFiles.filter((file) => file.endsWith('.css'))) {
   const relative = path.relative(root, file).replaceAll('\\', '/');
   if (!(relative in metafile.inputs)) failures.push(`Unused stylesheet: ${relative}`);
-  postcss.parse(await fs.readFile(file, 'utf8'), { from: relative });
+  const sheet = postcss.parse(await fs.readFile(file, 'utf8'), { from: relative });
+  if (relative !== tokenFile) sheet.walkDecls(shapeName, decl => {
+    failures.push('Define shape tokens in ' + tokenFile + ' only: ' + relative + ':' + decl.source.start.line);
+  });
+  // Watch logical corners, asymmetric radii and Material Web overrides too.
+  sheet.walkDecls(/^(?:border(?:-[\w-]+)?-radius|--md[\w-]+(?:-shape|-radius))$/i, decl => {
+    const value = decl.value.trim().replace(/var\((--[\w-]+)(,\s*999px)?\)/g, (raw, name, fallback) => {
+      // The loading cover is inserted before the main theme is available.
+      if (fallback && (relative !== 'src/styles/render-gate.css' || name !== '--md-sys-shape-corner-full')) return raw;
+      return shapeTokens.has(name) ? 'token' : raw;
+    });
+    if (!/^(?:token|0|50%|inherit)(?:\s+(?:token|0|50%|inherit))*$/.test(value)) {
+      failures.push('Use M3 shape tokens at ' + relative + ':' + decl.source.start.line + ': ' + decl.toString());
+    }
+  });
 }
 for (const entry of catalog.components) {
   const file = path.join(root, 'src/components', entry.module);

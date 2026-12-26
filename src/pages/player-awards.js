@@ -1,3 +1,4 @@
+import { createPageRoot } from "../layout/page-root.js";
 import { awardTable } from "../components/hltv/player-awards/table.js";
 import { createActionLink } from "../components/actions/button.js";
 import { buildAwardHighlights, buildAwardDescription } from "../components/hltv/player-awards/highlights.js";
@@ -23,10 +24,7 @@ function rebuildPlayerAwardsPage() {
   const source = columns?.querySelector(isEvp ? ":scope > .contentCol .evp-page" : ":scope > .contentCol .mvp-page");
   if (!columns || !source || document.getElementById("hltv-md3-awards-root")) return;
   installPlayerAwardsStyles();
-  const root = createElement("main", "md3aw-root");
-  root.id = "hltv-md3-awards-root";
-  root.dataset.hltvMd3Route = route;
-  root.setAttribute("aria-label", isEvp ? "HLTV EVP awards" : "HLTV MVP awards");
+  const root = createPageRoot("awards", "md3aw-root", isEvp ? "HLTV EVP awards" : "HLTV MVP awards", route);
   const pageHeader = createElement("header", "md3aw-page-header");
   const headerCopy = createElement("div", "md3aw-page-header-copy");
   headerCopy.append(

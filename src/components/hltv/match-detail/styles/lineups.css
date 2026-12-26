@@ -43,7 +43,7 @@
     background: var(--md-sys-color-surface-container-high);
     width: min(100%, 144px);
     aspect-ratio: 1;
-    border-radius: 12px;
+    border-radius: var(--md-sys-shape-corner-medium);
     overflow: hidden;
     font-size: 24px;
   }
@@ -54,7 +54,7 @@
     min-width: 0 !important;
     height: auto !important;
     border: none !important;
-    border-radius: 12px !important;
+    border-radius: var(--md-sys-shape-corner-medium) !important;
     background: var(--md-sys-color-surface-container-high) !important;
   }
   button.md3md-lineup-photo:hover,
@@ -71,7 +71,7 @@
     bottom: 5px;
     left: 5px;
     padding: 1px 6px;
-    border-radius: 5px;
+    border-radius: var(--md-sys-shape-corner-extra-small);
     background: rgb(14 21 33 / 85%);
     color: white;
     font: 600 11px/16px Roboto, sans-serif;
@@ -102,11 +102,11 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
     align-items: center;
     background: var(--md-sys-color-surface-container-low);
-    border-radius: 16px;
+    border-radius: var(--md3-panel-corner);
     padding: 16px 12px 10px;
     row-gap: 8px;
   }
-  .md3md-compare-photo { display: none; min-width: 0; border-radius: 12px; overflow: hidden; }
+  .md3md-compare-photo { display: none; min-width: 0; border-radius: var(--md-sys-shape-corner-medium); overflow: hidden; }
   .md3md-compare-portrait { display: block; width: 100%; height: 244px; object-fit: contain; object-position: center bottom; }
   .md3md-compare-stats { grid-column: 1 / -1; width: min(100%, 640px); justify-self: center; text-align: center; }
   .md3md-comparison-table { border-collapse: collapse; table-layout: fixed; width: 100%; margin-top: 10px; }
@@ -125,8 +125,8 @@
     font-weight: 650 !important;
     color: var(--md-sys-color-on-surface);
   }
-  .md3md-comparison-table thead th:first-child { border-radius: 8px 0 0 8px; }
-  .md3md-comparison-table thead th:last-child { border-radius: 0 8px 8px 0; }
+  .md3md-comparison-table thead th:first-child { border-radius: var(--md-sys-shape-corner-small) 0 0 var(--md-sys-shape-corner-small); }
+  .md3md-comparison-table thead th:last-child { border-radius: 0 var(--md-sys-shape-corner-small) var(--md-sys-shape-corner-small) 0; }
   .md3md-comparison-table th:nth-child(2) { width: 46%; }
   .md3md-comparison-table tbody tr + tr { border-top: 1px solid var(--md-sys-color-outline-variant); }
   .md3md-comparison-table td.md3md-stat-lead { font-weight: 750 !important; color: var(--md-sys-color-primary); }
@@ -162,7 +162,7 @@
   @container match-lineups (max-width: 499px) {
     .md3md-lineup-players { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .md3md-lineup-player { grid-template-columns: 52px minmax(0, 1fr); align-items: center; justify-items: start; text-align: left; gap: 12px; }
-    .md3md-lineup-photo { border-radius: 8px !important; }
+    .md3md-lineup-photo { border-radius: var(--md-sys-shape-corner-small) !important; }
     .md3md-player-role { bottom: 0; left: 0; right: 0; font-size: 10px; line-height: 13px; text-align: center; }
     .md3md-comparison { padding-inline: 6px; }
     .md3md-comparison-table th:nth-child(2) { width: 34%; }

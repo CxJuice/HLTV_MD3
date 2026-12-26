@@ -8,7 +8,7 @@
 #hltv-md3-match-detail-root .md3md-simulation-toggle { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--md-sys-color-on-surface-variant); }
 #hltv-md3-match-detail-root .md3md-simulation-content { display:grid; gap:16px; min-width:0; }
 #hltv-md3-match-detail-root .md3md-simulation-tabs { width:100%; min-width:0; }
-#hltv-md3-match-detail-root .md3md-simulation-branch { min-width:0; border-radius:12px; }
+#hltv-md3-match-detail-root .md3md-simulation-branch { min-width:0; border-radius:var(--md-sys-shape-corner-medium); }
 #hltv-md3-match-detail-root .md3md-simulation-columns { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:20px; }
 #hltv-md3-match-detail-root .md3md-simulation-veto { min-width:0; }
 #hltv-md3-match-detail-root .md3md-simulation-caption { display:block; text-align:end; font-size:12px; color:var(--md-sys-color-on-surface-variant); }
@@ -19,7 +19,7 @@
 #hltv-md3-match-detail-root .md3md-simulation-step-copy > span { min-width:0; overflow-wrap:anywhere; }
 #hltv-md3-match-detail-root .md3md-simulation-team-logo { flex:0 0 22px; width:22px!important; height:22px!important; object-fit:contain; }
 #hltv-md3-match-detail-root .md3md-simulation-chance { display:inline-block; width:56px; text-align:end; color:var(--md-sys-color-primary); font-variant-numeric:tabular-nums; }
-#hltv-md3-match-detail-root .md3md-simulation-summary { margin:14px 0 0; padding:12px; border-radius:12px; background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container); font-size:13px; line-height:1.5; }
+#hltv-md3-match-detail-root .md3md-simulation-summary { margin:14px 0 0; padding:12px; border-radius:var(--md-sys-shape-corner-medium); background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container); font-size:13px; line-height:1.5; }
 #hltv-md3-match-detail-root .md3md-simulation-maps { grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); }
 #hltv-md3-match-detail-root .md3md-simulation-maps .md3md-map-card { padding:10px; gap:0; border:0; background:var(--md-sys-color-surface-container-low); }
 #hltv-md3-match-detail-root .md3md-simulation-maps .md3md-map-heading { gap:10px; }

@@ -1,5 +1,6 @@
 import { language, watchLanguage } from './language.js';
 import { labels } from './zh-cn.js';
+import { chineseRegion } from '../data/regions.js';
 import { forecastChinese } from '../components/hltv/ranking/forecast-zh.js';
 
 const lookup = new Map(Object.entries(labels).map(([key, value]) => [key.toLowerCase(), value]));
@@ -40,8 +41,14 @@ function translateLabel(text) {
   if (!result) {
     if ((m = text.match(/^(Lineup statistics|Team stats) · (.+)$/i))) {
       result = (/^Lineup/i.test(m[1]) ? '阵容统计' : '战队统计') + ' · ' + (label(m[2]) || m[2]);
-    } else if ((m = text.match(/^max (\d+)$/i))) {
+    } else if ((m = text.match(/^max ([\d,]+)$/i))) {
       result = '最多 ' + m[1];
+    } else if ((m = text.match(/^([\d,]+) players? with fewer than (\d+) rounds? in this selection (?:is|are) hidden$/i))) {
+      result = '已隐藏在当前条件下不足 ' + m[2] + ' 回合的 ' + m[1] + ' 名选手';
+    } else if ((m = text.match(/^([0-5]) kills?$/i))) {
+      result = m[1] + ' 次击杀';
+    } else if ((m = text.match(/^(.+): too few maps under this filter$/))) {
+      result = m[1] + ' 在当前筛选条件下的地图数不足';
     } else if ((m = text.match(/^Based on ([\d,]+) maps?$/i))) {
       result = '基于 ' + m[1] + ' 张地图';
     } else if ((m = text.match(/^1 on ([1-5])( clutches)?$/i))) {
@@ -76,6 +83,8 @@ function translateLabel(text) {
       result = m[1] + ' 次机会';
     } else if ((m = text.match(/^(\d{4}) rankings$/i))) {
       result = m[1] + ' 年排名';
+    } else if ((m = text.match(/^(?:(\d+) of )?(\d+) event points?$/i))) {
+      result = (m[1] ? m[1] + ' / ' : '') + m[2] + ' 个事件点';
     } else if ((m = text.match(/^([\d,]+) ((?:latest |recent |starred )?[a-z]+)( ago)?$/i))) {
       const unit = m[2].toLowerCase().replace(/ies$/, 'y').replace(/matches$/, 'match').replace(/s$/, '');
       if (Object.hasOwn(names, unit)) result = m[1] + names[unit] + (m[3] ? '前' : '');
@@ -184,6 +193,8 @@ const preserve = [
   '.md3-article-author', '.md3-article-summary', '.md3-article-body p:not(.md3a-related-story)',
   '.news-vote-option-name', '.prediction-footer li', '.leaderboard-row .player',
   '[class*="-nickname"]', '[class*="-username"]', '[class*="-player-name"]', '[class*="-team-name"]:not(.md3md-map-team-name)',
+  '.stats-table td a[href^="/stats/players/"]', '.stats-table td a[href^="/stats/teams/"]',
+  '.stats-table th.attribute-col', '.md3c-heat-player strong', '.md3c-heat-team > header h3',
   'a[href*="/player/"]:not(.md3n-player-card,.md3p-team-player-card,.md3ts-profile)', 'a[href*="/team/"]:not(.md3md-team,.stats-top-menu-item,.vrs-mover)', '#popupsettings .nav-popup-header a.right',
   '.md3p-title', '.md3p-real-name', '.md3p-team-player-identity', '.md3-account-name',
   '.md3n-player-name', '.md3-discussion-parent', '.forum-middle', '.authorAnchor'
@@ -223,6 +234,24 @@ function localize(node, key, value, enabled, write, forecast = false) {
   if (enabled && last?.output === value) return;
   const source = last?.output === value ? last.source : value;
   let output = enabled ? chineseLabel(source) : source;
+  if (enabled && key === 'text' && node.parentElement?.classList.contains('md3-country-name')) {
+    output = chineseRegion(source);
+  }
+  if (enabled && key === 'text' && source.trim() === 'Score' && node.parentElement?.classList.contains('attribute-score-col')) {
+    output = '能力分';
+  }
+  if (enabled && key === 'text' && source.trim() === 'Success' && node.parentElement?.classList.contains('flash-success')) {
+    output = '每颗致盲人数';
+  }
+  if (enabled && key === 'text' && (source === 'Multi-kill' || source === 'Pistol') && node.parentElement?.closest('.stats-filter-chip')) {
+    output = source === 'Pistol' ? '手枪局' : '多杀';
+  }
+  if (enabled && key === 'text' && source.trim() === 'Season' && node.parentElement?.closest('.stats-filter-chip:has([data-chip-value="Season"]), .maps-navigation, .statsMapPlayed')) {
+    output = source;
+  }
+  if (enabled && key === 'label' && source.endsWith(' weapon') && node.classList.contains('md3c-select')) {
+    output = source.slice(0, -7) + ' 的武器';
+  }
   if (enabled && key === 'text' && (source === 'Op.' || source === 'duels') && node.parentElement?.classList.contains('pro-opDuels')) {
     output = source === 'Op.' ? '首杀' : '首死';
   }

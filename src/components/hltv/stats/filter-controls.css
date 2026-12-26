@@ -3,7 +3,7 @@ html[data-hltv-md3] :is(#hltv-md3-team-stats-root,.md3ts-root) {
   > button.md3ts-toggle {
     display: flex; position: relative; align-items: center; gap: 10px; width: 100%;
     margin: 0 0 12px; min-height: 48px!important; padding: 0 18px!important;
-    border: 1px solid var(--line)!important; border-radius: 16px!important; background: var(--sheet)!important;
+    border: 1px solid var(--line)!important; border-radius: var(--md3-panel-corner)!important; background: var(--sheet)!important;
     color: var(--ink)!important; font-size: var(--md-sys-typescale-title-small-size)!important;
     font-weight: 550; cursor: pointer; box-sizing: border-box; text-align: start;
     &::after { margin-inline-start: auto; margin-inline-end: 4px; width: 7px; height: 7px; }
@@ -15,27 +15,30 @@ html[data-hltv-md3] :is(#hltv-md3-team-stats-root,.md3ts-root) {
   }
   .md3ts-tool-summary { display: flex; gap: 6px; min-width: 0; overflow: hidden; }
   .md3ts-tool-summary > span {
-    display: flex; gap: 4px; align-items: center; border-radius: 8px; padding: 3px 8px;
+    display: flex; gap: 4px; align-items: center; border-radius: var(--md-sys-shape-corner-small); padding: 3px 8px;
     font-size: var(--md-sys-typescale-label-medium-size); background: var(--selected);
     color: var(--md-sys-color-on-secondary-container); white-space: nowrap;
   }
   .md3ts-toggle[aria-expanded=true] .md3ts-tool-summary { display: none; }
   > button.md3ts-toggle[hidden] { display: none!important; }
   > button.md3ts-toggle:has(+ .md3ts-tools:not([hidden])) {
-    margin: 0; border-radius: 16px 16px 0 0!important;
+    margin: 0; border-radius: var(--md3-panel-corner) var(--md3-panel-corner) 0 0!important;
     background: var(--soft)!important;
   }
   > .md3ts-toggle + .md3ts-tools { margin: -1px 0 12px; }
-  > .md3ts-toggle + .md3ts-tools #stats-sidebar { border-radius: 0 0 16px 16px; padding: 12px 16px; }
+  > .md3ts-toggle + .md3ts-tools #stats-sidebar { border-radius: 0 0 var(--md3-panel-corner) var(--md3-panel-corner); padding: 12px 16px; }
   .md3so-search .search-input-con, .md3sl-search { position: relative; display: flex; align-items: center; }
   .md3ts-search-icon { pointer-events: none; position: absolute; inset-inline-start: 13px; z-index: 1; color: var(--muted); }
   :is(.md3so-nav-link,.md3ts-advanced summary,.stats-table-padding-button,.stats-filter-chip-toggle) { position: relative; }
   md-ripple { border-radius: inherit; pointer-events: none; }
-  :is(#stats-sidebar input.navsearchinput, input.md3sl-query, .compare-card input.player-search-input) {
+  .stats-filter-chip-option[aria-disabled=true] {
+    cursor: not-allowed; opacity: .38; color: var(--ink); background: transparent;
+  }
+  :is(#stats-sidebar input.navsearchinput, input.md3sl-query, .compare-card input.player-search-input, input.md3pe-search) {
     box-sizing: border-box!important; height: 40px!important; min-height: 40px!important;
     background: var(--sheet)!important; color: var(--ink)!important; padding: 0 16px!important;
     margin: 0!important; border: 1px solid var(--md-sys-color-outline)!important;
-    border-radius: 20px!important; font: inherit; font-size: var(--md-sys-typescale-body-medium-size)!important;
+    border-radius: var(--md3-panel-corner)!important; font: inherit; font-size: var(--md-sys-typescale-body-medium-size)!important;
     line-height: 20px!important; box-shadow: none!important;
     &::placeholder { color: var(--muted); opacity: 1; }
     &:focus { outline: 2px solid var(--accent)!important; outline-offset: -2px; }
@@ -44,7 +47,7 @@ html[data-hltv-md3] :is(#hltv-md3-team-stats-root,.md3ts-root) {
   .stats-filter-chip > .stats-filter-chip-options, #stats-sidebar .md3so-options {
     box-sizing: border-box; padding: 8px 0!important; margin: 0!important;
     background: var(--md-sys-color-surface-container)!important; color: var(--ink);
-    border: 0!important; border-radius: 8px!important; box-shadow: 0 2px 6px #0003, 0 1px 2px #0002;
+    border: 0!important; border-radius: var(--md-sys-shape-corner-small)!important; box-shadow: 0 2px 6px #0003, 0 1px 2px #0002;
     overscroll-behavior: contain; overflow-y: auto;
   }
   .stats-filter-chip-options:not(.grid) > .stats-filter-chip-option,
@@ -52,6 +55,14 @@ html[data-hltv-md3] :is(#hltv-md3-team-stats-root,.md3ts-root) {
     display: flex; align-items: center; box-sizing: border-box; gap: 12px;
     min-height: 44px; padding: 8px 16px!important; line-height: 20px;
     border-radius: 0!important; text-decoration: none;
+  }
+  #stats-sidebar .md3so-options:has(> .md3pe-search) {
+    width: min(296px, calc(100vw - 32px));
+    .md3pe-search { width: calc(100% - 24px); margin-inline: 12px!important; }
+    .md3pe-matches > *, .filter-country { display: flex; align-items: center; gap: 8px; padding: 0 16px; min-height: 44px; }
+    .md3pe-matches a:is(:hover,:focus-visible) { background: var(--selected); }
+    .filter-country > :last-child { margin-inline-start: auto; }
+    .filter-player-close { display: grid; place-items: center; width: 40px; height: 40px; }
   }
   .stats-min-maps-chip .stats-filter-chip-options { width: min(304px, calc(100vw - 32px)); }
   .stats-min-maps-hint { padding: 6px 16px 10px; color: var(--muted); line-height: 20px; }
@@ -113,7 +124,7 @@ html[data-hltv-md3] :is(#hltv-md3-team-stats-root,#hltv-md3-player-stats-root).m
       > .col { display: contents; }
       .context-image-holder {
         display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 4px 4px 6px;
-        width: auto; height: 44px; box-sizing: border-box; border-radius: 24px; background: var(--soft);
+        width: auto; height: 44px; box-sizing: border-box; border-radius: var(--md3-panel-corner); background: var(--soft);
         max-width: 100%; position: static;
       }
       img.context-item-image { position: static; flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
@@ -123,7 +134,7 @@ html[data-hltv-md3] :is(#hltv-md3-team-stats-root,#hltv-md3-player-stats-root).m
       .stats-sidebar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; }
       a.sidebar-single-line-item {
         display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 36px;
-        margin: 0; padding: 0 12px!important; box-sizing: border-box; border-radius: 20px!important;
+        margin: 0; padding: 0 12px!important; box-sizing: border-box; border-radius: var(--md3-panel-corner)!important;
         text-decoration: none; color: var(--muted); font-size: var(--md-sys-typescale-label-large-size);
         &:is(.selected,:hover) { color: var(--md-sys-color-on-secondary-container); background: var(--selected); }
         &:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -131,7 +142,7 @@ html[data-hltv-md3] :is(#hltv-md3-team-stats-root,#hltv-md3-player-stats-root).m
     }
     .md3ts-minimum {
       order: -1; flex: none; max-width: 100%;
-      .stats-sidebar { background: var(--soft); border-radius: 24px; padding: 4px; }
+      .stats-sidebar { background: var(--soft); border-radius: var(--md3-panel-corner); padding: 4px; }
       a.sidebar-single-line-item { min-width: 36px; padding: 0!important; font-variant-numeric: tabular-nums; }
       a.selected { background: var(--accent)!important; color: var(--md-sys-color-on-primary)!important; }
     }

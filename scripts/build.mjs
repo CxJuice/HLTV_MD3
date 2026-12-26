@@ -23,17 +23,13 @@ export async function licenseFooter() {
 
 const routeScope = 'window === window.top || (window.parent === window.top && window.frameElement?.dataset.hltvMd3RouteFrame === "true")';
 
-export async function bundle({ plugins = [], buildCommand = 'build', routeFrames = false } = {}) {
-  const metadata = (await fs.readFile(path.join(root, 'src/userscript.meta.txt'), 'utf8'))
-    .replaceAll('__VERSION__', pkg.version).replaceAll('__LICENSE__', pkg.license).trim();
-  const result = await esbuild.build({
+export function applicationOptions({ plugins, routeFrames }) {
+  return {
     absWorkingDir: root,
     entryPoints: ['src/entry.js'],
     bundle: true,
     plugins,
     write: false,
-    outfile: 'HLTV-Material-3.user.js',
-    format: 'iife',
     platform: 'browser',
     target: ['chrome110', 'firefox115'],
     charset: 'utf8',
@@ -42,6 +38,16 @@ export async function bundle({ plugins = [], buildCommand = 'build', routeFrames
     minify: false,
     define: { __HLTV_VERSION__: JSON.stringify(pkg.version), __HLTV_VM_SPA__: String(routeFrames) },
     loader: { '.css': 'text' },
+  };
+}
+
+export async function bundle({ plugins = [], buildCommand = 'build', routeFrames = false } = {}) {
+  const metadata = (await fs.readFile(path.join(root, 'src/userscript.meta.txt'), 'utf8'))
+    .replaceAll('__VERSION__', pkg.version).replaceAll('__LICENSE__', pkg.license).trim();
+  const result = await esbuild.build({
+    ...applicationOptions({ plugins, routeFrames }),
+    outfile: 'HLTV-Material-3.user.js',
+    format: 'iife',
     banner: { js: (routeFrames ? metadata.replace(/^\/\/ @noframes\s*\n/m, '') : metadata) +
       '\n// Generated from src/entry.js. Edit src/, then run npm run ' + buildCommand + '.\n' +
       (routeFrames ? 'if (' + routeScope + ') {\n' : '') },

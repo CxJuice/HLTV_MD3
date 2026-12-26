@@ -1,5 +1,16 @@
 import { PAGE_ROOT_IDS, PAGE_ROOT_SELECTOR } from "./routes.js";
-const pageState = {};
+
+export function createPageState() {
+  return {
+    matchCardsBySource: new WeakMap(),
+    selectedMatchDateRange: { start: "", end: "" },
+    draftMatchDateRange: { start: "", end: "" },
+    selectedMatchCalendarMonth: "",
+    activeProfilePanelRefresh: null
+  };
+}
+
+const pageState = createPageState();
 const genericRefreshBoundSources = /* @__PURE__ */ new WeakSet();
 const skinsRefreshBoundSources = /* @__PURE__ */ new WeakSet();
 const skinsChartRangeBound = /* @__PURE__ */ new WeakSet();
@@ -9,12 +20,7 @@ const preservedTypeaheadPlaceholders = /* @__PURE__ */ new WeakMap();
 const sourceImageCandidateCache = /* @__PURE__ */ new WeakMap();
 const matchDataCache = /* @__PURE__ */ new WeakMap();
 const matchScoreboardExpansion = /* @__PURE__ */ new WeakMap();
-pageState.matchCardsBySource = /* @__PURE__ */ new WeakMap();
-pageState.selectedMatchDateRange = { start: "", end: "" };
-pageState.draftMatchDateRange = { start: "", end: "" };
-pageState.selectedMatchCalendarMonth = "";
 const profileSubnavSelectionOverrides = /* @__PURE__ */ new WeakMap();
-pageState.activeProfilePanelRefresh = null;
 function restorePreservedTypeaheadWidgets(root) {
   if (!(root instanceof Element)) return;
   root.querySelectorAll(".md3p-preserved-typeahead").forEach((widget) => {

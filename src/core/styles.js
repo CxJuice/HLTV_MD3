@@ -10,20 +10,37 @@ export function adaptTextStyles(css) {
       (_, prefix, value) => prefix + (value === '400' ? 'var(--md3-body-weight, 400)' : value < 650 ? '500' : '700'));
 }
 
-const radii = ['none', 'extra-small', 'small', 'medium', 'large', 'extra-large'];
+// Legacy styles only. New page sheets use the named tokens directly.
+export function legacyShape(px) {
+  if (px <= 3) return ['detail', 2];
+  if (px <= 5) return ['extra-small', 4];
+  if (px <= 9) return ['small', 8];
+  if (px <= 13) return ['medium', 12];
+  if (px <= 28) return ['large', 16];
+  return ['full', 999];
+}
+
 export function adaptShapes(css) {
-  // Keep circles, asymmetric corners, and pixel-precise icon geometry intact.
   return css.replace(/([;{]\s*border-radius\s*:\s*)([4-9]|1\d|2[0-8])px(?=\s*(?:!important\s*)?[;}])/gi,
     (_, prefix, px) => {
-      const step = px <= 5 ? 1 : px <= 9 ? 2 : px <= 13 ? 3 : px <= 22 ? 4 : 5;
-      return prefix + 'var(--md-sys-shape-corner-' + radii[step] + ', ' + [0,4,8,12,16,28][step] + 'px)';
+      const [role, fallback] = legacyShape(Number(px));
+      return prefix + 'var(--md-sys-shape-corner-' + role + ', ' + fallback + 'px)';
     });
+}
+
+// Page styles survive SPA navigation. Join ordered fragments only on first use.
+export function installPageStyles(id, ...sheets) {
+  if (document.getElementById(id)) return;
+  const style = document.createElement("style");
+  style.id = id;
+  style.textContent = sheets.length === 1 ? sheets[0] : sheets.join("\n");
+  installUserscriptStyle(style);
 }
 
 function installUserscriptStyle(style) {
   if (!style) return null;
   const css = style.textContent || '';
-  const adapted = adaptShapes(adaptTextStyles(css));
+  const adapted = adaptTextStyles(css);
   if (adapted !== css) style.textContent = adapted;
   const existing = style.id && document.getElementById(style.id);
   if (existing) {

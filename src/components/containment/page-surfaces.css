@@ -1,0 +1,54 @@
+/* Page panels use the large shape. Nested cards retain the medium card shape.
+   Keep each selector scoped to its page (several routes share class names). */
+#hltv-md3-forum-subpage-root :is(.md3fs-heading, .md3fs-search, .md3fs-card, .md3fs-paging),
+#hltv-md3-hof-profile-root :is(.md3hfp-hero, .md3hfp-section-nav, .md3hfp-section),
+#hltv-md3-news-archive-root :is(.md3na-heading, .md3na-card, .md3na-months),
+#hltv-md3-prospects-root :is(.md3pros-hero, .md3pros-section, .md3pros-side-card),
+#hltv-md3-leaderboards-root :is(.md3lb-filters, .md3lb-card),
+#hltv-md3-top20-root :is(.md3t-hero, .md3t-card),
+#hltv-md3-match-detail-root :is(.md3md-hero, .md3md-card),
+#hltv-md3-profile-root :is(.md3p-hero, .md3p-tabs, .md3p-panel),
+#hltv-md3-events-root :is(.md3e-section, .md3e-filter-card),
+#hltv-md3-forums-root :is(.md3f-search, .md3f-category-section, .md3f-rules-card),
+#hltv-md3-matches-root :is(.md3m-calendar-card, .md3m-filter-card, .md3m-section),
+#hltv-md3-results-root :is(.md3r-featured-module, .md3r-day-section, .md3r-filter-card),
+#hltv-md3-stats-listing-root .md3sl-card,
+#hltv-md3-stats-root :is(.md3s-intro, .md3s-leaderboard, .md3s-chart-card, .md3s-filter-card),
+#hltv-md3-transfers-root .md3t-card {
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  border-radius: var(--md3-panel-corner);
+  box-shadow: none;
+}
+/* These surfaces override shadows supplied by HLTV. */
+#hltv-md3-events-root :is(.md3e-section, .md3e-filter-card),
+#hltv-md3-forums-root :is(.md3f-search, .md3f-category-section, .md3f-rules-card),
+#hltv-md3-matches-root :is(.md3m-calendar-card, .md3m-filter-card, .md3m-section),
+#hltv-md3-results-root :is(.md3r-featured-module, .md3r-day-section, .md3r-filter-card),
+#hltv-md3-stats-listing-root .md3sl-card,
+#hltv-md3-stats-root :is(.md3s-intro, .md3s-leaderboard, .md3s-chart-card, .md3s-filter-card),
+#hltv-md3-transfers-root .md3t-card {
+  box-shadow: none !important;
+}
+
+/* Emphasized containers retain the same corners as other cards. */
+@layer md3-surfaces {
+  html[data-hltv-md3] :is(.md3md-timeline, .md3md-event-context, .md3-filter-panel, .md3m-calendar-card,
+      aside.md3n-home-stack .md3n-module:not(.md3n-featured-list), .md3-settings-section) {
+    background-color: var(--md-sys-color-surface-container-low) !important;
+    border-color: transparent !important;
+    border-radius: var(--md3-component-card-corner) !important;
+    box-shadow: none !important;
+  }
+  html[data-hltv-md3] .md3-filter-panel .md3-filter-group {
+    background-color: var(--md-sys-color-surface-container-high) !important;
+    border-radius: var(--md3-component-card-corner) !important;
+  }
+  html[data-hltv-md3] :is(.md3md-card:not(.md3md-event-context), .md3ed-card, .md3r-day-section,
+      .md3r-featured-module, .md3p-data-card, .md3r-list-card) {
+    border-radius: var(--md3-component-card-corner) !important;
+    border-color: var(--md-sys-color-outline-variant) !important;
+  }
+}
