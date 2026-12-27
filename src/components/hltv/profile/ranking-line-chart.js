@@ -1,6 +1,6 @@
 import { createElement } from "../../foundation/element.js";
 import { createTable, createTableCell } from '../../collections/table.js';
-function renderProfileRankingLineChart(chart, { datasetLabels = false, dataTable = false, label = 'Team ranking history' } = {}) {
+function renderProfileRankingLineChart(chart, { datasetLabels = false, dataTable = true, label = 'Team ranking history' } = {}) {
   const datasets = Array.isArray(chart?.data?.datasets) ? datasetLabels ? chart.data.datasets : chart.data.datasets.slice(0, 2) : [];
   const labels = Array.isArray(chart?.data?.labels) ? chart.data.labels : [];
   const axis = chart?.options?.scales?.y || {};
@@ -107,19 +107,23 @@ function renderProfileRankingLineChart(chart, { datasetLabels = false, dataTable
     details.append(createElement('summary', '', 'View ranking data'));
     const scroll = createElement('div', 'md3p-ranking-data-scroll');
     scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', label + ' data');
-    const table = createTable({ caption: label });
-    const head = createElement('thead'); const header = createElement('tr');
-    for (const name of ['Date', 'Team', 'Ranking']) header.append(createTableCell({ tag: 'th', label: name, scope: 'col' }));
-    head.append(header); const body = createElement('tbody');
-    for (let index = 0; index < longest; index++) for (const item of series) {
-      const point = item.points[index];
-      const raw = point && typeof point === 'object' ? point.value ?? point.y : point;
-      if (raw == null || raw === '' || !Number.isFinite(Number(raw)) || Number(raw) < 1) continue;
-      const row = createElement('tr');
-      row.append(createTableCell({ label: String(point?.category || labels[index] || index + 1) }), createTableCell({ label: item.label }), createTableCell({ label: '#' + raw }));
-      body.append(row);
-    }
-    table.append(head, body); scroll.append(table); details.append(scroll); output.append(details);
+    details.addEventListener('toggle', () => {
+      if (!details.open || scroll.childElementCount) return;
+      const table = createTable({ caption: label });
+      const head = createElement('thead'); const header = createElement('tr');
+      for (const name of ['Date', 'Team', 'Ranking']) header.append(createTableCell({ tag: 'th', label: name, scope: 'col' }));
+      head.append(header); const body = createElement('tbody');
+      for (let index = 0; index < longest; index++) for (const item of series) {
+        const point = item.points[index];
+        const raw = point && typeof point === 'object' ? point.value ?? point.y : point;
+        if (raw == null || raw === '' || !Number.isFinite(Number(raw)) || Number(raw) < 1) continue;
+        const row = createElement('tr');
+        row.append(createTableCell({ label: String(point?.category || labels[index] || index + 1) }), createTableCell({ label: item.label }), createTableCell({ label: '#' + raw }));
+        body.append(row);
+      }
+      table.append(head, body); scroll.append(table);
+    });
+    details.append(scroll); output.append(details);
   }
   return output;
 }

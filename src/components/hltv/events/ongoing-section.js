@@ -51,8 +51,15 @@ function buildOngoingEventsSection(source) {
     select(index, true); tablist.children[index].focus();
   });
   const hashIndex = () => keys.findIndex(key => '#tab-' + key === location.hash);
-  pageListen(window, 'hashchange', () => { const index = hashIndex(); if (index >= 0) select(index); });
-  select(hashIndex() >= 0 ? hashIndex() : Math.max(0, tabs.findIndex(tab => tab.classList.contains('active'))));
+  const initial = Math.max(0, tabs.findIndex(tab => tab.classList.contains('active')));
+  pageListen(window, 'hashchange', () => {
+    const index = location.hash ? hashIndex() : initial;
+    if (index < 0) return;
+    const focused = tablist.contains(document.activeElement);
+    select(index);
+    if (focused) tablist.children[index].focus({ preventScroll: true });
+  });
+  select(hashIndex() >= 0 ? hashIndex() : initial);
   header.append(tablist); section.append(header, cards);
   return section;
 }

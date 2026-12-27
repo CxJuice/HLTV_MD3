@@ -1,3 +1,4 @@
+import { rememberFocus } from "../../state/refresh-focus.js";
 import { createStatus } from "../../communication/status.js";
 import { createMetricCard } from "../charts/metric-card.js";
 import { createElement } from "../../foundation/element.js";
@@ -202,6 +203,7 @@ function renderHeatmapData(initialSource, container, mapLinks) {
       header.parentElement.querySelectorAll(".button").forEach((native) => {
         const chip = createFilterChip({ className: "", label: void 0 });
         chip.label = nodeText(native);
+        chip.dataset.focusKey = nodeText(header) + "/" + chip.label;
         const selected = native.classList.contains("active");
         chip.selected = selected;
         restoreFilters.push(() => { chip.selected = selected; });
@@ -244,6 +246,7 @@ function renderHeatmapData(initialSource, container, mapLinks) {
           const active = signature(params.getAll("weapons"));
           const initial = options.find((option) => signature(new URL(option.href, location.href).searchParams.getAll("weapons")) === active)?.value ?? options.find((option) => /^All\b/.test(option.label))?.value ?? 0;
           const select = createSelect({ className: "md3c-select", label: nick + " weapon", items: options, value: initial, onChange: (value) => load(options[Number(value)].href) });
+          select.dataset.focusKey = "weapon-" + nick;
           restoreFilters.push(() => { select.value = String(initial); });
           row.append(select);
         }
@@ -252,7 +255,9 @@ function renderHeatmapData(initialSource, container, mapLinks) {
       teams.append(group);
     });
     playerCard.append(teams);
+    const restoreFocus = rememberFocus(container);
     container.replaceChildren(surface, playerCard);
+    restoreFocus(container, filters.querySelector("md-filter-chip"));
     container.dataset.sourcePoints = String(points.length);
     container.dataset.renderedPoints = String(points.length);
     updateHeatmapLinks(mapLinks, params);

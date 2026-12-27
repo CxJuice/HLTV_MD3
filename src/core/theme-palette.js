@@ -75,6 +75,11 @@ function buildThemePalette(seed = DEFAULT_THEME_COLOR, colors) {
       tokens[role] = foregroundFor(background, tokens[role]);
       tokens['on' + name] = foregroundFor(tokens[role], tokens['on' + name]);
     }
+    if (custom) {
+      tokens.error = foregroundFor(background, tokens.error);
+      tokens.onError = foregroundFor(tokens.error, tokens.onError);
+      tokens.outline = foregroundFor(background, tokens.outline);
+    }
     tokens.surfaceTint = tokens.primary;
     return Object.freeze(Object.fromEntries(roles.map(role => [
       '--md-sys-color-' + role.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase()), tokens[role]

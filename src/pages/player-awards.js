@@ -1,3 +1,4 @@
+import { rememberFocus } from "../components/state/refresh-focus.js";
 import { createPageRoot } from "../layout/page-root.js";
 import { awardTable } from "../components/hltv/player-awards/table.js";
 import { createActionLink } from "../components/actions/button.js";
@@ -151,10 +152,12 @@ function queuePlayerAwardsRefresh(route = normalizeRoutePath(location.pathname))
     if (!previousRoot || previousRoot.dataset.hltvMd3Route !== route) return;
     const columns = previousRoot.closest(".colCon");
     const scroll = [window.scrollX, window.scrollY];
+    const restoreFocus = rememberFocus(previousRoot);
     previousRoot.remove();
     columns?.classList.remove("md3awards-mounted");
     rebuildPlayerAwardsPage();
     commitStartupPageRender();
+    restoreFocus(document.getElementById("hltv-md3-awards-root"));
     window.scrollTo(scroll[0], scroll[1]);
   }, 360);
 }

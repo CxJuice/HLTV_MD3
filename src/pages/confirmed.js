@@ -13,7 +13,9 @@ function rebuildConfirmedPage() {
   if (!columns || !source || document.getElementById("hltv-md3-confirmed-root")) return;
   const current = source.querySelector(".current-show-container");
   const videoSource = current?.querySelector(".videoWrapper iframe");
-  const title = sourceText(current, [".title-container-text h1"]) || sourceText(source, ["h1"]) || "HLTV Confirmed";
+  const heading = current?.querySelector(".title-container-text h1")?.cloneNode(true);
+  heading?.querySelector(".live-indicator")?.remove();
+  const title = heading?.textContent.trim() || sourceText(source, ["h1"]) || "HLTV Confirmed";
   const description = sourceText(current, [".title-container-text .description"]);
   const status = sourceText(current, [".live-indicator"]);
   installConfirmedStyles();

@@ -192,6 +192,7 @@ function openThemeSettings(opener = document.activeElement) {
   mode.value = currentTheme();
   function update() {
     let valid = true;
+    let customError = false;
     for (const { key, hex, auto, picker } of controls) {
       const value = normalizeThemeColor(hex.value);
       const error = !value && !(auto && !hex.value.trim());
@@ -200,11 +201,14 @@ function openThemeSettings(opener = document.activeElement) {
       hex.error = error;
       hex.errorText = message;
       hex.setCustomValidity(message);
-      if (error) valid = false;
+      if (error) {
+        valid = false;
+        if (key !== 'primary') customError = true;
+      }
       if (value) picker.value = value;
       if (key !== 'primary') colors[key] = value;
     }
-    warning.hidden = !custom.querySelector('[aria-invalid="true"]');
+    warning.hidden = !customError;
     save.disabled = !valid;
     if (!valid) return;
     const seed = normalizeThemeColor(seedField.hex.value);

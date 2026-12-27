@@ -66,3 +66,9 @@ html[data-hltv-md3] .colCon.md3fantasy-mounted{display:block!important;box-sizin
       @media(max-width:950px){#hltv-md3-fantasy-root .md3fant-dashboard{grid-template-columns:minmax(0,1fr)}#hltv-md3-fantasy-root .md3fant-leader-row{grid-template-columns:38px minmax(0,1fr) minmax(110px,.8fr)}}
       @media(max-width:720px){html[data-hltv-md3] .colCon.md3fantasy-mounted{width:calc(100% - 20px)!important;margin-block:14px 32px!important}#hltv-md3-fantasy-root .md3fant-card{padding:14px;border-radius:var(--md3-component-card-corner)}#hltv-md3-fantasy-root .md3fant-leader-row{grid-template-columns:34px minmax(0,1fr);gap:6px 8px}#hltv-md3-fantasy-root .md3fant-player-stats{grid-column:2;justify-content:flex-start;text-align:start}#hltv-md3-fantasy-root .md3fant-month-header{align-items:flex-start;flex-direction:column;gap:3px}}
       @media(prefers-reduced-motion:reduce){#hltv-md3-fantasy-root *,#hltv-md3-fantasy-root *::before,#hltv-md3-fantasy-root *::after{transition:none!important;animation:none!important}}
+#hltv-md3-fantasy-root.md3fant-wait {
+  padding:clamp(16px,3vw,32px);border-radius:var(--md3-panel-corner);
+  background:var(--md-sys-color-surface-container-low);
+}
+#hltv-md3-fantasy-root .md3fant-wait-actions {display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+html[data-hltv-md3] .md3fantasy-mounted .contentCol > .md3fant-wait + .fantasy:empty {display:none!important}

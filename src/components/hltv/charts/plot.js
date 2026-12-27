@@ -1,7 +1,7 @@
 import { createElement } from "../../foundation/element.js";
 import { formatNumber } from "../../../data/format.js";
 import { createSvgElement } from "../../foundation/svg.js";
-import { resultChartTable } from "./data-table.js";
+import { pointLabel, resultChartTable } from "./data-table.js";
 import { createButton } from "../../actions/button.js";
 import { PageResizeObserver, pageFrame } from "../../../core/resources.js";
 function resultPlot(model) {
@@ -18,11 +18,12 @@ function resultPlot(model) {
   const host = createElement("div", "md3c-plot");
   const output = createElement("output", "md3c-chart-readout");
   output.setAttribute("aria-live", "polite");
-  const labels = model.labels || model.series[0].points.map((point, index) => point.label || String(index + 1));
+  const labels = model.labels || Array.from({ length: Math.max(...model.series.map(item => item.points.length)) },
+    (_, index) => model.series.find(item => item.points[index]?.label)?.points[index].label || String(index + 1));
   let selected = 0;
   const read = (index) => {
     selected = Math.max(0, Math.min(labels.length - 1, index));
-    output.textContent = [labels[selected], ...model.series.map((series) => series.name + " " + (series.points[selected]?.display ?? formatNumber(series.points[selected]?.value ?? 0, series.format)))].join(" · ");
+    output.textContent = [labels[selected], ...model.series.map((series) => series.name + " " + pointLabel(series.points[selected], series.format))].join(" · ");
     const detail = model.series[0].points[selected]?.detail;
     if (detail) output.textContent += " — " + detail;
   };
@@ -32,9 +33,10 @@ function resultPlot(model) {
     const pad = { left: horizontal ? Math.min(112, width * 0.29) : 54, right: horizontal ? 56 : 22, top: 20, bottom: horizontal && model.hideAxis ? 12 : 38 };
     const height = horizontal ? labels.length * (model.compact ? 29 : 34) + pad.top + pad.bottom : width < 500 ? 252 : 300;
     const plotWidth = Math.max(80, width - pad.left - pad.right), plotHeight = height - pad.top - pad.bottom;
-    const allValues = model.series.flatMap((series) => series.points.map((point) => point.value));
+    const allValues = model.series.flatMap((series) => series.points.map((point) => point?.value)).filter(Number.isFinite);
     let lower = model.min ?? Math.min(0, ...allValues);
-    let upper = model.max ?? Math.max(...allValues) * 1.12;
+    let upper = model.max ?? Math.max(0, ...allValues) * 1.12;
+    if (upper <= lower) upper = lower + 1;
     let tickCount = 4;
     if (horizontal && !model.hideAxis || model.axisFormat === "money") {
       const raw = Math.max((upper - lower) / 4, 1e-5), power = 10 ** Math.floor(Math.log10(raw));
@@ -65,10 +67,20 @@ function resultPlot(model) {
       const color = series.color || (seriesIndex ? "var(--md-sys-color-tertiary)" : "var(--md-sys-color-primary)");
       const coordinates = series.points.map((point, index) => {
         const x = pad.left + (labels.length === 1 ? plotWidth / 2 : index * plotWidth / (labels.length - 1));
-        return [x, position(point.value)];
+        return Number.isFinite(point?.value) ? [x, position(point.value)] : null;
       });
-      if (!horizontal && model.kind !== "bar") svg.append(createSvgElement("polyline", { points: coordinates.map((point) => point.join(",")).join(" "), fill: "none", stroke: color, "stroke-width": 2.5, "stroke-linejoin": "round" }));
+      if (!horizontal && model.kind !== "bar") {
+        let segment = [];
+        for (const point of [...coordinates, null]) {
+          if (point) segment.push(point.join(","));
+          else if (segment.length) {
+            svg.append(createSvgElement("polyline", { points: segment.join(" "), fill: "none", stroke: color, "stroke-width": 2.5, "stroke-linejoin": "round" }));
+            segment = [];
+          }
+        }
+      }
       series.points.forEach((point, index) => {
+        if (!coordinates[index]) return;
         let mark;
         if (horizontal) {
           const row = plotHeight / labels.length, y = pad.top + row * index + row / 2;

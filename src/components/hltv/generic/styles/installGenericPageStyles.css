@@ -148,3 +148,63 @@ html[data-hltv-md3] .colCon.md3x-mounted>:not(#hltv-md3-generic-root){display:no
       #hltv-md3-generic-root .md3x-author-story img{flex:none;width:clamp(72px,23%,148px);aspect-ratio:16/10;object-fit:cover;font-size:0}
       #hltv-md3-generic-root .md3x-author-date{color:var(--md-sys-color-on-surface-variant);font-size:12px;margin-top:4px}
       #hltv-md3-generic-root .md3x-community-entry:hover{background:var(--md-sys-color-surface-container-high)}
+#hltv-md3-generic-root.md3-contact-page {
+  width:min(1080px,100% - 32px);
+  .standard-box {padding:clamp(12px,3vw,28px)}
+  h1 {margin:0 0 20px}
+  .contact-nav {
+    display:flex;flex-wrap:wrap;gap:8px;width:100%;margin:0 0 20px;padding:0;
+  }
+  .contact-section {padding:clamp(12px,2vw,20px);overflow:visible}
+  .management-card .contact-box {padding:12px;background:var(--md-sys-color-surface-container);border-radius:var(--md3-component-card-corner)}
+  .management-name,.management-role {font-size:var(--md-sys-typescale-body-small-size);line-height:var(--md-sys-typescale-body-small-line-height)}
+  .md3-contact-choice {
+    min-height:48px;padding:8px 16px;border:1px solid var(--md-sys-color-outline);
+    border-radius:var(--md-sys-shape-corner-full);background:transparent!important;color:var(--md-sys-color-on-surface)!important;
+    cursor:pointer;line-height:20px;
+    &:is(:hover,:focus-visible) {background:var(--md-sys-color-surface-container-high)!important}
+    &[aria-expanded=true] {background:var(--md-sys-color-secondary-container)!important;color:var(--md-sys-color-on-secondary-container)!important;border-color:transparent}
+    &[aria-expanded=true]::before {content:"✓";margin-inline-end:6px}
+  }
+  .contact-section[hidden] {display:none!important}
+  .contact-section .g-grid {display:flex;flex-wrap:wrap;gap:16px;margin:0;min-width:0}
+  .contact-section .g-grid > * {flex:1 1 172px;min-width:0;max-width:100%;padding:0;box-sizing:border-box}
+  img {max-width:100%;height:auto;border-radius:var(--md3-component-card-corner)}
+  form {width:100%;max-width:660px}
+  .contact-section .salesforce-form {overflow:visible}
+  form :is(input:not([type=hidden],[type=submit],[type=checkbox],[type=radio],.choices__input),select:not([hidden]),textarea,.choices__inner) {
+    display:block;width:100%;max-width:100%;min-height:48px;padding:10px 12px;
+    background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);border:1px solid var(--md-sys-color-outline);
+    border-radius:var(--md3-field-corner);
+  }
+  .choices__inner {box-sizing:border-box;padding:6px 12px}
+  .choices:focus-within .choices__inner {outline:2px solid var(--md-sys-color-primary)}
+  .choices__inner input.choices__input {
+    min-height:34px;padding:0!important;border:0!important;outline:none!important;background:transparent!important;margin:0;
+  }
+  .choices__list--dropdown {
+    background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);
+    border-color:var(--md-sys-color-outline-variant);border-radius:var(--md-sys-shape-corner-small);
+  }
+  .choices__list--dropdown .choices__item--selectable.is-highlighted,
+  .choices__list--multiple .choices__item {
+    background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border-color:transparent;
+  }
+  form input[type=submit] {min-height:48px;padding:0 24px;border:none;border-radius:var(--md-sys-shape-corner-full);
+    color:var(--md-sys-color-on-primary);background:var(--md-sys-color-primary);cursor:pointer}
+}
+/* The calendar is a body-level popup. Its month and year share a compact header. */
+html[data-hltv-md3] body > .flatpickr-calendar[data-hltv-md3-ui="true"] {
+  background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface);
+  border-radius:var(--md-sys-shape-corner-medium);box-shadow:0 4px 12px color-mix(in srgb,var(--md-sys-color-shadow) 24%,transparent);
+  &::before,&::after {display:none}
+  .flatpickr-months :is(.flatpickr-month,.flatpickr-prev-month,.flatpickr-next-month) {color:inherit;fill:currentColor}
+  .flatpickr-months .flatpickr-current-month :is(input.cur-year,select.flatpickr-monthDropdown-months) {
+    min-height:0;height:24px;padding:0 4px!important;border:none!important;
+    background:var(--md-sys-color-surface-container-high)!important;color:inherit!important;
+  }
+  .flatpickr-weekday,.flatpickr-day:is(.prevMonthDay,.nextMonthDay) {color:var(--md-sys-color-on-surface-variant)}
+  .flatpickr-day {color:inherit}
+  .flatpickr-day.today {border-color:var(--md-sys-color-primary)}
+  .flatpickr-day:is(:hover,:focus,.selected) {color:var(--md-sys-color-on-primary);background:var(--md-sys-color-primary);border-color:transparent}
+}

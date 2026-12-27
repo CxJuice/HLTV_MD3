@@ -1,3 +1,4 @@
+import { prepareContactPage } from "../components/hltv/generic/contact.js";
 import { createPageRoot, createPageLayout } from "../layout/page-root.js";
 import { normalizeRoutePath } from "../core/routes.js";
 import { commitStartupPageRender } from "../core/startup.js";
@@ -52,7 +53,8 @@ function rebuildGenericContentPage() {
   const route = normalizeRoutePath(location.pathname);
   const panel = route === "/profile/settings" ? ".user-profile-settings" :
     /^\/profile\/\d+(?:\/|$)/.test(route) ? ".userprofile" :
-    route === "/groups" ? ".friend-groups" : null;
+    route === "/groups" ? ".friend-groups" :
+    route === "/contact" ? ".contact" : null;
   const account = panel && source.querySelector(":scope > " + panel);
   if (account) {
     account.id = "hltv-md3-generic-root";
@@ -60,6 +62,7 @@ function rebuildGenericContentPage() {
     account.dataset.hltvMd3Route = route;
     account.setAttribute("role", "main");
     columns.classList.add("md3-account-mounted");
+    if (route === "/contact") prepareContactPage(account);
     return;
   }
   // HLTV includes hidden error templates above the live content on app pages.

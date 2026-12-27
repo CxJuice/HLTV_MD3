@@ -1,3 +1,4 @@
+import { mountMobileFilters } from "../components/selection/filters.js";
 import { createPageRoot, createPageLayout } from "../layout/page-root.js";
 import { sourceText } from "../data/source.js";
 import { buildTransferRecord } from "../components/hltv/transfers/transfer-record.js";
@@ -70,6 +71,7 @@ function rebuildTransfersPage() {
   });
   if (aside.childElementCount) layout.insertBefore(aside, filters ? main : null);
   root.append(layout);
+  if (filters) mountMobileFilters(layout, filters, "transfers");
   columns.classList.add("md3-transfer-mounted");
   columns.append(root);
 }

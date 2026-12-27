@@ -36,6 +36,14 @@ export function chineseLabel(raw) {
 
 // Only match complete interface strings. Never replace a word inside a name.
 function translateLabel(text) {
+  const count = text.match(/^Showing ([\d,]+) of ([\d,]+) rows$/i);
+  if (count) return '已显示 ' + count[1] + ' 行，共 ' + count[2] + ' 行';
+  const streams = text.match(/^Show all ([\d,]+) streams$/i);
+  if (streams) return '显示全部 ' + streams[1] + ' 个直播';
+  const episodes = text.match(/^Show more episodes \(([\d,]+)\)$/i);
+  if (episodes) return '显示更多节目（剩余 ' + episodes[1] + ' 期）';
+  const transfers = text.match(/^([\d,]+) transfers on this page$/i);
+  if (transfers) return '本页共 ' + transfers[1] + ' 条转会记录';
   let result = label(text);
   let m;
   if (!result) {

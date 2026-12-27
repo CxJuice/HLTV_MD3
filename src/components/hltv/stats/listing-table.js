@@ -66,9 +66,15 @@ export function buildStatsTable(sourceTable) {
   const status = createStatus({ tag: "p", className: "md3sl-status", kind: "status" });
   const more = createPillAction({ label: "Show more rows", className: "md3sl-more", primary: false, compact: false });
   more.type = "button";
-  more.addEventListener("click", () => {
+  more.addEventListener("click", event => {
+    const first = body.rows.length;
     visibleLimit += PAGE_SIZE;
     renderRows();
+    if (event.detail === 0 && body.rows[first]) {
+      const row = body.rows[first];
+      row.tabIndex = -1;
+      row.focus();
+    }
   });
   dataCard.append(status, more);
   search.addEventListener("input", () => {

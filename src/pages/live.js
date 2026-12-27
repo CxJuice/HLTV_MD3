@@ -1,3 +1,4 @@
+import { rememberFocus } from "../components/state/refresh-focus.js";
 import { createStatus } from "../components/communication/status.js";
 import { createNativeButton } from "../components/actions/native-button.js";
 import { createElement } from "../components/foundation/element.js";
@@ -27,7 +28,7 @@ function rebuildLivePage() {
   if (!sourceStream || !sourceMatches || !sourceStats) return;
   const sourceFullscreen = sourceTopbar?.querySelector(".fullscreen-button");
   const sourceTheater = sourceTopbar?.querySelector("a[href]");
-  const sourceChat = sourceMatches.querySelector(".live-twitch-chat");
+  let sourceChat = sourceMatches.querySelector(".live-twitch-chat");
   const sourceScroll = sourceMatches.querySelector(".scroll-container");
   const sourceSubnav = sourceMatches.querySelector(".live-subnav");
   const root = createElement("main", "md3l-root");
@@ -81,19 +82,29 @@ function rebuildLivePage() {
   const chatPanel = createElement("div", "md3l-chat-panel");
   chatPanel.id = "hltv-md3-live-chat";
   chatPanel.hidden = true;
-  if (sourceChat) chatPanel.append(sourceChat);
+  const chatReady = () => Boolean(sourceChat?.querySelector("iframe[src],video,textarea,[role=log]") || sourceChat?.textContent.trim());
+  function setChat(open) {
+    const show = open && chatReady();
+    chatPanel.hidden = !show;
+    matchViewport.hidden = show;
+    chatButton.ariaExpanded = String(show);
+    chatButton.disabled = !chatReady();
+    sourceChat?.classList.toggle("hidden", !show);
+  }
+  function syncChat() {
+    const incoming = sourceMatches.querySelector(".live-twitch-chat");
+    if (incoming && incoming !== sourceChat) {
+      sourceChat = incoming;
+      chatPanel.replaceChildren(sourceChat);
+    }
+    setChat(!chatPanel.hidden);
+  }
   const initialChatActive = Boolean(sourceChat && !sourceChat.classList.contains("hidden")) || Boolean(sourceSubnav?.querySelector(".live-subnav-twitch.active"));
-  chatPanel.hidden = !initialChatActive;
-  matchViewport.hidden = initialChatActive;
-  chatButton.setAttribute("aria-expanded", String(initialChatActive));
-  if (sourceChat) sourceChat.classList.toggle("hidden", !initialChatActive);
-  chatButton.addEventListener("click", () => {
-    const showChat = chatPanel.hidden;
-    chatPanel.hidden = !showChat;
-    matchViewport.hidden = showChat;
-    chatButton.setAttribute("aria-expanded", String(showChat));
-    sourceChat?.classList.toggle("hidden", !showChat);
-  });
+  if (sourceChat) chatPanel.append(sourceChat);
+  setChat(initialChatActive);
+  chatButton.addEventListener("click", () => setChat(chatPanel.hidden));
+  const chatObserver = new PageMutationObserver(syncChat);
+  chatObserver.observe(chatPanel, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
   matchesToolbar.append(matchCount, chatButton);
   matchesCard.append(matchesToolbar, matchViewport, chatPanel);
   aside.append(matchesCard);
@@ -110,6 +121,16 @@ function rebuildLivePage() {
   installLiveStyles();
   columns.classList.add("md3live-mounted");
   const extractText = (node) => node?.textContent?.replace(/\s+/g, " ").trim() || "";
+  // Logos and round icons can fail independently of the score feed.
+  root.addEventListener("error", event => {
+    const image = event.target;
+    if (image.matches?.(".md3l-team-logo,.md3l-event-logo")) image.hidden = true;
+    if (image.matches?.(".md3l-round-icon")) {
+      const marker = createElement("span", "md3l-round-fallback", "–");
+      marker.title = image.title;
+      image.replaceWith(marker);
+    }
+  }, true);
   const makeLogo = (parent, source, selector, className) => {
     const image = sourceImage(source, selector, 40);
     if (image) appendDataImage(parent, image, className, "");
@@ -118,7 +139,7 @@ function rebuildLivePage() {
   let previousScoreboardSignature = "";
   const matchesSignature = () => [
     sourceScroll?.textContent || "",
-    Array.from(sourceScroll?.querySelectorAll('.event-headline,.match,.team-box,.scores.result,.scores.score,[id^="matches:"]') || []).map((node) => [node.className, node.getAttribute("data-livescore-map") || "", node.getAttribute("aria-hidden") || "", node.style?.display || ""].join(":")).join("|"),
+    Array.from(sourceScroll?.querySelectorAll('.event-headline,.event-headline + *,.match,.team-box,.scores.result,.scores.score,[id^="matches:"]') || []).map((node) => [node.className, node.getAttribute("data-livescore-map") || "", node.getAttribute("aria-hidden") || "", node.hidden, node.style?.display || ""].join(":")).join("|"),
     Array.from(sourceScroll?.querySelectorAll("img") || []).map((image) => image.getAttribute("src") || image.getAttribute("data-src") || "").join("|")
   ].join("\0");
   const scoreboardSignature = () => [
@@ -139,8 +160,9 @@ function rebuildLivePage() {
       const eventName = sourceText(sourceHeadline, [".name"]) || "Live event";
       const eventCard = createElement("section", "md3l-event-group");
       const eventToggle = createNativeButton({ className: "md3l-event-toggle", label: void 0 });
+      eventToggle.dataset.focusKey = eventName;
       eventToggle.type = "button";
-      const groupExpanded = Boolean(sourceGroupMatches && !sourceGroupMatches.classList.contains("hidden") && !sourceGroupMatches.hasAttribute("hidden") && sourceGroupMatches.style.display !== "none");
+      const groupExpanded = Boolean(sourceGroupMatches && !sourceGroupMatches.classList.contains("hidden") && !sourceGroupMatches.hasAttribute("hidden") && sourceGroupMatches.getAttribute("aria-hidden") !== "true" && sourceGroupMatches.style.display !== "none");
       eventToggle.setAttribute("aria-expanded", String(groupExpanded));
       makeLogo(eventToggle, sourceHeadline, ".logo", "md3l-event-logo");
       eventToggle.append(createElement("span", "md3l-event-name", eventName));
@@ -148,6 +170,7 @@ function rebuildLivePage() {
       eventToggle.addEventListener("click", () => sourceHeadline.click());
       eventCard.append(eventToggle);
       if (!groupExpanded) {
+        totalMatches += group.querySelectorAll(".match[data-livescore-match]").length;
         fragment.append(eventCard);
         return;
       }
@@ -174,6 +197,7 @@ function rebuildLivePage() {
         const card = createElement("article", "md3l-match");
         if (sourceMatch.classList.contains("active") || sourceMatch.classList.contains("selected")) card.classList.add("is-active");
         const select = createNativeButton({ className: "md3l-match-select", label: void 0 });
+        select.dataset.focusKey = sourceMatch.dataset.livescoreMatch;
         select.type = "button";
         select.setAttribute("aria-label", teamData[0].name + " versus " + teamData[1].name);
         select.setAttribute("aria-pressed", String(sourceMatch.classList.contains("active") || sourceMatch.classList.contains("selected")));
@@ -205,6 +229,7 @@ function rebuildLivePage() {
         if (sourceStreamSelector) {
           const streamButton = createNativeButton({ className: "md3l-stream-select", label: extractText(sourceStreamSelector) || "Choose stream" });
           streamButton.type = "button";
+          streamButton.dataset.focusKey = "stream-" + sourceMatch.dataset.livescoreMatch;
           streamButton.setAttribute("aria-label", "Choose stream for " + teamData[0].name + " versus " + teamData[1].name);
           streamButton.addEventListener("click", () => sourceStreamSelector.click());
           card.append(streamButton);
@@ -215,11 +240,17 @@ function rebuildLivePage() {
       fragment.append(eventCard);
     });
     if (!totalMatches) {
-      const emptyText = sourceMatches.querySelector(".no-matches, .noMatches, .empty") ? extractText(sourceMatches.querySelector(".no-matches, .noMatches, .empty")) : "No matches are live right now.";
+      const empty = sourceMatches.querySelector(".no-matches, .noMatches, .empty");
+      const text = extractText(empty);
+      const emptyText = /no matches at the moment/i.test(text) ? "No matches are live right now." :
+        text || "Live matches are unavailable.";
       fragment.append(createStatus({tag:"div",className:"md3l-empty",label:emptyText,kind:"status"}));
     }
+    const restoreFocus = rememberFocus(matchList);
     matchList.replaceChildren(fragment);
-    matchCount.textContent = totalMatches + (totalMatches === 1 ? " match" : " matches");
+    matchList.tabIndex = -1;
+    restoreFocus(matchList, matchList.querySelector("button") || matchList);
+    matchCount.textContent = totalMatches ? totalMatches + (totalMatches === 1 ? " match" : " matches") : "";
     matchViewport.scrollTop = scrollTop;
   };
   const renderScoreboard = () => {
@@ -299,16 +330,22 @@ function rebuildLivePage() {
   };
   const syncStreamSurface = () => {
     const hasMedia = Boolean(sourceStream.querySelector("iframe,video,embed"));
+    const selected = Boolean(sourceMatches.querySelector(".match.active,.match.selected"));
     const placeholders = Array.from(sourceStream.querySelectorAll(".no-stream-text,.md3l-no-stream"));
+    // This observer also watches the host class. Rewriting an unchanged
+    // class attribute would queue another mutation before the next paint.
+    sourceStream.classList.toggle("no-stream", !hasMedia);
     if (hasMedia) {
       placeholders.forEach((node) => node.remove());
-      sourceStream.classList.remove("no-stream");
     } else {
-      sourceStream.classList.add("no-stream");
-      if (!sourceStream.querySelector(".md3l-no-stream")) {
-        const text = sourceText(sourceStream, [".no-stream-text"]) || "Select a match to start watching.";
+      const current = sourceStream.querySelector(".md3l-no-stream");
+      if (!current || current.dataset.matchSelected !== String(selected)) {
+        current?.remove();
+        const text = selected ? "No stream is available for the selected match." :
+          sourceText(sourceStream, [".no-stream-text"]) || "Select a match to start watching.";
         placeholders.filter((node) => !node.classList.contains("md3l-no-stream")).forEach((node) => node.remove());
         const empty = createElement("div", "md3l-no-stream");
+        empty.dataset.matchSelected = String(selected);
         empty.setAttribute("role", "status");
         empty.append(createElement("span", "md3l-no-stream-icon", "▶"));
         empty.append(createElement("span", "", text));
@@ -324,7 +361,9 @@ function rebuildLivePage() {
     if (matchesRefreshFrame) return;
     matchesRefreshFrame = pageFrame(() => {
       matchesRefreshFrame = 0;
+      syncChat();
       renderLiveMatches();
+      syncStreamSurface();
     });
   };
   let scoreboardRefreshFrame = 0;
@@ -341,7 +380,7 @@ function rebuildLivePage() {
     childList: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ["class", "style", "src", "aria-hidden", "data-livescore-match", "data-livescore-map", "data-livescore-team"]
+    attributeFilter: ["class", "style", "src", "aria-hidden", "hidden", "data-livescore-match", "data-livescore-map", "data-livescore-team"]
   });
   const scoreboardObserver = new PageMutationObserver(scheduleScoreboardRefresh);
   scoreboardObserver.observe(sourceStats, {

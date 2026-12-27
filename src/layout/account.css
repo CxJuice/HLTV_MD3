@@ -201,3 +201,13 @@ html[data-hltv-md3] .md3-account-mounted > .contentCol {display:block!important;
   #hltv-md3-generic-root.md3-account-page .settings-nav-link:hover {background:var(--md-sys-color-surface-container-high)}
   #hltv-md3-generic-root.md3-account-page :is(.settings-section-header,.settings-section-body,.friend-groups-box) {padding:20px 24px}
 }
+@media(max-width:720px) {
+  #hltv-md3-generic-root.md3-account-page.userprofile .top-info > .grid {
+    display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0;width:100%;
+  }
+  #hltv-md3-generic-root.md3-account-page.userprofile .top-info > .grid > .col {
+    width:100%;max-width:100%;min-width:0;margin:0;padding:0;
+  }
+  #hltv-md3-generic-root.md3-account-page.userprofile .headline {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  #hltv-md3-generic-root.md3-account-page.userprofile .sort-option {display:inline-flex;align-items:center;min-height:40px;white-space:nowrap;font-size:14px;color:var(--md-sys-color-on-surface-variant)}
+}

@@ -96,3 +96,8 @@ html[data-hltv-md3] .colCon.md3-transfer-mounted>:not(#hltv-md3-transfers-root){
   #hltv-md3-transfers-root .md3t-header{grid-template-columns:minmax(0,1fr)}
   #hltv-md3-transfers-root .md3t-tools{justify-content:space-between}
 }
+@media(max-width:1000px) {
+  #hltv-md3-transfers-root .md3t-aside {order:1}
+  #hltv-md3-transfers-root .md3t-aside > :not(.md3t-filters) {order:1}
+  #hltv-md3-transfers-root .md3t-aside:empty {display:none}
+}

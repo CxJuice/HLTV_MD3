@@ -135,3 +135,5 @@ html[data-hltv-md3] .colCon.md3skins-mounted>:not(#hltv-md3-skins-root){display:
 
 #hltv-md3-skins-root .md3s-catalog{display:grid;gap:16px;min-width:0}
 #hltv-md3-skins-root .md3s-catalog:empty::before{content:"No skins found";padding:20px;color:var(--md-sys-color-on-surface-variant)}
+#hltv-md3-skins-root .md3s-price-cell {min-width:0;display:grid}
+#hltv-md3-skins-root .md3s-price-cell .md3s-condition-cell {width:100%}

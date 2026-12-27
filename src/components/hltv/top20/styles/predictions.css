@@ -185,3 +185,9 @@ html[data-hltv-md3-theme="dark"] #hltv-md3-predictions-root .no-player :is(.pred
   #hltv-md3-predictions-root .top-20-leaderboard-table .points {width:66px}
   #hltv-md3-predictions-root .prediction-own-picks-overlay {width:80%}
 }
+#hltv-md3-predictions-root .md3pred-failed {display:none!important}
+#hltv-md3-predictions-root .md3pred-error {
+  display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px;
+  color:var(--md-sys-color-on-error-container);background:var(--md-sys-color-error-container);
+  border-radius:var(--md3-component-card-corner);
+}

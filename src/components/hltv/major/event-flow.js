@@ -16,13 +16,12 @@ function renderMajorEventFlow(source) {
       const button = createNativeButton({ className: "md3p-data-button md3-major-selector", label: sourceButton.textContent.replace(/\s+/g, " ").trim() });
       button.type = "button";
       if (sourceButton.classList.contains("show-predicted")) {
-        button.setAttribute("aria-pressed", sourceButton.classList.contains("show-predicted-enabled") ? "true" : "false");
-        button.setAttribute("role", "button");
-        button.addEventListener("click", () => {
-          const showPredicted = button.getAttribute("aria-pressed") !== "true";
-          button.setAttribute("aria-pressed", String(showPredicted));
-          flow.classList.toggle("hide-predictions", !showPredicted);
-        });
+        const setPredictions = enabled => {
+          button.setAttribute("aria-pressed", String(enabled));
+          flow.classList.toggle("hide-predictions", !enabled);
+        };
+        setPredictions(sourceButton.classList.contains("show-predicted-enabled"));
+        button.addEventListener("click", () => setPredictions(button.getAttribute("aria-pressed") !== "true"));
       } else if (sourceButton.classList.contains("vrs-overview-hide")) {
         button.addEventListener("click", () => {
           flow.querySelectorAll(".md3-major-event-stage").forEach((stage) => stage.classList.add("is-collapsed"));
@@ -42,8 +41,8 @@ function renderMajorEventFlow(source) {
     if (!name) return;
     const stage = createElement("section", "md3-major-event-stage");
     const spots = Array.from(sourceStage.querySelectorAll(":scope > .vrs-stage-spots-container > .vrs-stage-spot")).filter((spot) => !spot.classList.contains("hidden") && !spot.classList.contains("vrs-stage-overlay"));
-    const populated = spots.filter((spot) => !spot.querySelector(".spot-placeholder"));
-    const count = createElement("span", "md3-major-event-stage-count", `${populated.length || spots.length} ${populated.length === 1 ? "team" : "teams"}`);
+    const populated = spots.filter((spot) => !spot.querySelector(".spot-placeholder") && !spot.classList.contains("vrs-predicted"));
+    const count = createElement("span", "md3-major-event-stage-count", populated.length + " / " + spots.length);
     const heading = createElement("header", "md3-major-event-stage-header");
     heading.append(createElement("h3", "", name), count);
     stage.append(heading);

@@ -19,7 +19,7 @@
   min-width: 0;
   border: 1px solid var(--md-sys-color-outline-variant);
   background: var(--md-sys-color-surface-container-lowest);
-  border-radius: var(--md3-panel-corner);
+  @layer md3-system { border-radius: var(--md3-panel-corner) !important; }
   box-shadow: none;
 }
 /* These surfaces override shadows supplied by HLTV. */

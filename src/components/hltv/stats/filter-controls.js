@@ -40,7 +40,27 @@ export function installToolsToggle(tools) {
   tools.before(toggle);
 }
 
+// Keep native menu nodes in place so source filter updates still work.
+function installCompactFilters(menu, index) {
+  const title = menu.previousElementSibling?.querySelector(".standard-headline");
+  if (!title || title.parentElement.querySelector(".md3ts-filter-toggle")) return;
+  const button = createElement("button", "md3ts-filter-toggle", title.textContent.trim());
+  button.type = "button";
+  button.append(createIcon("M6 9l6 6 6-6"));
+  menu.id ||= "md3ts-filter-menu-" + index;
+  button.setAttribute("aria-controls", menu.id);
+  const expanded = menu.matches(":focus-within") || Boolean(menu.querySelector(
+    ".stats-filter-chip.active:not(:has(> .stats-filter-chip-toggle .role-pill--everyone)), .stats-filter-chip-option.selected[data-chip-active]"
+  ));
+  button.setAttribute("aria-expanded", String(expanded));
+  button.addEventListener("click", () => {
+    button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true"));
+  });
+  title.after(button);
+}
+
 export function decorateFilterControls(root) {
+  root.querySelectorAll(".stats-filters > .stats-filter-menu").forEach(installCompactFilters);
   for (const option of root.querySelectorAll(".stats-filter-chip-option.disabled:not([href])")) {
     option.setAttribute("aria-disabled", "true");
   }

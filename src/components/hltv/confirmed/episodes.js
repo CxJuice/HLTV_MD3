@@ -10,19 +10,27 @@ function buildConfirmedEpisodes(source) {
   const header = createElement("header", "md3c-section-header");
   const heading = createElement("h2", "md3c-section-title", "Episodes");
   heading.id = "hltv-md3-confirmed-episodes-title";
-  header.append(heading, createElement("span", "md3c-episode-count", sources.length + " episodes"));
+  const count = createElement("output", "md3c-episode-count");
+  header.append(heading, count);
   const grid = createElement("div", "md3c-episode-grid");
   grid.setAttribute("aria-labelledby", heading.id);
   const batchSize = 24;
   let cursor = 0;
-  const appendBatch = () => {
+  const appendBatch = (event) => {
     const fragment = document.createDocumentFragment();
     const limit = Math.min(sources.length, cursor + batchSize);
     while (cursor < limit) {
       const card = buildConfirmedEpisodeCard(sources[cursor++]);
       if (card) fragment.append(card);
     }
+    const first = fragment.firstElementChild;
     grid.append(fragment);
+    count.textContent = cursor + " / " + sources.length;
+    if (event?.detail === 0 && first) {
+      const target = first.matches("a[href]") ? first : first.querySelector("a[href],button,md-filled-tonal-button") || first;
+      if (target === first && !first.matches("a[href]")) first.tabIndex = -1;
+      target.focus();
+    }
     more.textContent = cursor < sources.length ? "Show more episodes (" + (sources.length - cursor) + ")" : "All episodes loaded";
     more.disabled = cursor >= sources.length;
     more.hidden = cursor >= sources.length;

@@ -17,6 +17,7 @@
 }
 html[data-hltv-md3] :is(button,input[type=submit],input[type=reset],input[type=button],a.button,.button,.md3p-data-more):not(:where(.md3md-native-scorebot *)):is(:active,:focus-visible) {
   background-color:var(--md3-secondary-pressed)!important;
+  color:var(--md-sys-color-on-secondary-container)!important;
 }
 html[data-hltv-md3] .event-hub-bottom a:hover {--md3-state-opacity:8%}
 html[data-hltv-md3] .event-hub-bottom a:is(:active,:focus-visible) {--md3-state-opacity:10%}
@@ -66,7 +67,19 @@ html[data-hltv-md3] .md3-login-error {
 /* Both layouts use the same links, keyboard handling and More menu. */
 @media (width < 840px) {
   html[data-hltv-md3] #hltv-md3-appbar .md3-primary-nav {display:none!important}
-  html[data-hltv-md3] #hltv-md3-appbar .md3-bar-actions {grid-column:3;justify-self:end}
+  html[data-hltv-md3] #hltv-md3-appbar {grid-template-columns:auto minmax(0,1fr);column-gap:8px}
+  html[data-hltv-md3] #hltv-md3-appbar .md3-bar-actions {grid-column:2;min-width:0;width:100%;justify-self:stretch;justify-content:flex-end}
+  html[data-hltv-md3] #hltv-md3-appbar .md3-bar-actions .md3-search {flex:1 1 0;min-width:0;max-width:264px}
+  html[data-hltv-md3] #hltv-md3-appbar .md3-brand {min-width:40px;min-height:48px;justify-content:center}
+  @media (width < 370px) {
+    html[data-hltv-md3] body:has(> #hltv-md3-appbar) {min-width:0!important;max-width:100%!important}
+    html[data-hltv-md3] #hltv-md3-appbar .md3-bar-actions {gap:0!important}
+    html[data-hltv-md3] #hltv-md3-appbar .md3-bar-actions .md3-search {min-width:0!important}
+  }
+  @media (width < 540px) {
+    html[data-hltv-md3] #hltv-md3-appbar .md3-brand img + span {display:none}
+    html[data-hltv-md3] #hltv-md3-appbar {padding-inline:8px;column-gap:4px}
+  }
   html[data-hltv-md3] #hltv-md3-navigation-bar {
     display:flex;align-items:center;box-sizing:border-box;z-index:1500;
     background:var(--md-sys-color-surface-container);border:0;backdrop-filter:none;

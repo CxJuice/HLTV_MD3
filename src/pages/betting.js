@@ -42,9 +42,10 @@ function rebuildBettingAnalyticsPage() {
   matchGrid.setAttribute("aria-label", matchGroups.length + " upcoming match analyses");
   const moreMatches = createPillAction({ label: "Show more match analyses", className: "md3x-more-button md3b-more", primary: false, compact: false });
   moreMatches.type = "button";
+  const count = createElement("output", "md3b-match-count");
   const batchSize = 12;
   let cursor = 0;
-  const appendMatchBatch = () => {
+  const appendMatchBatch = (event) => {
     const fragment = document.createDocumentFragment();
     const limit = Math.min(matchGroups.length, cursor + batchSize);
     while (cursor < limit) {
@@ -52,7 +53,14 @@ function rebuildBettingAnalyticsPage() {
       const card = buildBettingAnalyticsMatch(group.match, group.teams);
       if (card) fragment.append(card);
     }
+    const first = fragment.firstElementChild;
     matchGrid.append(fragment);
+    count.textContent = cursor + " / " + matchGroups.length;
+    if (event?.detail === 0 && first) {
+      const target = first.matches("a[href]") ? first : first.querySelector("a[href],button,md-filled-tonal-button") || first;
+      if (target === first && !first.matches("a[href]")) first.tabIndex = -1;
+      target.focus();
+    }
     moreMatches.textContent = cursor < matchGroups.length ? "Show more match analyses (" + (matchGroups.length - cursor) + ")" : "All match analyses loaded";
     moreMatches.hidden = cursor >= matchGroups.length;
     moreMatches.disabled = cursor >= matchGroups.length;
@@ -60,7 +68,7 @@ function rebuildBettingAnalyticsPage() {
   moreMatches.addEventListener("click", appendMatchBatch);
   appendMatchBatch();
   root.append(matchGrid);
-  if (cursor < matchGroups.length) root.append(moreMatches);
+  if (cursor < matchGroups.length) root.append(count, moreMatches);
   if (articleSource) {
     const article = buildGenericColumnContent(articleSource, { title });
     if (article) {

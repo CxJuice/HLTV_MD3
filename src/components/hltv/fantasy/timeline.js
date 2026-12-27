@@ -32,8 +32,9 @@ export function buildFantasyTimeline(source, title, className, { onRefresh } = {
   const controls = Array.from(source.querySelectorAll(".hidden-month-button"));
   if (controls.length) {
     const actions = createElement("div", "md3fant-timeline-actions");
-    controls.slice(0, 2).forEach((control) => {
+    controls.slice(0, 2).forEach((control, index) => {
       const button = createPillAction({ label: control.textContent.replace(/\s+/g, " ").trim(), className: "md3fant-more-months", primary: false, compact: false });
+      button.dataset.focusKey = className + "-" + index;
       button.type = "button";
       button.addEventListener("click", () => {
         control.click();

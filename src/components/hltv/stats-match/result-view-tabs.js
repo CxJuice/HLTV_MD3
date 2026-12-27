@@ -1,5 +1,8 @@
+import { startupPageKey, startupState, commitStartupPageRender } from "../../../core/startup.js";
+import { normalizeRoutePath } from "../../../core/routes.js";
 import {createTabPanel} from "../../navigation/tab-panel.js";
 import { createStatus } from "../../communication/status.js";
+import { navigationState, pageHistory } from "../../../core/navigation-state.js";
 import { location } from "../../../core/navigation.js";
 import { nodeText } from "../../foundation/text.js";
 import { createElement } from "../../foundation/element.js";
@@ -44,6 +47,21 @@ function installResultViewTabs(root, source) {
     record.maps.hidden = false;
     if (previous !== record.maps) previous.replaceWith(record.maps);
   };
+  // The router handles popstate through its existing stats page transaction.
+  const commitView = (item, record) => {
+    if (!root.isConnected || record.panel.hidden || navigationState.spaNavigation) return;
+    const url = new URL(item.href, location.href);
+    if (url.origin !== location.origin || url.href === location.href) return;
+    const scroll = [window.scrollX, window.scrollY];
+    const state = { ...window.history.state, hltvMd3Scroll: scroll };
+    pageHistory.replaceState(state, "", location.href);
+    pageHistory.pushState(state, "", url.href);
+    // Publish the new route and render key in the same task as the history
+    // change, before the startup guard observes the replaced panel.
+    root.dataset.hltvMd3Route = normalizeRoutePath(url.pathname);
+    startupState.startupNavigationTarget = startupPageKey(url.href);
+    commitStartupPageRender();
+  };
   const load = async (item, record) => {
     record.panel.setAttribute("aria-busy", "true");
     const status = createStatus({tag:"div",className:"md3c-loading",label:undefined,kind:"status"});
@@ -52,6 +70,7 @@ function installResultViewTabs(root, source) {
     progress.indeterminate = true;
     progress.setAttribute("aria-label", "Loading " + item.label);
     status.append(progress);
+    record.loading = true;
     record.panel.replaceChildren(status);
     try {
       const data = await fetchResultData(item.href);
@@ -64,6 +83,7 @@ function installResultViewTabs(root, source) {
       record.panel.replaceChildren(content);
       syncMaps(record);
       record.ready = true;
+      commitView(item, record);
     } catch (error) {
       const message = createStatus({tag:"div",className:"md3c-error",label:undefined,kind:"error"});
       message.append(createElement("p", "", "This view could not be loaded."), createButton({ variant: "text", label: "Retry", className: "md3-result-action ", onClick: () => load(item, record), href: void 0 }), createButton({ variant: "text", label: "Open source page", className: "md3-result-action ", onClick: null, href: item.href }));
@@ -78,8 +98,8 @@ function installResultViewTabs(root, source) {
     views.forEach((entry) => entry.panel.hidden = entry !== record);
     root.dataset.activeView = key;
     syncMaps(record);
-    if (!record.ready && !record.loading) {
-      record.loading = true;
+    if (record.ready) commitView(item, record);
+    else if (!record.loading) {
       load(item, record);
     }
   }, primary: true });

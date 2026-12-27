@@ -14,13 +14,17 @@ function buildFeaturedResultTabs(source) {
   section.append(createElement("h2", "md3r-section-title", "Featured results"));
   const tablist = createElement("div", "md3r-event-tabs");
   tablist.setAttribute("role", "tablist");
+  tablist.setAttribute("aria-label", "Featured results");
   const panelList = createElement("div", "md3r-event-panels");
   const buttons = [];
+  const initial = Math.max(0, tabs.findIndex(tab => tab.classList.contains("active")));
   tabs.forEach((tab, index) => {
     const id = tab.getAttribute("data-content-id") || String(index);
-    const active = tab.classList.contains("active") || !tabs.some((item) => item.classList.contains("active")) && index === 0;
+    const active = index === initial;
     const button = createTabTrigger({ className: "md3r-event-tab", label: tab.querySelector("span")?.textContent?.trim() || tab.textContent.trim() });
     button.type = "button";
+    button.id = "md3r-tab-" + id;
+    button.tabIndex = active ? 0 : -1;
     button.setAttribute("role", "tab");
     button.setAttribute("aria-selected", String(active));
     button.setAttribute("aria-controls", "md3r-panel-" + id);
@@ -38,6 +42,7 @@ function buildFeaturedResultTabs(source) {
     const panel = createElement("div", "md3r-featured-results");
     panel.id = "md3r-panel-" + id;
     createTabPanel({element:panel});
+    panel.setAttribute("aria-labelledby", button.id);
     panel.hidden = !active;
     Array.from(panelSource?.querySelectorAll(".result-con") || []).forEach((row) => {
       const card = buildResultCard(row);
@@ -47,6 +52,7 @@ function buildFeaturedResultTabs(source) {
     button.addEventListener("click", () => {
       buttons.forEach((item) => {
         const selected = item === button;
+        item.tabIndex = selected ? 0 : -1;
         item.classList.toggle("is-active", selected);
         item.setAttribute("aria-selected", String(selected));
       });
@@ -54,6 +60,15 @@ function buildFeaturedResultTabs(source) {
         item.hidden = item.id !== panel.id;
       });
     });
+  });
+  tablist.addEventListener("keydown", event => {
+    const index = buttons.indexOf(event.target);
+    if (index < 0 || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 :
+      (index + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+    buttons[next].focus();
+    buttons[next].click();
   });
   section.append(tablist, panelList);
   return section;

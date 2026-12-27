@@ -9,7 +9,7 @@ export function needsSiteRuntime(url) {
   // HLTV binds table sorting, map charts and comparison search on document load.
   return builder === "valveRankingEvent" || isPlayerAwardsRoute(path) || isStatsDataRoute(path) || isStatsTeamRoute(path) || isPredictionRoute(path) ||
     (path.startsWith("/stats/players/") && builder === "statsPlayer") ||
-    ["/players/explore", "/game/timeline", "/live", "/calendar"].includes(path) ||
+    ["/players/explore", "/game/timeline", "/live", "/calendar", "/contact"].includes(path) ||
     /^\/(?:skins|major|fantasy|profile|groups|inbox)(?:\/|$)/.test(path);
 }
 

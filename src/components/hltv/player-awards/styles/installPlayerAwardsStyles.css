@@ -66,7 +66,7 @@ html[data-hltv-md3] .colCon.md3awards-mounted>:not(#hltv-md3-awards-root){displa
       #hltv-md3-awards-root .md3p-data-semantic-table th,#hltv-md3-awards-root .md3p-data-semantic-table td{padding:9px 10px;border-bottom:1px solid var(--md-sys-color-outline-variant);text-align:center;vertical-align:middle}
       #hltv-md3-awards-root .md3p-data-semantic-table th:first-child,#hltv-md3-awards-root .md3p-data-semantic-table td:first-child{text-align:start}
       #hltv-md3-awards-root .md3p-data-semantic-table th{position:sticky;top:0;background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface-variant);font-size:12px;font-weight:700}
-      #hltv-md3-awards-root .md3p-data-semantic-table th[role=button]{cursor:pointer}
+      #hltv-md3-awards-root .md3p-data-semantic-table .md3aw-sort{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:32px;color:inherit;font:inherit;background:transparent;border:0;border-radius:var(--md-sys-shape-corner-small);cursor:pointer}
       #hltv-md3-awards-root .md3p-data-semantic-table tr.md3aw-expandable-row{cursor:pointer}
       #hltv-md3-awards-root .md3p-data-semantic-table tr.md3aw-expandable-row[aria-expanded=true] td{background:var(--md-sys-color-secondary-container)}
       #hltv-md3-awards-root .md3p-data-semantic-table tr.md3aw-expandable-row:focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:-3px}
@@ -173,3 +173,7 @@ html[data-hltv-md3] .colCon.md3awards-mounted>:not(#hltv-md3-awards-root){displa
 }
 #hltv-md3-awards-root button.md3aw-tier{margin-inline-start:6px;cursor:pointer;background:var(--md-sys-color-surface-container-lowest)}
 #hltv-md3-awards-root button.md3aw-tier[aria-pressed=true]{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+#hltv-md3-awards-root button.md3aw-tier {min-width:36px;min-height:36px}
+@media(pointer:coarse) {
+  #hltv-md3-awards-root :is(button.md3aw-tier,.md3p-data-semantic-table .md3aw-sort) {min-width:48px;min-height:48px}
+}

@@ -5,10 +5,8 @@ import { safeStatsPageHref } from "./model.js";
 import { createTableCell } from "../../collections/table.js";
 import { appendDataImage } from "../../media/image.js";
 
-const MAX_SOURCE_ROWS = 200;
-
 export function readStatsRows(sourceTable) {
-  return Array.from(sourceTable.querySelectorAll("tbody tr")).slice(0, MAX_SOURCE_ROWS).map((row, originalIndex) => {
+  return Array.from(sourceTable.querySelectorAll("tbody tr")).map((row, originalIndex) => {
     const cells = Array.from(row.cells).map((sourceCell) => {
       const links = Array.from(sourceCell.querySelectorAll("a[href]")).filter((link) => !link.classList.contains("context-button"));
       const images = Array.from(sourceCell.querySelectorAll("img"));

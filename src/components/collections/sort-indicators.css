@@ -1,7 +1,7 @@
 /* Native Tablesort, linked statistics and locally sorted tables share a marker. */
 html[data-hltv-md3] [data-hltv-md3-ui] table thead th:is(
   [role=columnheader][tabindex="0"]:not([data-sort-method=none]),
-  .md3ts-sort, :has(.md3sl-sort,.md3ms-sort)
+  .md3ts-sort, :has(.md3sl-sort,.md3ms-sort,.md3aw-sort)
 ) {
   cursor: pointer;
   &::after {

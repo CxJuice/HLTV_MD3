@@ -1,3 +1,4 @@
+import { buildMajorField } from "../components/hltv/major/field.js";
 import { createPageRoot } from "../layout/page-root.js";
 import { pageClearTimeout, pageTimeout } from "../core/resources.js";
 import { majorState } from "../components/hltv/major/state.js";
@@ -75,7 +76,8 @@ function rebuildMajorPage() {
   const heroIdentity = createElement("div", "md3-major-identity");
   const logoData = sourceImage(sourceHeader.querySelector(".majorLogo,.majorPageTeamLogo"), null, 180);
   if (logoData) appendDataImage(heroIdentity, logoData, "md3-major-logo", logoData.alt || "Major logo");
-  const title = newsTitle || sourceText(sourceHeader, ["h1"]) || sourceText(sourceContent, [".majorPageTeamPage .majorPageBigText"]) || document.title.replace(/\s*\|\s*HLTV\.org$/i, "").trim();
+  const fieldTitle = sourceText(sourceContent, [".majorPageMatchesSection:has(.teamsGridContainer) > h1"]);
+  const title = fieldTitle || newsTitle || sourceText(sourceHeader, ["h1"]) || sourceText(sourceContent, [".majorPageTeamPage .majorPageBigText"]) || document.title.replace(/\s*\|\s*HLTV\.org$/i, "").trim();
   heroIdentity.append(createElement("h1", "md3-major-title", title));
   hero.append(heroIdentity);
   const metrics = Array.from(sourceHeader.querySelectorAll(".majorHeaderInfo")).map((source) => ({
@@ -143,6 +145,15 @@ function rebuildMajorPage() {
       card.append(team);
       contentGrid.append(card);
       return;
+    }
+    if (source.matches(".majorPageMatchesSection") && source.querySelector(".teamsGridContainer .teamBox")) {
+      const field = buildMajorField(source);
+      if (field) {
+        card.classList.add("is-wide");
+        card.append(field);
+        contentGrid.append(card);
+        return;
+      }
     }
     const schedule = source.matches(".majorPageMatchesSection") && buildMajorSchedule(source);
     if (schedule) {

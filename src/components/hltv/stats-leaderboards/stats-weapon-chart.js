@@ -58,7 +58,8 @@ function buildStatsWeaponChart(source) {
     const swatch = createElement("span", "md3s-chart-swatch");
     swatch.style.backgroundColor = Array.isArray(colors) ? colors[index % colors.length] : "var(--md-sys-color-primary)";
     row.append(swatch, createElement("span", "md3s-chart-label", label.replace(/^de_/, "").replace(/_/g, " ")));
-    row.append(createElement("strong", "", Number(values[index] || 0).toLocaleString()));
+    const value = values[index];
+    row.append(createElement("strong", "", value != null && String(value).trim() && Number.isFinite(Number(value)) ? Number(value).toLocaleString() : "—"));
     legend.append(row);
   });
   body.append(legend);

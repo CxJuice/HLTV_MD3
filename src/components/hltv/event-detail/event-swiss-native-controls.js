@@ -1,6 +1,6 @@
 import { createElement } from '../../foundation/element.js';
 import { createPillAction } from '../../actions/button.js';
-import { resourcesState } from '../../../core/resources.js';
+import { resourcesState, pageListen } from '../../../core/resources.js';
 import { location } from '../../../core/navigation.js';
 
 // Keep HLTV's own mounted components and its simulator engine intact.
@@ -19,14 +19,24 @@ function installEventSwissNativeControls(overview, source) {
   column?.append(close);
   const originalUiMarker = column?.getAttribute('data-hltv-md3-ui');
   const buttons = new Map();
+  let opener;
   const restore = () => {
+    const target = opener;
+    opener = null;
     columns?.classList.remove('md3ed-native-swiss-open');
     if (column) {
       if (originalUiMarker === null) column.removeAttribute('data-hltv-md3-ui');
       else if (originalUiMarker !== undefined) column.setAttribute('data-hltv-md3-ui', originalUiMarker);
     }
     buttons.forEach(button => button.setAttribute('aria-pressed', 'false'));
+    if (target?.isConnected) target.focus();
   };
+  if (column) pageListen(column, 'keydown', event => {
+    if (opener && event.key === 'Escape' && !event.defaultPrevented) {
+      event.preventDefault();
+      restore();
+    }
+  });
   const switchMode = (next, trigger) => {
     if (!column || !columns) return;
     // A parsed overview has no mounted HLTV prediction controller.
@@ -41,6 +51,7 @@ function installEventSwissNativeControls(overview, source) {
     columns.classList.add('md3ed-native-swiss-open');
     buttons.forEach((button, name) => button.setAttribute('aria-pressed', String(name === next)));
     if (!trigger.classList.contains('enabled')) trigger.click();
+    opener = buttons.get(next);
     close.focus();
   };
   if (detailed) {
@@ -55,7 +66,7 @@ function installEventSwissNativeControls(overview, source) {
     button.addEventListener('click', () => switchMode('predict', predict));
     buttons.set('predict', button); controls.append(button);
   }
-  resourcesState.activePageScope.cleanups.add(() => { restore(); close.remove(); });
+  resourcesState.activePageScope.cleanups.add(() => { opener = null; restore(); close.remove(); });
   overview.prepend(controls);
 }
 

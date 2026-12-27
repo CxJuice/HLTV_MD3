@@ -70,6 +70,11 @@ function bindExpansion(row, source) {
     else row.after(detail);
     row.setAttribute("aria-expanded", String(Boolean(detail.parentNode)));
   };
+  const playerId = row.querySelector('a[href*="/player/"]')?.getAttribute("href")?.match(/\/player\/(\d+)/)?.[1];
+  if (playerId) {
+    const award = source.matches(".mvp-expand") ? "mvp" : "evp";
+    row.dataset.md3DisclosureStorageKey = JSON.stringify(["awards", award, playerId]);
+  } else row.dataset.md3TransientDisclosure = "true";
   row.tabIndex = 0;
   row.classList.add("md3aw-expandable-row");
   row.setAttribute("aria-expanded", "false");
@@ -94,14 +99,33 @@ export function awardTable(source, label) {
   for (const item of source.tHead?.rows[0]?.cells || []) {
     const header = createTableCell({ tag: "th", scope: "col", label: item.textContent.trim() });
     if (item.matches("[hx-get],[data-sort]")) {
-      header.tabIndex = 0;
-      header.setAttribute("role", "button");
-      header.addEventListener("click", () => item.click());
-      header.addEventListener("keydown", event => {
-        if (!["Enter", " "].includes(event.key)) return;
-        event.preventDefault();
-        item.click();
+      const button = createNativeButton({ className: "md3aw-sort", label: header.textContent });
+      const params = new URLSearchParams((item.getAttribute("hx-get") || "").split("?")[1] || "");
+      button.dataset.focusKey = "sort-" + (params.get("orderKey") || item.cellIndex);
+      const direction = item.getAttribute("aria-sort") ||
+        (params.get("orderDirection") === "ASC" ? "descending" : "");
+      if (direction && direction !== "none") header.setAttribute("aria-sort", direction);
+      button.addEventListener("click", () => {
+        // This table contains all players for the current filters. Keep an open
+        // detail row with its player while reordering the loaded results.
+        const column = header.cellIndex;
+        const descending = header.getAttribute("aria-sort") !== "descending";
+        const rows = Array.from(body.rows).filter(row => row.cells.length > column && row.cells.length > 1);
+        const entries = rows.map(row => ({
+          row, detail: row.getAttribute("aria-expanded") === "true" ? row.nextElementSibling : null,
+          value: Number(row.cells[column].textContent.trim().replace(/,/g, "")) || 0
+        }));
+        entries.sort((a, b) => descending ? b.value - a.value : a.value - b.value);
+        const fragment = document.createDocumentFragment();
+        for (const { row, detail } of entries) {
+          fragment.append(row);
+          if (detail) fragment.append(detail);
+        }
+        body.append(fragment);
+        for (const cell of head.cells) cell.removeAttribute("aria-sort");
+        header.setAttribute("aria-sort", descending ? "descending" : "ascending");
       });
+      header.replaceChildren(button);
     }
     head.append(header);
   }

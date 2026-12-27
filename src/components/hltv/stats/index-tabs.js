@@ -1,3 +1,4 @@
+import { pageFrame } from "../../../core/resources.js";
 import { createElement } from "../../foundation/element.js";
 import { dataAnchor } from "../../navigation/link.js";
 import { buildEventTabContext, eventTabRouteId, location } from "../../../core/navigation.js";
@@ -119,4 +120,13 @@ export function addStatsTabs(hero, source, tools) {
   original?.closest(".sidebar-box")?.classList.add("md3so-original-nav");
   hero.querySelector(".md3ts-copy").after(navigation);
   if (categories.childElementCount) hero.append(categories);
+  // Reveal the active destination without moving the page vertically.
+  pageFrame(() => {
+    for (const strip of [navigation, categories]) {
+      const selected = strip.querySelector("[aria-current]");
+      if (!selected || !strip.isConnected || strip.scrollWidth <= strip.clientWidth) continue;
+      const left = selected.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+      strip.scrollLeft += left - (strip.clientWidth - selected.clientWidth) / 2;
+    }
+  });
 }
